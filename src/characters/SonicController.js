@@ -16,6 +16,8 @@ const STORM_HOP_MAX = 0.14;
 const STORM_COOLDOWN = 1.2;
 /** Lightning punch (E): time between two punches while E is held, and how long the punch pose lasts. */
 const PUNCH_COOLDOWN = 0.2;
+/** Tapping E: every new press punches, as long as this much time has passed since the last punch. */
+const PUNCH_TAP_GAP = 0.05;
 const PUNCH_POSE = 0.18;
 
 export class SonicController extends CharacterController {
@@ -153,11 +155,15 @@ export class SonicController extends CharacterController {
 
   /**
    * E: a lightning bolt flies from Sonic's fist and destroys the robots it meets.
-   * Holding E keeps punching, one fist then the other. Works whatever else he is doing.
+   * Holding E keeps punching, one fist then the other; tapping E punches on every tap, as fast as you tap.
+   * Works whatever else he is doing (flying with R, dashing with C, jumping...).
    */
   tryPunch(input, ctx) {
     const b = this.body;
-    if (!(input.power || input.powerPressed) || this.dead || this.hurtLock > 0 || this.punchCd > 0 || b.mode === "loop") return;
+    if (!(input.power || input.powerPressed) || this.dead || this.hurtLock > 0 || b.mode === "loop") return;
+    // Held E: one punch every PUNCH_COOLDOWN. A new tap punches at once (only PUNCH_TAP_GAP between two).
+    const ready = input.powerPressed ? this.punchCd <= PUNCH_COOLDOWN - PUNCH_TAP_GAP : this.punchCd <= 0;
+    if (!ready) return;
     this.punchCd = PUNCH_COOLDOWN;
     this.punchT = PUNCH_POSE;
     this.punchSide = 1 - this.punchSide;

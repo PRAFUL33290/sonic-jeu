@@ -17,6 +17,9 @@ import { ScoreManager } from "../managers/ScoreManager.js";
 
 const LEVEL_FILES = { "ghz-1": "ghz1", "ghz-2": "ghz2", "ghz-3": "ghz3", special: "special" };
 
+/** Light, continuous tremor while a character transforms (0..1 on the earthquake scale). */
+const TRANSFORM_TREMOR = 0.12;
+
 export class GameScene extends Phaser.Scene {
   constructor() {
     super("game");
@@ -484,8 +487,12 @@ export class GameScene extends Phaser.Scene {
    */
   updateQuakeFx(dt) {
     let level = 0;
-    // The earthquake comes in waves, again and again while F stays held: each wave swells,
-    // peaks with a thump and a burst of dust, then eases off before the next one.
+    // While a character transforms (its transformation pose, or Sonic holding F for the aura),
+    // the screen trembles without a break, lightly.
+    const transforming = this.players.some((pl) => !pl.dead && (pl.state === "transform" || pl.auraPowering));
+    if (transforming) level = TRANSFORM_TREMOR;
+    // Held long enough, the earthquake comes on top, in waves, again and again while F stays held:
+    // each wave swells, peaks with a thump and a burst of dust, then eases off (never down to calm).
     let quake = 0;
     for (const pl of this.players) {
       if (!pl.dead && pl.quakeLevel > 0) quake = Math.max(quake, pl.quakeLevel);
@@ -496,7 +503,7 @@ export class GameScene extends Phaser.Scene {
       this.quakePhase = before + dt / period;
       const wave = 0.5 - 0.5 * Math.cos(this.quakePhase * Math.PI * 2);
       if (Math.floor(this.quakePhase - 0.5) > Math.floor(before - 0.5)) this.quakeThump(quake);
-      level = (0.1 + 0.9 * quake) * (0.35 + 0.65 * wave);
+      level = Math.max(level, (TRANSFORM_TREMOR + (1 - TRANSFORM_TREMOR) * quake) * (0.7 + 0.3 * wave));
     } else {
       this.quakePhase = 0;
     }
@@ -512,17 +519,17 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const cam = this.cameras.main;
-    // Gentle at first (about 1 px), strongest about 11 px.
-    cam.shake(120, 0.002 + 0.021 * level ** 1.4, true);
+    // Continuous and moderate: about 1 px while transforming, about 6 px at the strongest earthquake.
+    cam.shake(120, 0.0018 + 0.011 * level ** 1.3, true);
     // Dust jumps off the ground across the screen; more and more of it as the quake grows.
     if (Math.random() < dt * (3 + 40 * level)) {
       const x = cam.scrollX + Math.random() * VIEW_W;
       const ground = this.levelMgr.world.ground(x, cam.scrollY + VIEW_H * 0.3, VIEW_H, 0);
       if (ground) this.spawnFx("dust", x, ground.y, 1 + Math.round(3 * level));
     }
-    // Low rumble, more often and louder as it grows.
+    // Low rumble, more often and louder as it grows (the transformation has its own aura sound).
     this.rumbleT = (this.rumbleT || 0) - dt;
-    if (this.rumbleT <= 0) {
+    if (this.rumbleT <= 0 && level > TRANSFORM_TREMOR) {
       this.audio.rumble?.(level);
       this.rumbleT = 0.42 - 0.24 * level;
     }
