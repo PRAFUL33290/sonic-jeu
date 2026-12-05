@@ -123,10 +123,14 @@ export const ACHIEVEMENTS = [
 
 /** Up also jumps (Z, Up arrow, I) and Down crouches (S, Down arrow, K). The extra jump keys are optional. */
 /** v10: the ` key (above right Shift on an iPad AZERTY keyboard) transforms player 2 (Tails by default). */
-export const KEYS_VERSION = 10;
+/** v11: the ù key (next to `) is player 2's speed key (Tails' tornado). */
+export const KEYS_VERSION = 11;
 
 /** The ` key: event.code is Backslash on an AZERTY keyboard (dead key), key:` on layouts where it types directly. */
 export const BACKTICK_KEYS = ["Backslash", "key:`"];
+
+/** The ù key, just left of ` on an AZERTY keyboard (event.code Quote). */
+export const U_GRAVE_KEYS = ["Quote", "key:ù"];
 
 export const DEFAULT_KEYS = {
   left: ["key:q"],
@@ -149,7 +153,7 @@ export const DEFAULT_KEYS_P2 = {
   down: ["ArrowDown"],
   jump: ["ArrowUp", "ShiftRight", "Numpad0"],
   power: ["Enter", "NumpadEnter", "ControlRight"],
-  transform: ["Numpad1"],
+  transform: ["Quote", "key:ù", "Numpad1"],
   super: ["Backslash", "key:`", "Numpad2"],
   fly: ["NumpadDecimal"],
   teleport: ["Numpad3"],

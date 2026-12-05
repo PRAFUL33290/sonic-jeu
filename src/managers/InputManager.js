@@ -79,6 +79,7 @@ export function formatKeyLabel(code) {
     ShiftLeft: "Shift G",
     ShiftRight: "Shift D",
     Backslash: "`",
+    Quote: "ù",
     ControlRight: "Ctrl D",
     Numpad0: "Pav. 0",
     Numpad1: "Pav. 1",
