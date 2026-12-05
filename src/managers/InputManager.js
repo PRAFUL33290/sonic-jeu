@@ -14,32 +14,75 @@ let keyboardHooked = false;
 /** True right after a dead key (` on AZERTY): the next key may type an accented letter. */
 let afterDeadKey = false;
 
+/**
+ * Letter each physical key types, learned from plain presses (no Shift, no dead key just before).
+ * After a dead key an iPad can report the next key as "`", "è" or "`f": the letter learned for that
+ * key is used instead, so F stays F for player 1 whatever player 2 just pressed.
+ */
+const learned = new Map();
+/** Before a key has been learned: letters that differ between AZERTY (the default) and the codes. */
+const AZERTY_GUESS = { KeyQ: "a", KeyA: "q", KeyW: "z", KeyZ: "w", Semicolon: "m", KeyM: ",", Quote: "ù" };
+
+/**
+ * Every fresh press (not an auto-repeat) gets a number. A player sees the press on the next frame
+ * even if the key was already let go (an iPad sends the dead key's press and release together)
+ * or if its release was never sent (the key looked "stuck").
+ */
+let pressSeq = 0;
+const freshAt = new Map();
+
+/** A key whose release never comes (dead key on iPad) is let go after this long without news. */
+const STUCK_MS = 1500;
+const stuckTimers = new Map();
+
+function release(code) {
+  pressed.delete(code);
+  const kt = codeToKey.get(code);
+  if (kt) {
+    pressed.delete(kt);
+    codeToKey.delete(code);
+  }
+  clearTimeout(stuckTimers.get(code));
+  stuckTimers.delete(code);
+}
+
+function letterFor(e, afterDead) {
+  const plain = e.key && e.key.length === 1 && e.key !== " " && !afterDead &&
+    !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey;
+  if (plain && !learned.has(e.code)) learned.set(e.code, e.key.toLowerCase());
+  if (learned.has(e.code)) return learned.get(e.code);
+  if (plain) return e.key.toLowerCase();
+  if (afterDead && e.code.startsWith("Key")) return AZERTY_GUESS[e.code] || e.code.slice(3).toLowerCase();
+  return typedKey(e.key, afterDead);
+}
+
 export function hookKeyboard() {
   if (keyboardHooked || typeof window === "undefined") return;
   keyboardHooked = true;
   window.addEventListener("keydown", (e) => {
     if (!e.code) return;
     if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
-    pressed.add(e.code);
-    const typed = typedKey(e.key, afterDeadKey);
+    const typed = letterFor(e, afterDeadKey);
     afterDeadKey = e.key === "Dead";
-    if (typed) {
-      const kt = `key:${typed}`;
+    pressed.add(e.code);
+    const kt = typed ? `key:${typed}` : null;
+    if (kt) {
       pressed.add(kt);
       codeToKey.set(e.code, kt);
     }
+    if (!e.repeat) {
+      pressSeq += 1;
+      freshAt.set(e.code, pressSeq);
+      if (kt) freshAt.set(kt, pressSeq);
+    }
+    // Dead keys may never send their release: let go after a while unless they keep repeating.
+    if (e.key === "Dead") {
+      clearTimeout(stuckTimers.get(e.code));
+      stuckTimers.set(e.code, setTimeout(() => release(e.code), STUCK_MS));
+    }
   });
   window.addEventListener("keyup", (e) => {
-    if (e.code) {
-      pressed.delete(e.code);
-      const kt = codeToKey.get(e.code);
-      if (kt) {
-        pressed.delete(kt);
-        codeToKey.delete(e.code);
-      }
-    }
-    const typed = typedKey(e.key, false);
-    if (typed) pressed.delete(`key:${typed}`);
+    if (e.code) release(e.code);
   });
   window.addEventListener("blur", () => {
     pressed.clear();
@@ -49,8 +92,7 @@ export function hookKeyboard() {
 
 /**
  * The letter a key types, without accents. On an AZERTY keyboard ` is a "dead key": the next key
- * then types an accented letter (E gives è) or two characters ("`q"). Both count as the plain key,
- * so pressing ` for Tails never swallows the next key of player 1.
+ * then types an accented letter (E gives è) or two characters ("`q"). Both count as the plain key.
  */
 function typedKey(key, afterDead) {
   if (!key || key === "Dead") return null;
@@ -146,15 +188,20 @@ export class InputManager {
   }
 
   just(codes, name) {
-    const spaceTeleport = name === "teleport" && this.playerIndex === 0 && pressed.has("Space");
-    const down = spaceTeleport || (codes || []).some((code) => code !== "Space" && pressed.has(code));
-    const isPressed = down && !this.prevDown[name];
-    this.prevDown[name] = down;
+    const list = (codes || []).filter((code) => code !== "Space");
+    if (name === "teleport" && this.playerIndex === 0) list.push("Space");
+    const held = list.some((code) => pressed.has(code));
+    // A fresh press since this player's last look counts, even if the key is already up again.
+    const fresh = list.some((code) => (freshAt.get(code) || 0) > this.seenSeq);
+    const down = held || fresh;
+    const isPressed = (down && !this.prevDown[name]) || fresh;
+    this.prevDown[name] = held;
     return { down, pressed: isPressed };
   }
 
   poll() {
     const k = this.keys;
+    if (this.seenSeq === undefined) this.seenSeq = pressSeq;
     const left = this.just(k.left, "left");
     const right = this.just(k.right, "right");
     const up = this.just(k.up, "up");
@@ -189,6 +236,7 @@ export class InputManager {
       teleportPressed: teleport.pressed || gp.teleportPressed || touchEdge.teleport,
       pausePressed: pause.pressed || gp.pausePressed || touchEdge.pause,
     };
+    this.seenSeq = pressSeq;
     return this.snap;
   }
 }
