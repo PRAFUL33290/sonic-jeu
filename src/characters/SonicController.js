@@ -27,7 +27,7 @@ const PUNCH_POSE = 0.18;
 /** E held this long (seconds) after a punch: Sonic starts charging a Kamehameha instead of punching again. */
 const KAME_HOLD = 0.3;
 /** Seconds of charging for the biggest ball. */
-const KAME_FULL = 5;
+const KAME_FULL = 8;
 
 export class SonicController extends CharacterController {
   constructor(body, sprite) {

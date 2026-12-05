@@ -624,15 +624,17 @@ export class GameScene extends Phaser.Scene {
 
   /** Radius shared by the charge animation and the released projectile. */
   kameRadius(charge) {
-    return 5 + 24 * charge + 43 * charge * charge;
+    // Smoothstep: the sphere accelerates from rest and eases into its maximum size.
+    const growth = charge * charge * (3 - 2 * charge);
+    return 5 + 67 * growth;
   }
 
   kameHands(pl, radius = 5) {
     const b = pl.body;
-    // Offset along a unit vector so the edge of the growing ball stays against the hand.
+    // Let the aura overlap the hand as the core grows, keeping its centre on the hand axis.
     return {
-      x: b.x + (b.facing || 1) * (16 + radius * 0.6),
-      y: b.y - 16 - radius * 0.8,
+      x: b.x + (b.facing || 1) * (16 + radius * 0.44),
+      y: b.y - 16,
     };
   }
 
@@ -666,7 +668,7 @@ export class GameScene extends Phaser.Scene {
         continue;
       }
       this.audio.kameHold?.(this.kameId(pl));
-      if (!pl.kameGfx) pl.kameGfx = this.add.graphics().setDepth(9).setBlendMode(Phaser.BlendModes.ADD);
+      if (!pl.kameGfx) pl.kameGfx = this.add.graphics().setDepth(7.8).setBlendMode(Phaser.BlendModes.ADD);
       const c = pl.kame.charge;
       const r = this.kameRadius(c);
       const { x, y } = this.kameHands(pl, r);
@@ -724,6 +726,8 @@ export class GameScene extends Phaser.Scene {
     this.kameShots.push({
       x, y, startX: x, dir, gold, charge, who: pl, id,
       r,
+      // The visible sphere can overlap the launch floor. Collide with rising terrain above it.
+      collisionBottom: pl.body.y - 3,
       speed: 340 + 160 * charge,
       max: 320 + 320 * charge,
       travelled: 0,
@@ -789,8 +793,8 @@ export class GameScene extends Phaser.Scene {
       const nose = shot.x + shot.dir * shot.r;
       const lowerX = shot.x + shot.dir * shot.r * 0.6;
       if (!done && (this.solidAt(world, nose, shot.y) ||
-          this.solidAt(world, lowerX, shot.y + shot.r * 0.8) ||
-          this.solidAt(world, shot.x, shot.y + shot.r))) done = true;
+          this.solidAt(world, lowerX, Math.min(shot.collisionBottom, shot.y + shot.r * 0.8)) ||
+          this.solidAt(world, shot.x, Math.min(shot.collisionBottom, shot.y + shot.r)))) done = true;
       if (done) {
         this.kameExplode(shot);
         return true;
