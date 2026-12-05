@@ -622,14 +622,18 @@ export class GameScene extends Phaser.Scene {
 
   kameId(pl) { return `kame-${this.players.indexOf(pl)}`; }
 
-  /** Where the ball sits: in front of Sonic's hands. */
+  /** Radius shared by the charge animation and the released projectile. */
   kameRadius(charge) {
     return 5 + 24 * charge + 43 * charge * charge;
   }
 
   kameHands(pl, radius = 5) {
     const b = pl.body;
-    return { x: b.x + (b.facing || 1) * (15 + radius * 0.8), y: b.y - 12 - radius };
+    // Offset along a unit vector so the edge of the growing ball stays against the hand.
+    return {
+      x: b.x + (b.facing || 1) * (16 + radius * 0.6),
+      y: b.y - 16 - radius * 0.8,
+    };
   }
 
   kameColors(gold) {
