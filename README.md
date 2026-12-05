@@ -32,13 +32,18 @@ Appuie sur la touche de saut en l’air pour te relancer, même si tu viens de t
 | Action | Joueur 1 | Joueur 2 | Joueur 3 | Tactile | Manette |
 | --- | --- | --- | --- | --- | --- |
 | Gauche / Droite | Q / D | ← / → | J / L | Croix | Stick ou croix |
-| Saut | Z | ↑ (ou Maj droite, Pavé 0) | I (ou U) | A | A |
+| Saut | Z | ↑ (ou Maj droite, Pavé 0) | I (ou U) | ▲ (Z) | A |
 | Accroupi | S | ↓ | K | ▼ | Bas |
-| Pouvoir | E (ou X, Maj gauche) | Entrée | O (ou Pavé 7) | B | B |
-| Vitesse (Sonic) / Tornade (Tails) | C | ù (à gauche de `` ` ``, ou Pavé 1) | P | C | Y |
-| Transformation (Super / Dark) | F | `` ` `` (au-dessus de Maj droite, ou Pavé 2) | M | ★ | X |
-| Téléportation (Sonic et Dark Tails) | G ou Espace + direction | Pavé 3 + direction | N + direction | T + croix | RB + stick |
+| Pouvoir (Sonic : coup de poing éclair) | E (ou X, Maj gauche) | Entrée | O (ou Pavé 7) | ⚡ (E) | B |
+| Vitesse (Sonic) / Tornade (Tails) | C | ù (à gauche de `` ` ``, ou Pavé 1) | P | » (C) | Y |
+| Transformation (Super / Dark) | F | `` ` `` (au-dessus de Maj droite, ou Pavé 2) | M | ★ (F) | X |
+| Téléportation (Sonic et Dark Tails) | G ou Espace + direction | Pavé 3 + direction | N + direction | ⇢ (G) + croix | RB + stick |
+| Vol (Sonic) | R | Num . | Y | ✈ (R) | LB |
 | Pause | Échap | Échap | Échap | II | Start |
+| Aide (liste des commandes) | H | H | H | ? (H) | — |
+| Mode invincible | V | V | V | ♥ (V) | — |
+
+Sur iPad, l'écran tactile a un bouton pour chaque touche du joueur 1. Sous chaque symbole, une petite lettre rappelle la touche du clavier. On peut appuyer sur plusieurs boutons à la fois (par exemple ✈ + ⚡ pour lancer des éclairs en volant, ou ★ + ⇢ pour l'attaque Super Sonic).
 
 Sonic a deux touches bien distinctes :
 
@@ -53,7 +58,7 @@ Sonic a deux touches bien distinctes :
 - **E = coup de poing éclair.**
   - Sonic lance un coup de poing, et un éclair part de son poing tout droit devant lui (bleu, doré en Super Sonic, qui porte plus loin).
   - L'éclair détruit chaque robot qu'il traverse, et retire une vie à Eggman. Il s'arrête sur les murs et le sol.
-  - E maintenu = rafale de coups de poing, un poing puis l'autre (5 par seconde). Ça marche au sol, en courant et en l'air.
+  - E maintenu = rafale de coups de poing, un poing puis l'autre (5 par seconde). Ça marche partout : au sol, en courant, en sautant, en volant avec R et en fonçant avec C.
   - En sautant près de Tails puis en appuyant sur E : vol duo.
 
 **Dr. Eggman (fin de l'acte 3)** est un petit boss : 5 vies en Normal (3 en Facile, 7 en Difficile), affichées en bas de l'écran pendant le combat. Chaque coup lui retire une vie (un court clignotement suit) : sauter sur sa cabine, coup de poing éclair (E), foncer dedans en boule ou en Super Sonic, ou se téléporter à travers lui. Seule la boule de démolition fait mal.
