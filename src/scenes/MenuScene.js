@@ -210,7 +210,7 @@ export class MenuScene extends Phaser.Scene {
       this.button(240, 252, "RETOUR", () => this.goto("main"));
     } else if (this.page === "keys") {
       this.label(240, 26, "COMMANDES & POUVOIRS", 14, "#ffe14a");
-      this.label(240, 44, this.rebind ? `Choisis une touche pour J${this.rebindPlayer} · Espace est réservé à la téléportation J1` : "Sonic : Pouvoir=Attaque · Vitesse=Turbo · Super=Sonic jaune · Tails=Vol · Knuckles=Coup/Plané", 8, "#d0e4ff");
+      this.label(240, 44, this.rebind ? `Choisis une touche pour J${this.rebindPlayer} · Espace sert au saut et à la téléportation de Sonic (J1)` : "Sonic : Pouvoir=Attaque · Vitesse=Turbo · Super=Sonic jaune · Tails=Vol · Knuckles=Coup/Plané", 8, "#d0e4ff");
       this.label(96, 62, "J1 SONIC (QZSD)", 9, "#ffe14a");
       this.label(240, 62, "J2 TAILS (←↑↓→)", 9, "#66f0ff");
       this.label(384, 62, "J3 KNUCKLES (IJKL)", 9, "#ff7766");

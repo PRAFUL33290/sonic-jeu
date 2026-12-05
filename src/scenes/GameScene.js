@@ -1437,7 +1437,7 @@ export class GameScene extends Phaser.Scene {
 
   update(_t, delta) {
     const dt = Math.min(0.033, delta / 1000);
-    const inputs = this.inputs.map((im) => im.poll());
+    const inputs = this.inputs.map((im, index) => im.poll(this.players[index].kind));
     this.lastInputs = inputs;
     this.updateHotkeys();
     if (inputs.some((inp) => inp.pausePressed) && this.mode === "play") {
@@ -1823,7 +1823,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.player = this.players[0];
     this.hud.updatePortrait(this);
-    for (const input of this.inputs) input.poll();
+    this.inputs.forEach((input, index) => input.poll(this.players[index].kind));
     this.mode = "play";
     this.touchToggle();
     this.refreshControlsOverlay();

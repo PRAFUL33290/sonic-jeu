@@ -32,7 +32,7 @@ Appuie sur la touche de saut en l’air pour te relancer, même si tu viens de t
 | Action | Joueur 1 | Joueur 2 | Joueur 3 | Tactile | Manette |
 | --- | --- | --- | --- | --- | --- |
 | Gauche / Droite | Q / D | ← / → | J / L | Croix | Stick ou croix |
-| Saut | Z | ↑ (ou Maj droite, Pavé 0) | I (ou U) | ▲ (Z) | A |
+| Saut | Z ou Espace seul (Sonic) | ↑ (ou Maj droite, Pavé 0) | I (ou U) | ▲ (Z) | A |
 | Accroupi | S | ↓ | K | ▼ | Bas |
 | Pouvoir (Sonic : coup de poing éclair) | E (ou X, Maj gauche) | Entrée | O (ou Pavé 7) | ⚡ (E) | B |
 | Vitesse (Sonic) / Tornade (Tails) | C | ù (à gauche de `` ` ``, ou Pavé 1) | P | » (C) | Y |

@@ -82,9 +82,10 @@ function comboHtml(combo) {
 
 function card(index, charId, keys) {
   const move = `<kbd>${esc(key(keys.left))}</kbd><kbd>${esc(key(keys.right))}</kbd>`;
+  const spaceJump = index === 0 && charId === "sonic" ? "<kbd>Espace</kbd>" : "";
   const rows = [
     ["Déplacer", move],
-    ["Saut", `<kbd>${esc(key(keys.up))}</kbd>`],
+    ["Saut", `<kbd>${esc(key(keys.up))}</kbd>${spaceJump}`],
     ["Accroupi", `<kbd>${esc(key(keys.down))}</kbd>`],
     ["Pouvoir", `<kbd>${esc(key(keys.power))}</kbd>`],
   ];

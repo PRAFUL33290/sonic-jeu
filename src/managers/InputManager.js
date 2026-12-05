@@ -201,7 +201,7 @@ export class InputManager {
 
   just(codes, name) {
     const list = (codes || []).filter((code) => code !== "Space");
-    if (name === "teleport" && this.playerIndex === 0) list.push("Space");
+    if (this.playerIndex === 0 && (name === "teleport" || name === "spaceJump")) list.push("Space");
     const held = list.some((code) => pressed.has(code));
     // A fresh press since this player's last look counts, even if the key is already up again.
     const fresh = list.some((code) => (freshAt.get(code) || 0) > this.seenSeq);
@@ -211,7 +211,7 @@ export class InputManager {
     return { down, pressed: isPressed };
   }
 
-  poll() {
+  poll(character) {
     const k = this.keys;
     if (this.seenSeq === undefined) this.seenSeq = pressSeq;
     const left = this.just(k.left, "left");
@@ -229,19 +229,26 @@ export class InputManager {
     const gp = readGamepad(this.playerIndex);
     const useTouch = this.playerIndex === 0;
     const touchEdge = useTouch ? consumeTouchEdges() : { jump: false, power: false, transform: false, super: false, fly: false, teleport: false, pause: false };
-    this.snap = {
+    const direction = {
       left: left.down || gp.left || (useTouch && touchState.left),
       right: right.down || gp.right || (useTouch && touchState.right),
       up: up.down || gp.up || (useTouch && touchState.up),
       down: down.down || gp.down || (useTouch && touchState.down),
-      jump: jump.down || gp.jump || (useTouch && touchState.jump),
+    };
+    const superHeld = superKey.down || gp.super || (useTouch && touchState.super);
+    // Space still acts as a teleport modifier. It only adds a jump outside a direction or Super combo.
+    const space = character === "sonic" && useTouch ? this.just([], "spaceJump") : null;
+    const spaceCanJump = space && !Object.values(direction).some(Boolean) && !superHeld;
+    this.snap = {
+      ...direction,
+      jump: jump.down || gp.jump || (useTouch && touchState.jump) || !!(spaceCanJump && space.down),
       power: power.down || gp.power || (useTouch && touchState.power),
       transform: transform.down || gp.transform || (useTouch && touchState.transform),
-      super: superKey.down || gp.super || (useTouch && touchState.super),
+      super: superHeld,
       fly: fly.down || gp.fly || (useTouch && touchState.fly),
       teleport: teleport.down || gp.teleport || (useTouch && touchState.teleport),
       pause: pause.down || gp.pause || (useTouch && touchState.pause),
-      jumpPressed: jump.pressed || gp.jumpPressed || touchEdge.jump,
+      jumpPressed: jump.pressed || gp.jumpPressed || touchEdge.jump || !!(spaceCanJump && space.pressed),
       powerPressed: power.pressed || gp.powerPressed || touchEdge.power,
       transformPressed: transform.pressed || gp.transformPressed || touchEdge.transform,
       superPressed: superKey.pressed || gp.superPressed || touchEdge.super,
