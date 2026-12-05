@@ -116,8 +116,9 @@ export class LevelManager {
         const dy = Math.max(surface - y, y - bottom, 0);
         if (dx * dx + dy * dy > radiusSquared) continue;
         collider.alive = false;
-        image.destroy();
-        soil?.destroy();
+        // Hide immediately and let the scene release render resources on shutdown.
+        image.setVisible(false);
+        soil?.setVisible(false);
         broken.push({ x: left + col, y: surface });
         break;
       }

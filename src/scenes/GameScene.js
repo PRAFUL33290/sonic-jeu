@@ -761,14 +761,14 @@ export class GameScene extends Phaser.Scene {
         if (shot.floorImpact) {
           const { x, y } = shot.floorImpact;
           for (const delay of [0, 0.17, 0.34]) {
-            if (k < delay) continue;
+            if (k <= delay) continue;
             const progress = (k - delay) / (1 - delay);
             const width = (30 + shot.r * 4) * Math.sqrt(progress);
             g.lineStyle(2, col.mid, (1 - progress) * 0.85)
-              .strokeEllipse(x, y, width, width * 0.16);
+              .strokeEllipse(x, y, width, width * 0.16, 24);
           }
         }
-        for (let i = 0; i < 6 + Math.round(8 * shot.charge); i++) {
+        for (let i = 0; i < 3 + Math.round(4 * shot.charge); i++) {
           this.drawArc(g, shot.x, shot.y, R * 0.6, Math.random() * Math.PI * 2, R * (0.8 + Math.random()), col);
         }
         return true;
@@ -792,11 +792,13 @@ export class GameScene extends Phaser.Scene {
       }
       const nose = shot.x + shot.dir * shot.r;
       const lowerX = shot.x + shot.dir * shot.r * 0.6;
-      if (!done && (this.solidAt(world, nose, shot.y) ||
-          this.solidAt(world, lowerX, Math.min(shot.collisionBottom, shot.y + shot.r * 0.8)) ||
-          this.solidAt(world, shot.x, Math.min(shot.collisionBottom, shot.y + shot.r)))) done = true;
-      if (done) {
-        this.kameExplode(shot);
+      const terrainContact = !done && [
+        { x: nose, y: shot.y },
+        { x: lowerX, y: Math.min(shot.collisionBottom, shot.y + shot.r * 0.8) },
+        { x: shot.x, y: Math.min(shot.collisionBottom, shot.y + shot.r) },
+      ].find(({ x, y }) => this.solidAt(world, x, y));
+      if (done || terrainContact) {
+        this.kameExplode(shot, terrainContact);
         return true;
       }
       // Beam from where it was fired to the ball, then the ball and its lightning.
@@ -828,35 +830,35 @@ export class GameScene extends Phaser.Scene {
     if (landed) this.onBossHit(shot.who, { bounce: false });
   }
 
-  kameExplode(shot) {
+  kameExplode(shot, terrainContact) {
     shot.blastDuration = 0.55 + 0.65 * shot.charge;
     shot.boom = shot.blastDuration;
     const world = this.levelMgr.world;
     const reachFloor = shot.r + 26;
-    for (const x of [shot.x, shot.x + shot.dir * shot.r * 0.6, shot.x + shot.dir * shot.r]) {
-      const floor = world.ground(x, shot.y, reachFloor, 3);
-      if (!floor) continue;
-      shot.floorImpact = { x, y: floor.y };
-      const spread = 12 + shot.r * 1.5;
-      for (let i = -4; i <= 4; i++) {
-        const px = x + spread * i / 4;
-        const surface = world.ground(px, floor.y, 22, 22);
-        if (!surface) continue;
-        this.spawnFx("dust", px, surface.y - 2, 2 + Math.round(4 * shot.charge), 0xe9bd88);
-        this.particles.push({
-          x: px, y: surface.y - 2, vx: (i / 4) * (60 + 110 * shot.charge),
-          vy: -(55 + Math.random() * 90) * (0.65 + shot.charge),
-          r: 2 + shot.charge, col: 0xb67c48, life: 0, max: 0.45 + 0.4 * shot.charge,
-        });
+    if (terrainContact) shot.floorImpact = terrainContact;
+    else {
+      for (const x of [shot.x, shot.x + shot.dir * shot.r * 0.6, shot.x + shot.dir * shot.r]) {
+        const floor = world.ground(x, shot.y, reachFloor, 3);
+        if (!floor) continue;
+        shot.floorImpact = { x, y: floor.y };
+        break;
       }
-      break;
     }
-    if (shot.charge === 1 && shot.floorImpact) {
+    if (shot.floorImpact) {
       const { x, y } = shot.floorImpact;
-      const broken = this.levelMgr.craterAt(x, y, shot.r);
-      for (const tile of broken) {
-        this.spawnFx("boom", tile.x, tile.y, 8, 0xb67c48);
-        this.spawnFx("dust", tile.x, tile.y, 5, 0xe9bd88);
+      const broken = shot.charge === 1 ? this.levelMgr.craterAt(x, y, shot.r) : [];
+      if (broken.length) {
+        // Keep the burst bounded even when the blast hits several layers of earth.
+        for (const tile of broken.slice(0, 6)) {
+          this.spawnFx("boom", tile.x, tile.y, 3, 0xb67c48);
+          this.spawnFx("dust", tile.x, tile.y, 3, 0xe9bd88);
+        }
+      } else {
+        for (let i = -2; i <= 2; i++) {
+          const px = x + (12 + shot.r * 1.5) * i / 2;
+          const ground = world.ground(px, y, 22, 22);
+          if (ground) this.spawnFx("dust", px, ground.y - 2, 2 + Math.round(2 * shot.charge), 0xe9bd88);
+        }
       }
     }
     this.audio.kameBlast?.(shot.id, shot.charge);
