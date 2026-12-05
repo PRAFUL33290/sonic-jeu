@@ -122,7 +122,11 @@ export const ACHIEVEMENTS = [
 ];
 
 /** Up also jumps (Z, Up arrow, I) and Down crouches (S, Down arrow, K). The extra jump keys are optional. */
-export const KEYS_VERSION = 9;
+/** v10: the ` key (above right Shift on an iPad AZERTY keyboard) transforms player 2 (Tails by default). */
+export const KEYS_VERSION = 10;
+
+/** The ` key: event.code is Backslash on an AZERTY keyboard (dead key), key:` on layouts where it types directly. */
+export const BACKTICK_KEYS = ["Backslash", "key:`"];
 
 export const DEFAULT_KEYS = {
   left: ["key:q"],
@@ -146,7 +150,7 @@ export const DEFAULT_KEYS_P2 = {
   jump: ["ArrowUp", "ShiftRight", "Numpad0"],
   power: ["Enter", "NumpadEnter", "ControlRight"],
   transform: ["Numpad1"],
-  super: ["Numpad2"],
+  super: ["Backslash", "key:`", "Numpad2"],
   fly: ["NumpadDecimal"],
   teleport: ["Numpad3"],
   pause: ["Escape"],

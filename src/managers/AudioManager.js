@@ -640,6 +640,16 @@ export class AudioManager {
     this.noise(0.3, 0.2);
     if (!this.sample("shock", { gain: 0.5, rate: 0.7 })) this.tone({ freq: 60, dur: 0.3, type: "sine", gain: 0.25 });
   }
+  /** Earthquake rumble (Sonic holding F): level 0 = faint, 1 = loud and deep. */
+  rumble(level = 0.5) {
+    this.tone({ freq: 70 - 25 * level, dur: 0.4, slide: -20, type: "sawtooth", gain: 0.03 + 0.11 * level });
+    this.noise(0.3, 0.02 + 0.1 * level);
+  }
+  /** Thunder clap during the Super Sonic attack. */
+  thunder() {
+    this.noise(0.22, 0.14);
+    this.tone({ freq: 180, dur: 0.25, slide: -140, type: "sawtooth", gain: 0.08 });
+  }
   transform() { this.tone({ freq: 400, dur: 0.25, slide: 600, type: "sawtooth", gain: 0.14 }); }
   click() { this.tone({ freq: 700, dur: 0.04, type: "square", gain: 0.08 }); }
   goal() { this.tone({ freq: 523, dur: 0.12, gain: 0.13 }); }

@@ -252,22 +252,27 @@ export class CharacterController {
   /** Sweep along the requested ray, stopping on the near side of the first obstruction. */
   teleportSpot(dx, dy, ctx) {
     const b = this.body;
-    const len = Math.hypot(dx, dy);
-    const dist = this.teleportDistance;
+    return this.sweepSpot({ x: b.x, y: b.y, grounded: b.grounded }, dx, dy, this.teleportDistance, ctx);
+  }
+
+  /** Same sweep from any point (`from`), any direction (dx, dy need not be unit) and any distance. */
+  sweepSpot(from, dx, dy, dist, ctx) {
+    const b = this.body;
+    const len = Math.hypot(dx, dy) || 1;
     const steps = Math.ceil(dist * 2);
     const { minX = 16, maxX = Infinity, h = Infinity } = ctx.bounds || {};
-    let support = b.grounded && dy === 0 ? ctx.world.ground(b.x, b.y, 2, 2) : null;
-    let last = { x: b.x, y: b.y, grounded: b.grounded };
+    let support = from.grounded && dy === 0 ? ctx.world.ground(from.x, from.y, 2, 2) : null;
+    let last = { x: from.x, y: from.y, grounded: from.grounded };
     for (let i = 1; i <= steps; i++) {
       const reach = dist * i / steps;
-      const x = b.x + dx / len * reach;
+      const x = from.x + dx / len * reach;
       if (support) support = ctx.world.ground(x, last.y, 2, 2);
-      const y = support?.y ?? (dy === 0 ? last.y : b.y + dy / len * reach);
+      const y = support?.y ?? (dy === 0 ? last.y : from.y + dy / len * reach);
       if (x < minX || x > maxX || y < 30 || y > h - 6) break;
       if (ctx.world.blocksTeleport(x, y, b.w, last.y, !!support)) break;
       last = { x, y, grounded: !!support };
     }
-    return last.x === b.x && last.y === b.y ? null : last;
+    return last.x === from.x && last.y === from.y ? null : last;
   }
 
   playAction(name) {

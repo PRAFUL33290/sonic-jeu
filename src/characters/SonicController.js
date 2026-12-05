@@ -5,6 +5,16 @@ import { CharacterController } from "./CharacterController.js";
 const SUPER_HOLD = 0.22;
 /** Seconds of holding F to reach the full Super Saiyan aura. */
 const AURA_CHARGE_TIME = 1.1;
+/** F still held this long (seconds) after the aura is full: the ground starts to shake. */
+const QUAKE_DELAY = 0.8;
+/** Seconds of shaking to reach the strongest earthquake. */
+const QUAKE_RAMP = 7;
+/** Super Sonic attack (F + G): length, time between two warps, reach around the start point. */
+const STORM_TIME = 4;
+const STORM_HOP_MIN = 0.07;
+const STORM_HOP_MAX = 0.14;
+const STORM_RANGE = 210;
+const STORM_COOLDOWN = 1.2;
 
 export class SonicController extends CharacterController {
   constructor(body, sprite) {
@@ -25,10 +35,26 @@ export class SonicController extends CharacterController {
     this.auraPowering = false;
     this.auraBoost = false;
     this.flying = false;
+    /** Earthquake while F stays held: quakeT grows, quakeLevel goes 0 (calm) -> 1 (strongest). */
+    this.quakeT = 0;
+    this.quakeLevel = 0;
+    /** Super Sonic attack (F + G): null, or { t, hop, anchor, count }. */
+    this.storm = null;
+    this.stormCd = 0;
   }
 
   before(dt, input, ctx) {
     const b = this.body;
+    if (this.stormCd > 0) this.stormCd -= dt;
+    // F + G (or Space) together: the Super Sonic attack. Either key can be pressed second.
+    const combo = (input.superPressed && input.teleport) || (input.teleportPressed && input.super);
+    if (combo && !this.storm && this.stormCd <= 0 && !this.dead && !this.carriedBy && b.mode !== "loop") {
+      this.startStorm(input, ctx);
+    }
+    if (this.storm) {
+      this.updateStorm(dt, input, ctx);
+      return;
+    }
     // Super key (F by default): a tap turns yellow Super Sonic on, another tap turns him back.
     // Holding it powers up: the Super Saiyan aura grows (auraCharge 0 -> 1) until it is let go.
     if (input.superPressed && !this.dead) {
@@ -54,6 +80,7 @@ export class SonicController extends CharacterController {
     this.auraCharge = Math.max(0, Math.min(1, (this.auraCharge || 0) + rate * dt));
     // Fully charged aura = speed boost; it lasts while the aura falls back (about 0.4 s after letting go).
     this.setAuraBoost(this.superOn && (this.auraCharge >= 1 || (this.auraBoost && this.auraCharge > 0)), ctx);
+    this.updateQuake(dt, ctx);
     if (this.shockCd > 0) this.shockCd -= dt;
     if (this.shockT > 0) this.shockT -= dt;
     if (this.tryTeleport(input, ctx)) {
@@ -204,7 +231,7 @@ export class SonicController extends CharacterController {
 
   /** Homing attack and shock wave go straight to their own animation. */
   noTransition() {
-    return this.state === "tpIn" || !!this.homing || this.shockT > 0;
+    return this.state === "tpIn" || !!this.homing || this.shockT > 0 || !!this.storm;
   }
 
   get teleportDistance() {
@@ -212,6 +239,7 @@ export class SonicController extends CharacterController {
   }
 
   pickState(input) {
+    if (this.storm && !this.dead) return this.actionPlaying("tpIn") ? "tpIn" : "fall";
     if (!this.dead && this.hurtLock <= 0 && this.actionPlaying("tpIn")) return "tpIn";
     if (!this.dead && this.superOn && this.actionPlaying("transform")) return "transform";
     // Charging on the spot: the spin-dash ball, its glow growing (blue, not yellow, until he dashes).
@@ -366,6 +394,131 @@ export class SonicController extends CharacterController {
     const b = this.body;
     if (b.mode === "fly") b.mode = b.grounded ? "ground" : "air";
     b.gravityScale = 1;
+  }
+
+  /**
+   * F held well past the full aura: the earth shakes, gently at first, then harder and harder
+   * the longer F stays down. Letting go calms it within about half a second.
+   * GameScene reads quakeLevel (0..1) to shake the camera, raise dust and rumble.
+   */
+  updateQuake(dt, ctx) {
+    const charging = this.auraPowering && this.auraCharge >= 1;
+    this.quakeT = charging ? this.quakeT + dt : Math.max(0, this.quakeT - dt * QUAKE_RAMP * 2);
+    const was = this.quakeLevel;
+    this.quakeLevel = Math.max(0, Math.min(1, (this.quakeT - QUAKE_DELAY) / QUAKE_RAMP));
+    if (charging && was === 0 && this.quakeLevel > 0) ctx.toast?.("LA TERRE TREMBLE !");
+    if (charging && was < 1 && this.quakeLevel >= 1) ctx.toast?.("SÉISME MAXIMUM !");
+  }
+
+  /**
+   * F + G: the Super Sonic attack. Sonic turns Super (if he is not already) and warps at random in
+   * every direction around where he stood, for 4 seconds, striking every robot on his path.
+   * The ground shakes a little and lightning flashes all over the screen (GameScene.updateQuakeFx).
+   * The last warp brings him back where he started, so he never ends up above a pit.
+   */
+  startStorm(input, ctx) {
+    const b = this.body;
+    if (!this.superOn) this.trySuper(ctx);
+    if (this.flying) this.stopFlight();
+    if (this.homing) this.stopHoming();
+    this.turbo = null;
+    this.turboCharge = 0;
+    this.shockT = 0;
+    // The F press belongs to the attack: no tap-to-turn-back, no aura charging.
+    this.superHoldT = null;
+    this.superTapOff = false;
+    this.auraPowering = false;
+    this.quakeT = 0;
+    this.quakeLevel = 0;
+    this.storm = {
+      t: STORM_TIME,
+      hop: 0.12,
+      count: 0,
+      anchor: { x: b.x, y: b.y, grounded: b.grounded },
+    };
+    input.teleport = input.teleportPressed = false;
+    ctx.toast?.("ATTAQUE SUPER SONIC !");
+    ctx.stormFx?.(this, "start");
+  }
+
+  updateStorm(dt, input, ctx) {
+    const b = this.body;
+    const s = this.storm;
+    if (this.dead) {
+      this.endStorm(ctx, false);
+      return;
+    }
+    // Sonic hangs where each warp leaves him; the movement keys do nothing meanwhile.
+    input.left = input.right = input.up = input.down = false;
+    input.jump = input.jumpPressed = input.teleport = input.teleportPressed = false;
+    this.iframe = Math.max(this.iframe, 0.3);
+    b.vx = b.vy = b.gsp = 0;
+    b.gravityScale = 0;
+    b.control = false;
+    b.rolling = b.crouchLock = false;
+    s.t -= dt;
+    s.hop -= dt;
+    if (s.t <= 0) {
+      this.endStorm(ctx, true);
+      return;
+    }
+    if (s.hop > 0) return;
+    const spot = this.stormSpot(ctx);
+    if (!spot) {
+      s.hop = 0.02;
+      return;
+    }
+    this.stormWarp(spot, ctx);
+    s.hop = STORM_HOP_MIN + Math.random() * (STORM_HOP_MAX - STORM_HOP_MIN);
+  }
+
+  /** Next warp: often straight onto a robot (or Eggman) close by, otherwise anywhere around the start point. */
+  stormSpot(ctx) {
+    const { anchor } = this.storm;
+    const targets = ctx.targetsNear?.(anchor.x, anchor.y, STORM_RANGE + 60) || [];
+    const from = { x: anchor.x, y: anchor.y - 20, grounded: false };
+    if (targets.length && Math.random() < 0.55) {
+      const t = targets[Math.floor(Math.random() * targets.length)];
+      const dx = t.x - from.x;
+      const dy = t.y - 6 - from.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 4) return this.sweepSpot(from, dx, dy, Math.min(d + 14, STORM_RANGE + 60), ctx);
+    }
+    const angle = Math.random() * Math.PI * 2;
+    const reach = 50 + Math.random() * (STORM_RANGE - 50);
+    // Vertical warps are flattened a little so Sonic stays on screen.
+    return this.sweepSpot(from, Math.cos(angle), Math.sin(angle) * 0.7, reach, ctx);
+  }
+
+  stormWarp(spot, ctx) {
+    const b = this.body;
+    const origin = { x: b.x, y: b.y };
+    b.x = spot.x;
+    b.y = spot.y;
+    b.angle = b.spriteAngle = 0;
+    b.grounded = !!spot.grounded;
+    b.mode = b.grounded ? "ground" : "air";
+    b.rider = null;
+    if (Math.abs(spot.x - origin.x) > 2) b.facing = Math.sign(spot.x - origin.x);
+    this.storm.count += 1;
+    if (this.storm.count % 2) ctx.audio.teleport();
+    ctx.teleportFx?.(this, origin, spot);
+    ctx.stormStrike?.(this, origin, spot);
+    this.playAction("tpIn");
+  }
+
+  endStorm(ctx, warpBack) {
+    const b = this.body;
+    const { anchor } = this.storm;
+    if (warpBack && Math.hypot(b.x - anchor.x, b.y - anchor.y) > 2) this.stormWarp(anchor, ctx);
+    this.storm = null;
+    this.stormCd = STORM_COOLDOWN;
+    b.gravityScale = 1;
+    b.vx = b.vy = b.gsp = 0;
+    b.mode = b.grounded ? "ground" : "air";
+    if (this.hurtLock <= 0 && !this.dead) b.control = true;
+    this.iframe = Math.max(this.iframe, 0.6);
+    ctx.stormFx?.(this, "end");
   }
 
   /** Turns the charged-aura speed boost on or off (stacks on top of Super's own bonus). */
