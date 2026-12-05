@@ -5,7 +5,10 @@ export const touchState = {
   jump: false, power: false, transform: false, super: false, fly: false, teleport: false, pause: false,
 };
 
-const edges = { jump: false, power: false, transform: false, super: false, teleport: false, pause: false };
+const edges = { jump: false, power: false, transform: false, super: false, fly: false, teleport: false, pause: false };
+
+/** Buttons that are not a player action: they send the same hotkey as the keyboard (H help, V invincible). */
+const HOTKEY_BUTTONS = { help: "KeyH", god: "KeyV" };
 
 /** Phaser 3.80 maps names like LEFT and SPACE, not event.code (ArrowLeft, KeyX). */
 const pressed = new Set();
@@ -146,6 +149,13 @@ export function bindTouchControls(root = document) {
   };
   pad.querySelectorAll("[data-act]").forEach((el) => {
     const act = el.dataset.act;
+    if (HOTKEY_BUTTONS[act]) {
+      el.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent("touch-hotkey", { detail: HOTKEY_BUTTONS[act] }));
+      });
+      return;
+    }
     const down = (e) => {
       e.preventDefault();
       active.set(e.pointerId ?? "m", act);
@@ -165,7 +175,7 @@ export function bindTouchControls(root = document) {
 
 export function consumeTouchEdges() {
   const out = { ...edges };
-  edges.jump = edges.power = edges.transform = edges.super = edges.teleport = edges.pause = false;
+  edges.jump = edges.power = edges.transform = edges.super = edges.fly = edges.teleport = edges.pause = false;
   return out;
 }
 
@@ -215,7 +225,7 @@ export class InputManager {
     const pause = this.just(k.pause, "pause");
     const gp = readGamepad(this.playerIndex);
     const useTouch = this.playerIndex === 0;
-    const touchEdge = useTouch ? consumeTouchEdges() : { jump: false, power: false, transform: false, super: false, teleport: false, pause: false };
+    const touchEdge = useTouch ? consumeTouchEdges() : { jump: false, power: false, transform: false, super: false, fly: false, teleport: false, pause: false };
     this.snap = {
       left: left.down || gp.left || (useTouch && touchState.left),
       right: right.down || gp.right || (useTouch && touchState.right),
@@ -225,14 +235,14 @@ export class InputManager {
       power: power.down || gp.power || (useTouch && touchState.power),
       transform: transform.down || gp.transform || (useTouch && touchState.transform),
       super: superKey.down || gp.super || (useTouch && touchState.super),
-      fly: fly.down || gp.fly,
+      fly: fly.down || gp.fly || (useTouch && touchState.fly),
       teleport: teleport.down || gp.teleport || (useTouch && touchState.teleport),
       pause: pause.down || gp.pause || (useTouch && touchState.pause),
       jumpPressed: jump.pressed || gp.jumpPressed || touchEdge.jump,
       powerPressed: power.pressed || gp.powerPressed || touchEdge.power,
       transformPressed: transform.pressed || gp.transformPressed || touchEdge.transform,
       superPressed: superKey.pressed || gp.superPressed || touchEdge.super,
-      flyPressed: fly.pressed || gp.flyPressed,
+      flyPressed: fly.pressed || gp.flyPressed || touchEdge.fly,
       teleportPressed: teleport.pressed || gp.teleportPressed || touchEdge.teleport,
       pausePressed: pause.pressed || gp.pausePressed || touchEdge.pause,
     };

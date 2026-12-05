@@ -97,27 +97,17 @@ export class SonicController extends CharacterController {
       this.turboCharge = 0;
       this.shockT = 0;
     }
+    // E in the air next to Tails (not while flying with R): team flight.
+    if (input.powerPressed && !this.dead && !b.grounded && !this.flying && ctx.tryPairFly?.(this)) {
+      return;
+    }
+    // E = lightning punch, in every situation: standing, running, jumping, flying (R), dashing (C).
+    this.tryPunch(input, ctx);
     // R held = flight (Super Sonic; turns him Super if he is not yet).
     if (this.updateFlight(dt, input, ctx)) return;
     // C = speed: spin on the spot / dash (updateTurbo).
     if (this.updateTurbo(dt, input, ctx)) return;
 
-    // E in the air next to Tails: team flight.
-    if (input.powerPressed && !this.dead && !b.grounded && ctx.tryPairFly?.(this)) {
-      return;
-    }
-
-    // E = lightning punch: a bolt flies from Sonic's fist and destroys the robots it meets.
-    // Holding E keeps punching, one fist then the other.
-    if (input.power && !this.dead && this.hurtLock <= 0 && this.punchCd <= 0 && b.mode !== "loop") {
-      this.punchCd = PUNCH_COOLDOWN;
-      this.punchT = PUNCH_POSE;
-      this.punchSide = 1 - this.punchSide;
-      if (input.right && !input.left) b.facing = 1;
-      else if (input.left && !input.right) b.facing = -1;
-      b.rolling = false;
-      ctx.lightningPunch?.(this);
-    }
     b.crouchLock = b.grounded && input.down && Math.abs(b.gsp) < 30 && !b.rolling;
     this.charging = false;
     if (this.homing && this.homing.alive) {
@@ -159,6 +149,21 @@ export class SonicController extends CharacterController {
     this.homing = null;
     this.body.gravityScale = 1;
     if (this.hurtLock <= 0 && !this.dead) this.body.control = true;
+  }
+
+  /**
+   * E: a lightning bolt flies from Sonic's fist and destroys the robots it meets.
+   * Holding E keeps punching, one fist then the other. Works whatever else he is doing.
+   */
+  tryPunch(input, ctx) {
+    const b = this.body;
+    if (!(input.power || input.powerPressed) || this.dead || this.hurtLock > 0 || this.punchCd > 0 || b.mode === "loop") return;
+    this.punchCd = PUNCH_COOLDOWN;
+    this.punchT = PUNCH_POSE;
+    this.punchSide = 1 - this.punchSide;
+    if (input.right && !input.left) b.facing = 1;
+    else if (input.left && !input.right) b.facing = -1;
+    ctx.lightningPunch?.(this);
   }
 
   /**
@@ -235,7 +240,7 @@ export class SonicController extends CharacterController {
   pickState(input) {
     if (this.storm && !this.dead) return this.actionPlaying("tpIn") ? "tpIn" : "fall";
     // Lightning punch: the fist-forward pose (Super Sonic's dash pose, blue when he is not Super).
-    if (this.punchT > 0 && !this.dead && this.hurtLock <= 0 && !this.flying && this.turbo !== "spin") return "homing";
+    if (this.punchT > 0 && !this.dead && this.hurtLock <= 0 && !this.turbo) return "homing";
     if (!this.dead && this.hurtLock <= 0 && this.actionPlaying("tpIn")) return "tpIn";
     if (!this.dead && this.superOn && this.actionPlaying("transform")) return "transform";
     // Charging on the spot: the spin-dash ball, its glow growing (blue, not yellow, until he dashes).

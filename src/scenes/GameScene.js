@@ -97,6 +97,10 @@ export class GameScene extends Phaser.Scene {
     };
     window.addEventListener("keydown", this.onHotkey);
     this.events.once("shutdown", () => window.removeEventListener("keydown", this.onHotkey));
+    // Touch buttons ? (help) and ♥ (invincible) send the same codes as H and V.
+    this.onTouchHotkey = (e) => this.onHotkey({ code: e.detail, repeat: false });
+    window.addEventListener("touch-hotkey", this.onTouchHotkey);
+    this.events.once("shutdown", () => window.removeEventListener("touch-hotkey", this.onTouchHotkey));
     this.hud = new Hud(this);
     this.touchToggle();
     this.refreshControlsOverlay();

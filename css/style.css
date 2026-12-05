@@ -140,7 +140,22 @@ html, body {
   background: rgba(8, 24, 40, 0.72);
   color: #ffe14a;
   font: 20px monospace;
+  line-height: 1;
   touch-action: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The matching keyboard key, under each button's symbol. */
+#touch button small {
+  font-size: 10px;
+  margin-top: 3px;
+  opacity: 0.8;
 }
 
 .pad {
