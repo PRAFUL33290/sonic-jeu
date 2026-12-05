@@ -110,6 +110,11 @@ function typedKey(key, afterDead) {
   return k.toLowerCase();
 }
 
+/** Keys the game sees as held right now (for the ?touches diagnostic panel). */
+export function heldKeys() {
+  return [...pressed].filter((k) => !k.startsWith("key:")).map(formatKeyLabel);
+}
+
 export function isCodeDown(code) {
   return pressed.has(code);
 }
