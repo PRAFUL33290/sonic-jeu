@@ -645,10 +645,70 @@ export class AudioManager {
     this.tone({ freq: 70 - 25 * level, dur: 0.4, slide: -20, type: "sawtooth", gain: 0.03 + 0.11 * level });
     this.noise(0.3, 0.02 + 0.1 * level);
   }
-  /** Sonic's lightning punch (E): a short electric crack. */
+  /**
+   * Sonic's lightning punch (E): an electric discharge, not a whoosh.
+   * 1) a dry, very short high crack; 2) an arc buzz (low sawtooth through a narrow filter,
+   * switched on and off at random like a spark gap); 3) a high sizzle that crackles out.
+   * Nothing slides down in pitch: that sweep is what made the old sound feel like a fireball.
+   */
   zap() {
-    this.tone({ freq: 1500, dur: 0.07, slide: -1100, type: "square", gain: 0.07 });
-    this.noise(0.06, 0.08);
+    const ctx = this.ensure();
+    if (!ctx || this.volume <= 0 || !this.noiseBuf) return;
+    const t = ctx.currentTime;
+    const out = this.sfxBus;
+    // 1) Crack: 12 ms of bright noise.
+    const crack = ctx.createBufferSource();
+    crack.buffer = this.noiseBuf;
+    const crackHp = ctx.createBiquadFilter();
+    crackHp.type = "highpass";
+    crackHp.frequency.value = 2500;
+    const crackG = ctx.createGain();
+    crackG.gain.setValueAtTime(0.32, t);
+    crackG.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+    crack.connect(crackHp).connect(crackG).connect(out);
+    crack.start(t, Math.random() * 0.5);
+    crack.stop(t + 0.04);
+    // 2) Arc buzz: 100-130 Hz sawtooth, nasal band-pass, stuttering gate.
+    const dur = 0.16;
+    const buzz = ctx.createOscillator();
+    buzz.type = "sawtooth";
+    buzz.frequency.setValueAtTime(100 + Math.random() * 30, t);
+    const buzz2 = ctx.createOscillator();
+    buzz2.type = "square";
+    buzz2.frequency.setValueAtTime(buzz.frequency.value * 1.51, t);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1800;
+    bp.Q.value = 3;
+    const gate = ctx.createGain();
+    gate.gain.setValueAtTime(0, t);
+    for (let k = 0.004; k < dur; k += 0.012 + Math.random() * 0.012) {
+      const fade = 1 - k / dur;
+      gate.gain.setValueAtTime(Math.random() < 0.75 ? (0.12 + Math.random() * 0.1) * fade : 0, t + k);
+    }
+    gate.gain.setValueAtTime(0, t + dur);
+    buzz.connect(bp);
+    buzz2.connect(bp);
+    bp.connect(gate).connect(out);
+    buzz.start(t);
+    buzz2.start(t);
+    buzz.stop(t + dur + 0.02);
+    buzz2.stop(t + dur + 0.02);
+    // 3) Sizzle: very high noise in short random bursts (the crackling of sparks).
+    const fizz = ctx.createBufferSource();
+    fizz.buffer = this.noiseBuf;
+    const fizzHp = ctx.createBiquadFilter();
+    fizzHp.type = "highpass";
+    fizzHp.frequency.value = 6000;
+    const fizzG = ctx.createGain();
+    fizzG.gain.setValueAtTime(0, t);
+    for (let k = 0.01; k < 0.22; k += 0.008 + Math.random() * 0.02) {
+      fizzG.gain.setValueAtTime(Math.random() < 0.5 ? 0.14 * (1 - k / 0.22) : 0, t + k);
+    }
+    fizzG.gain.setValueAtTime(0, t + 0.22);
+    fizz.connect(fizzHp).connect(fizzG).connect(out);
+    fizz.start(t, Math.random() * 0.5);
+    fizz.stop(t + 0.24);
   }
   /** Thunder clap during the Super Sonic attack. */
   thunder() {
