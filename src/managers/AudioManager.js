@@ -645,6 +645,11 @@ export class AudioManager {
     this.tone({ freq: 70 - 25 * level, dur: 0.4, slide: -20, type: "sawtooth", gain: 0.03 + 0.11 * level });
     this.noise(0.3, 0.02 + 0.1 * level);
   }
+  /** Sonic's lightning punch (E): a short electric crack. */
+  zap() {
+    this.tone({ freq: 1500, dur: 0.07, slide: -1100, type: "square", gain: 0.07 });
+    this.noise(0.06, 0.08);
+  }
   /** Thunder clap during the Super Sonic attack. */
   thunder() {
     this.noise(0.22, 0.14);

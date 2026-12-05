@@ -49,6 +49,7 @@ export class GameScene extends Phaser.Scene {
     this.noticeT = 0;
     this.particles = [];
     this.waves = [];
+    this.punchBolts = [];
     this.fxGfx = this.add.graphics().setDepth(11);
 
     this.cameras.main.setBackgroundColor("#69c8ff");
@@ -328,6 +329,11 @@ export class GameScene extends Phaser.Scene {
       targetsNear: (x, y, r) => this.targetsNear(x, y, r),
       stormStrike: (who, origin, destination) => this.stormStrike(who, origin, destination),
       stormFx: (who, phase) => this.stormFx(who, phase),
+      screenCenter: () => ({
+        x: this.cameras.main.scrollX + VIEW_W / 2,
+        y: this.cameras.main.scrollY + VIEW_H / 2,
+      }),
+      lightningPunch: (who) => this.lightningPunch(who),
       bounds: {
         minX: this.bossLocked && this.level.cameraLock ? this.level.cameraLock.x + 28 : 16,
         maxX: this.bossLocked && this.level.cameraLock
@@ -451,14 +457,17 @@ export class GameScene extends Phaser.Scene {
   /** Super Sonic attack: a golden flash and a thunder clap when it starts, one more when it ends. */
   stormFx(who, phase) {
     const b = who.body;
+    // Gold for Super Sonic, blue for plain Sonic.
+    const gold = !!who.superOn;
+    const [r, g, bl] = gold ? [255, 240, 150] : [150, 220, 255];
     if (phase === "start") {
-      this.cameras.main.flash(180, 255, 240, 150);
+      this.cameras.main.flash(180, r, g, bl);
       this.audio.shock();
-      this.spawnFx("spark", b.x, b.y - 16, 24, 0xfff27a);
+      this.spawnFx("spark", b.x, b.y - 16, 24, gold ? 0xfff27a : 0x66e8ff);
       who.stormBoltT = 0;
       who.stormThunderT = 0.4;
     } else {
-      this.cameras.main.flash(120, 255, 250, 200);
+      this.cameras.main.flash(120, r, g, bl);
       this.audio.shock();
       this.spawnFx("spark", b.x, b.y - 16, 18, 0xffffff);
     }
@@ -471,9 +480,24 @@ export class GameScene extends Phaser.Scene {
    */
   updateQuakeFx(dt) {
     let level = 0;
+    // The earthquake comes in waves, again and again while F stays held: each wave swells,
+    // peaks with a thump and a burst of dust, then eases off before the next one.
+    let quake = 0;
+    for (const pl of this.players) {
+      if (!pl.dead && pl.quakeLevel > 0) quake = Math.max(quake, pl.quakeLevel);
+    }
+    if (quake > 0) {
+      const period = 1.5 - 0.5 * quake;
+      const before = this.quakePhase || 0;
+      this.quakePhase = before + dt / period;
+      const wave = 0.5 - 0.5 * Math.cos(this.quakePhase * Math.PI * 2);
+      if (Math.floor(this.quakePhase - 0.5) > Math.floor(before - 0.5)) this.quakeThump(quake);
+      level = (0.1 + 0.9 * quake) * (0.35 + 0.65 * wave);
+    } else {
+      this.quakePhase = 0;
+    }
     for (const pl of this.players) {
       if (pl.dead) continue;
-      if (pl.quakeLevel > 0) level = Math.max(level, 0.08 + 0.92 * pl.quakeLevel);
       if (pl.storm) {
         level = Math.max(level, 0.22);
         this.stormBolts(pl, dt);
@@ -500,16 +524,37 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  /** Lightning everywhere on screen during the Super Sonic attack (gold arcs and long bolts, some blue). */
+  /** Top of each earthquake wave: a deep thump, and dust jumping off the ground all across the screen. */
+  quakeThump(quake) {
+    const cam = this.cameras.main;
+    this.audio.quake();
+    const n = 3 + Math.round(6 * quake);
+    for (let i = 0; i < n; i++) {
+      const x = cam.scrollX + Math.random() * VIEW_W;
+      const ground = this.levelMgr.world.ground(x, cam.scrollY + VIEW_H * 0.3, VIEW_H, 0);
+      if (ground) this.spawnFx("dust", x, ground.y, 3 + Math.round(3 * quake));
+    }
+  }
+
+  /**
+   * Lightning everywhere on screen during the Super Sonic attack, thickest in the middle.
+   * Super Sonic: gold arcs and long bolts (a few blue). Plain Sonic: blue bolts only.
+   */
   stormBolts(pl, dt) {
     const cam = this.cameras.main;
+    const gold = !!pl.superOn;
     pl.stormBoltT = (pl.stormBoltT || 0) - dt;
     while (pl.stormBoltT <= 0) {
       pl.stormBoltT += 0.035 + Math.random() * 0.05;
-      const spot = { x: cam.scrollX + Math.random() * VIEW_W, y: cam.scrollY + 10 + Math.random() * (VIEW_H - 20) };
-      const blue = Math.random() < 0.25;
-      if (Math.random() < 0.6) {
-        this.playEffectSprite(spot, blue ? "tpLightning:trail" : "superLightning:trail", 0.5)
+      // Half the bolts land near the middle of the screen, the others anywhere on it.
+      const middle = Math.random() < 0.5;
+      const spot = middle
+        ? { x: cam.scrollX + VIEW_W / 2 + (Math.random() - 0.5) * 160, y: cam.scrollY + VIEW_H / 2 + (Math.random() - 0.5) * 100 }
+        : { x: cam.scrollX + Math.random() * VIEW_W, y: cam.scrollY + 10 + Math.random() * (VIEW_H - 20) };
+      const blue = !gold || Math.random() < 0.25;
+      if (Math.random() < 0.6 || !gold) {
+        const kind = blue ? (Math.random() < 0.7 ? "tpLightning:trail" : "tpLightning:departure") : "superLightning:trail";
+        this.playEffectSprite(spot, kind, 0.5)
           ?.setRotation(Math.random() * Math.PI * 2).setScale(1.2 + Math.random() * 2.2, 1)
           .setAlpha(0.9).setBlendMode(Phaser.BlendModes.ADD);
       } else {
@@ -522,8 +567,88 @@ export class GameScene extends Phaser.Scene {
     if (pl.stormThunderT <= 0) {
       pl.stormThunderT = 0.55 + Math.random() * 0.4;
       this.audio.thunder?.();
-      cam.flash(60, 255, 245, 190);
+      if (gold) cam.flash(60, 255, 245, 190);
+      else cam.flash(60, 170, 225, 255);
     }
+  }
+
+  /** E: a lightning bolt leaves Sonic's fist (blue, gold in Super Sonic) and flies straight ahead. */
+  lightningPunch(who) {
+    const b = who.body;
+    const dir = b.facing || 1;
+    const gold = !!who.superOn;
+    const x = b.x + dir * 14;
+    const y = b.y - 17 + (who.punchSide ? -3 : 3);
+    this.punchBolts.push({
+      x, y, startX: x, dir, gold, who, travelled: 0,
+      speed: 560 + Math.abs(b.vx) * 0.6,
+      max: gold ? 300 : 230,
+      gfx: this.add.graphics().setDepth(8).setBlendMode(Phaser.BlendModes.ADD),
+    });
+    this.spawnFx("spark", x, y, 5, gold ? 0xfff27a : 0x66e8ff);
+    this.audio.zap?.();
+  }
+
+  updatePunchBolts(dt) {
+    const world = this.levelMgr.world;
+    this.punchBolts = this.punchBolts.filter((bolt) => {
+      const step = bolt.speed * dt;
+      bolt.x += bolt.dir * step;
+      bolt.travelled += step;
+      let done = bolt.travelled >= bolt.max;
+      // Robots touched by the bolt are destroyed; it goes on through them.
+      for (const e of this.enemies.enemies) {
+        if (e.alive && Math.abs(e.x - bolt.x) < 18 && Math.abs(e.y - 12 - bolt.y) < 20) {
+          this.defeatEnemy(e, false, bolt.who);
+          this.spawnFx("spark", e.x, e.y - 12, 10, bolt.gold ? 0xfff27a : 0x9ff4ff);
+        }
+      }
+      // Dr. Eggman: one hit, and the bolt stops on him.
+      if (!done && this.bossInPlay() && Math.hypot(this.boss.x - bolt.x, this.boss.y - bolt.y) < 34) {
+        this.hitBoss(bolt.who, { bounce: false });
+        done = true;
+      }
+      // Stops on walls and the ground.
+      if (!done && this.solidAt(world, bolt.x, bolt.y)) done = true;
+      if (done) {
+        this.spawnFx("spark", bolt.x, bolt.y, 8, bolt.gold ? 0xfff27a : 0x66e8ff);
+        bolt.gfx.destroy();
+        return false;
+      }
+      this.drawBolt(bolt);
+      return true;
+    });
+  }
+
+  /** True if the point is inside solid ground or a wall (platforms you can jump through do not count). */
+  solidAt(world, x, y) {
+    for (const c of world.items) {
+      if (!c.alive || c.kind === "decor" || c.kind === "oneway" || c.kind === "platform") continue;
+      if (x < c.x || x >= c.x + c.w || y < c.y || y > c.y + c.h) continue;
+      const col = Math.floor(x - c.x);
+      if (c.top[col] < 0) continue;
+      if (y >= c.y + c.top[col] && y <= c.y + c.bot[col] + 1) return true;
+    }
+    return false;
+  }
+
+  /** A jagged bolt, about 50 px long behind its head, redrawn every frame so it crackles. */
+  drawBolt(bolt) {
+    const g = bolt.gfx;
+    const tail = bolt.dir > 0 ? Math.max(bolt.startX, bolt.x - 50) : Math.min(bolt.startX, bolt.x + 50);
+    const points = [];
+    const n = 6;
+    for (let i = 0; i <= n; i++) {
+      const px = tail + (bolt.x - tail) * (i / n);
+      const jitter = i === 0 || i === n ? 0 : (Math.random() - 0.5) * 9;
+      points.push({ x: px, y: bolt.y + jitter });
+    }
+    const glow = bolt.gold ? 0xffc93a : 0x3fb6ff;
+    g.clear();
+    g.lineStyle(5, glow, 0.45).strokePoints(points);
+    g.lineStyle(2, bolt.gold ? 0xfff6c0 : 0xd8f6ff, 1).strokePoints(points);
+    g.fillStyle(0xffffff, 1).fillCircle(bolt.x, bolt.y, 2.5);
+    g.fillStyle(glow, 0.5).fillCircle(bolt.x, bolt.y, 5);
   }
 
   /** One hit on Dr. Eggman, whatever the attack. Returns true if it counted. */
@@ -1148,11 +1273,15 @@ export class GameScene extends Phaser.Scene {
       this.toast("DR. EGGMAN !");
       this.audio.startMusic("boss");
     }
-    this.cam.update(dt, aliveBodies.length ? aliveBodies : [leadBody], inputs[0]);
+    // The camera holds still during the Super Sonic attack, so it stays centred on the screen.
+    if (!this.players.some((p) => p.storm)) {
+      this.cam.update(dt, aliveBodies.length ? aliveBodies : [leadBody], inputs[0]);
+    }
     this.bgs.forEach((s) => {
       s.tilePositionX = this.cameras.main.scrollX * (s.parallax || 0.1);
     });
     this.updateQuakeFx(dt);
+    this.updatePunchBolts(dt);
     this.updateFx(dt);
     if (this.noticeT > 0) this.noticeT -= dt;
     this.hud.draw(this, false);
