@@ -140,13 +140,17 @@ export const ACHIEVEMENTS = [
 /** Up also jumps (Z, Up arrow, I) and Down crouches (S, Down arrow, K). The extra jump keys are optional. */
 /** v10: the ` key (above right Shift on an iPad AZERTY keyboard) transforms player 2 (Tails by default). */
 /** v11: the ù key (next to `) is player 2's speed key (Tails' tornado). */
-export const KEYS_VERSION = 11;
+/** v12: the $ key (right of ^ on an AZERTY keyboard) is player 2's throw key (Tails throws what he carries). */
+export const KEYS_VERSION = 12;
 
 /** The ` key: event.code is Backslash on an AZERTY keyboard (dead key), key:` on layouts where it types directly. */
 export const BACKTICK_KEYS = ["Backslash", "key:`"];
 
 /** The ù key, just left of ` on an AZERTY keyboard (event.code Quote). */
 export const U_GRAVE_KEYS = ["Quote", "key:ù"];
+
+/** The $ key, right of ^ on an AZERTY keyboard (event.code BracketRight). */
+export const DOLLAR_KEYS = ["BracketRight", "key:$"];
 
 export const DEFAULT_KEYS = {
   left: ["key:q"],
@@ -159,6 +163,8 @@ export const DEFAULT_KEYS = {
   super: ["key:f"],
   fly: ["key:r"],
   teleport: ["key:g", "Space"],
+  /** Tails: throw the friends he carries. No key by default for J1: the jump key does it while flying. */
+  throw: [],
   pause: ["Escape"],
 };
 
@@ -173,6 +179,7 @@ export const DEFAULT_KEYS_P2 = {
   super: ["Backslash", "key:`", "Numpad2"],
   fly: ["NumpadDecimal"],
   teleport: ["Numpad3"],
+  throw: ["BracketRight", "key:$"],
   pause: ["Escape"],
 };
 
@@ -187,6 +194,7 @@ export const DEFAULT_KEYS_P3 = {
   super: ["key:m"],
   fly: ["key:y"],
   teleport: ["key:n"],
+  throw: [],
   pause: ["Escape"],
 };
 

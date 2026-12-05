@@ -289,23 +289,25 @@ export class MenuScene extends Phaser.Scene {
       this.label(96, 62, "J1 SONIC (QZSD)", 9, "#ffe14a");
       this.label(240, 62, "J2 TAILS (←↑↓→)", 9, "#66f0ff");
       this.label(384, 62, "J3 KNUCKLES (IJKL)", 9, "#ff7766");
-      const rows = [["left", "G"], ["right", "D"], ["up", "Saut"], ["down", "Accroupi"], ["power", "Pouvoir"], ["transform", "Vitesse"], ["super", "Super"], ["fly", "Vol"], ["teleport", "Téléport"]];
+      const rows = [["left", "G"], ["right", "D"], ["up", "Saut"], ["down", "Accroupi"], ["power", "Pouvoir"], ["transform", "Vitesse"], ["super", "Super"], ["fly", "Vol"], ["teleport", "Téléport"], ["throw", "Lancer"]];
       rows.forEach((row, i) => {
-        const y = 76 + i * 17;
+        const y = 76 + i * 16;
         const keys = s.settings.keys[row[0]] || DEFAULT_KEYS[row[0]];
-        const c1 = row[0] === "teleport" ? keys.map(formatKeyLabel).join("/") : formatKeyLabel(keys[0]);
+        // No throw key: Tails throws with the jump key while flying.
+        const label = (list) => (row[0] === "throw" && !list.length ? "Saut" : formatKeyLabel(list[0]));
+        const c1 = row[0] === "teleport" ? keys.map(formatKeyLabel).join("/") : label(keys);
         this.button(96, y, `${row[1]}:${c1}`, () => {
           this.rebind = row[0];
           this.rebindPlayer = 1;
           this.draw();
         });
-        const c2 = formatKeyLabel((s.settings.keysP2[row[0]] || DEFAULT_KEYS_P2[row[0]])[0]);
+        const c2 = label(s.settings.keysP2[row[0]] || DEFAULT_KEYS_P2[row[0]]);
         this.button(240, y, `${row[1]}:${c2}`, () => {
           this.rebind = row[0];
           this.rebindPlayer = 2;
           this.draw();
         });
-        const c3 = formatKeyLabel((s.settings.keysP3[row[0]] || DEFAULT_KEYS_P3[row[0]])[0]);
+        const c3 = label(s.settings.keysP3[row[0]] || DEFAULT_KEYS_P3[row[0]]);
         this.button(384, y, `${row[1]}:${c3}`, () => {
           this.rebind = row[0];
           this.rebindPlayer = 3;

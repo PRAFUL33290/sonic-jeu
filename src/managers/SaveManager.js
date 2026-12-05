@@ -1,4 +1,4 @@
-import { BACKTICK_KEYS, DEFAULT_KEYS, U_GRAVE_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, KEYS_VERSION } from "../gameConfig.js";
+import { BACKTICK_KEYS, DEFAULT_KEYS, DOLLAR_KEYS, U_GRAVE_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, KEYS_VERSION } from "../gameConfig.js";
 
 const KEY = "sonic-retro-adventure-v1";
 
@@ -67,6 +67,7 @@ export class SaveManager {
     }
     if (savedKeysVersion < 10) this.addBacktickSuper();
     if (savedKeysVersion < 11) this.addPlayer2Key("transform", U_GRAVE_KEYS);
+    if (savedKeysVersion < 12) this.addPlayer2Key("throw", DOLLAR_KEYS);
     if (savedKeysVersion < KEYS_VERSION) {
       this.reserveSpaceForTeleport();
       this.data.settings.keysVersion = KEYS_VERSION;
