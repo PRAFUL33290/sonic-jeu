@@ -60,6 +60,8 @@ const SAMPLES = [
   "tails_fly", "glide", "punch", "break", "grab", "enemy_hit", "boss_hit", "teleport",
   // Kamehameha (DBZ folder: kame_charge.wav, kamehameha_fire.wav).
   "kame_charge", "kame_fire",
+  // Tails throwing his friends (DBZ folder: throw.wav).
+  "throw",
   // Optional: drop a recorded scream in assets/sfx/scream.wav and it replaces the synthesized one.
   "scream", "power_roar",
 ];
@@ -598,6 +600,7 @@ export class AudioManager {
   airDash() { if (!this.sample("air_dash", { gain: 0.45, rate: 1.15 })) this.spindash(0.7); }
   tailsFly() { if (!this.sample("tails_fly", { gain: 0.45 })) this.fly(); }
   glide() { if (!this.sample("glide", { gain: 0.35 })) this.fly(); }
+  tailsThrow() { if (!this.sample("throw", { gain: 0.8 })) this.spring(); }
   knucklesPunch() { if (!this.sample("punch", { gain: 0.6 })) this.punch(); }
   breakBlock() { if (!this.sample("break", { gain: 0.6 })) this.punch(); }
 
