@@ -38,6 +38,7 @@ Appuie sur la touche de saut en l’air pour te relancer, même si tu viens de t
 | Vitesse (Sonic) / Tornade (Tails) | C | ù (à gauche de `` ` ``, ou Pavé 1) | P | » (C) | Y |
 | Transformation (Super / Dark) | F | `` ` `` (au-dessus de Maj droite, ou Pavé 2) | M | ★ (F) | X |
 | Téléportation (Sonic et Dark Tails) | G ou Espace + direction | Pavé 3 + direction | N + direction | ⇢ (G) + croix | RB + stick |
+| Lancer (Tails en vol, lance ce qu'il porte) | Z en vol | $ | I en vol | ▲ en vol | A en vol |
 | Vol (Sonic) | R | Num . | Y | ✈ (R) | LB |
 | Pause | Échap | Échap | Échap | II | Start |
 | Aide (liste des commandes) | H | H | H | ? (H) | — |
@@ -80,7 +81,7 @@ Comme Sonic, Tails et Knuckles ont chacun deux pouvoirs spéciaux, sur les même
   - **C maintenu = Tornade** (ù pour le joueur 2, juste à gauche de `` ` `` sur un clavier iPad AZERTY). Ses deux queues tournent comme une hélice : les anneaux autour de lui sont attirés, les robots trop proches sont détruits. Il avance moins vite pendant ce temps.
   - **F = Dark Tails** (`` ` `` pour le joueur 2, la touche juste au-dessus de Maj droite sur un clavier iPad AZERTY). Tails se transforme en cinq poses, devient plus rapide et invulnérable, et vole sans limite de temps. Un nouvel appui le ramène à la normale.
   - **C + F en forme Dark = Super Dark Tails** (ù + `` ` `` pour le joueur 2). Refais la combinaison pour revenir à Dark Tails. En forme Dark, C déclenche une attaque sombre avec entaille et orbe. Maintiens G ou Espace et choisis une direction pour te téléporter.
-  - **Saut en vol = lancer les copains.** Quand Tails vole en portant un ou deux copains, la touche Saut (↑ ou Maj droite pour le joueur 2, Z pour le joueur 1, ▲ en tactile) les lance roulés en boule. Ils partent devant lui, ou du côté de la flèche gauche / droite maintenue, ou droit vers le bas avec la flèche du bas. Ils détruisent les robots sur leur trajet et ne peuvent pas être blessés pendant 1,5 s. Son : `throw.wav` du dossier DBZ.
+  - **$ = lancer tout ce qu'il porte.** Quand Tails vole en portant un ou deux copains, la touche **$** (joueur 2, à droite de ^ sur un clavier iPad AZERTY) les lance tous, roulés en boule. Un joueur sans touche Lancer (J1 et J3 par défaut) lance avec la touche Saut en vol (Z pour le joueur 1, ▲ en tactile). La touche se change dans Options > Commandes (ligne « Lancer »). Ils partent devant lui, ou du côté de la flèche gauche / droite maintenue, ou droit vers le bas avec la flèche du bas. Ils détruisent les robots sur leur trajet et ne peuvent pas être blessés pendant 1,5 s. Son : `throw.wav` du dossier DBZ.
 - **Knuckles**
   - **C = Séisme.** Au sol, il frappe le sol : les robots autour sont détruits, les rochers proches cassent et les coéquipiers à côté sont soulevés. En l'air, il plonge tout droit puis déclenche le séisme en touchant le sol.
   - **F = Super Knuckles.** Knuckles se transforme en cinq poses, devient plus rapide et invulnérable, plane plus vite et déclenche un séisme plus large. Un nouvel appui le ramène à la normale.

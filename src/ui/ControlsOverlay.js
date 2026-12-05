@@ -44,7 +44,7 @@ const POWERS = {
     [`${k.power} maintenu`, "Monter", "8 s, recharge au sol"],
     [`${k.left}/${k.right}`, "Diriger", "relâcher Pouvoir = descendre"],
     [k.power, "Porter", "décoller près des alliés (2 max)"],
-    [k.jump, "Lancer", "en vol avec des alliés : les lance devant (ou ${k.left}/${k.right}), ${k.down} = vers le bas"],
+    [k.throw, "Lancer", "en vol : lance tout ce qu'il porte, devant (ou ${k.left}/${k.right}), ${k.down} = vers le bas"],
     [`${k.power} maintenu`, "Nager", "dans l'eau"],
   ],
   knuckles: (k) => [
@@ -102,6 +102,8 @@ function card(index, charId, keys) {
     labels[action] = key(keys[action]);
   }
   labels.teleport = teleport;
+  // Throw: J2's $ key; a player without a throw key throws with the jump key while flying.
+  labels.throw = (keys.throw || []).length ? key(keys.throw) : key(keys.up);
   const renderMove = ([combo, name, how]) =>
     `<li><span class="combo">${comboHtml(combo)}</span> <b>${esc(name)}</b> ${esc(how)}</li>`;
   const forms = (FORMS[charId]?.(labels) || []).map(renderMove).join("");

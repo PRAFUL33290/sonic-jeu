@@ -125,6 +125,7 @@ export function formatKeyLabel(code) {
     ShiftRight: "Shift D",
     Backslash: "`",
     Quote: "ù",
+    BracketRight: "$",
     ControlRight: "Ctrl D",
     Numpad0: "Pav. 0",
     Numpad1: "Pav. 1",
@@ -194,6 +195,7 @@ export class InputManager {
       left: false, right: false, up: false, down: false,
       jump: false, power: false, transform: false, super: false, fly: false, teleport: false, pause: false,
       jumpPressed: false, powerPressed: false, transformPressed: false, superPressed: false, flyPressed: false, teleportPressed: false, pausePressed: false,
+      throwPressed: false, hasThrowKey: false,
     };
   }
 
@@ -223,6 +225,7 @@ export class InputManager {
     const fly = this.just(k.fly, "fly");
     const teleport = this.just(k.teleport, "teleport");
     const pause = this.just(k.pause, "pause");
+    const throwKey = this.just(k.throw, "throw");
     const gp = readGamepad(this.playerIndex);
     const useTouch = this.playerIndex === 0;
     const touchEdge = useTouch ? consumeTouchEdges() : { jump: false, power: false, transform: false, super: false, fly: false, teleport: false, pause: false };
@@ -245,6 +248,9 @@ export class InputManager {
       flyPressed: fly.pressed || gp.flyPressed || touchEdge.fly,
       teleportPressed: teleport.pressed || gp.teleportPressed || touchEdge.teleport,
       pausePressed: pause.pressed || gp.pausePressed || touchEdge.pause,
+      // Tails throws the friends he carries ($ for J2). A player with no throw key uses the jump key in flight.
+      throwPressed: throwKey.pressed,
+      hasThrowKey: (k.throw || []).length > 0,
     };
     this.seenSeq = pressSeq;
     return this.snap;

@@ -85,8 +85,10 @@ export class TailsController extends CharacterController {
       ctx.tryCarry?.(this, true);
     }
     if (b.mode === "fly") {
-      // Jump key while carrying friends: throw them (see GameScene.tailsThrow).
-      if (input.jumpPressed && !this.dead && ctx.tailsThrow?.(this, input)) input.jumpPressed = false;
+      // Throw key ($ for player 2) while carrying friends: throw them all (see GameScene.tailsThrow).
+      // A player with no throw key set uses the jump key instead.
+      const throwNow = input.throwPressed || (!input.hasThrowKey && input.jumpPressed);
+      if (throwNow && !this.dead && ctx.tailsThrow?.(this, input)) input.jumpPressed = false;
       ctx.tryCarry?.(this, false);
       const riderInp = ctx.riderInput?.(this);
       b.gravityScale = 0;
