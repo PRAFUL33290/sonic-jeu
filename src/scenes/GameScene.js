@@ -684,6 +684,21 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  hitWithKameCharge() {
+    for (const pl of this.players) {
+      if (!pl.kame || pl.dead) continue;
+      const radius = this.kameRadius(pl.kame.charge);
+      const { x, y } = this.kameHands(pl, radius);
+      for (const enemy of this.enemies.enemies) {
+        if (!enemy.alive) continue;
+        const halfWidth = enemy.kind.w / 2;
+        const dx = Math.max(0, Math.abs(x - enemy.x) - halfWidth);
+        const dy = Math.max(0, enemy.y - enemy.kind.h - y, y - enemy.y);
+        if (dx * dx + dy * dy <= radius * radius) this.defeatEnemy(enemy, false, pl);
+      }
+    }
+  }
+
   drawKameBall(g, x, y, r, gold, arcs, arcLen) {
     const col = this.kameColors(gold);
     const flick = 0.85 + Math.random() * 0.3;
@@ -1583,7 +1598,10 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (this.mode === "play") {
-      for (const hit of this.enemies.update(dt, this.players)) {
+      const enemyHits = this.enemies.update(dt, this.players);
+      this.hitWithKameCharge();
+      for (const hit of enemyHits) {
+        if (hit.enemy && !hit.enemy.alive) continue;
         const pl = hit.player || this.player;
         if (hit.projectile) pl.damage(hit.projectile.damage || "normal", this.ctx(pl));
         else if (pl.attacking) this.defeatEnemy(hit.enemy, !pl.body.grounded, pl);
