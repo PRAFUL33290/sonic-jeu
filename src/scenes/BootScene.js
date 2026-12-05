@@ -27,7 +27,7 @@ export class BootScene extends Phaser.Scene {
 
     for (const [key, sheet] of Object.entries(manifest.sheets)) {
       if (key === "title") {
-        this.load.image("title", "assets/title_screen.png");
+        this.load.image("title", "assets/title-lagoon.webp");
       } else {
         this.load.image(key, `reference/sonic-pack-ia/${sheet.file}`);
       }

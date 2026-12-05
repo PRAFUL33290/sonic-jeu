@@ -151,6 +151,10 @@ html, body {
   -webkit-touch-callout: none;
 }
 
+#touch[data-paused] button:not([data-act="pause"]) {
+  visibility: hidden;
+}
+
 /* The matching keyboard key, under each button's symbol. */
 #touch button small {
   font-size: 10px;

@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, CHARACTERS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, DIFFICULTY, VIEW_EXTRA, VIEW_H, ZONES, newRun } from "../gameConfig.js";
+import { ACHIEVEMENTS, CHARACTERS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, DIFFICULTY, LEVEL_CHOICES, VIEW_EXTRA, VIEW_H, ZONES, newRun } from "../gameConfig.js";
 
 /**
  * Menus are laid out on 480 x 270 (16:9). On a taller screen (iPad) they stay centred and the
@@ -101,21 +101,41 @@ export class MenuScene extends Phaser.Scene {
     return t;
   }
 
-  hotspot(x, y, w, h, fn) {
-    const border = this.add.rectangle(x, y, w, h, 0xffe14a, 0)
-      .setStrokeStyle(2, 0xffe14a, 0)
-      .setInteractive({ useHandCursor: true });
-    border.on("pointerover", () => {
-      border.setFillStyle(0xffe14a, 0.16);
-      border.setStrokeStyle(2, 0xffe14a, 0.95);
+  homeButton(y, label, fn, primary = false) {
+    const x = 240;
+    const w = 206;
+    const h = primary ? 30 : 26;
+    const bevel = 9;
+    const vertices = [
+      { x: x - w / 2 + bevel, y: y - h / 2 },
+      { x: x + w / 2, y: y - h / 2 },
+      { x: x + w / 2 - bevel, y: y + h / 2 },
+      { x: x - w / 2, y: y + h / 2 },
+    ];
+    const frame = this.add.graphics();
+    this.root.add(frame);
+    const paint = (active) => {
+      frame.clear();
+      frame.fillStyle(0x020d23, 0.9).fillPoints(vertices.map((p) => ({ x: p.x, y: p.y + 3 })), true);
+      frame.fillStyle(primary ? (active ? 0xffec94 : 0xffcb43) : (active ? 0x254e87 : 0x0c244e));
+      frame.fillPoints(vertices, true);
+      frame.lineStyle(1, active || primary ? 0xfff0a3 : 0x84b9ee).strokePoints(vertices, true);
+    };
+    paint(false);
+    this.root.add(this.add.text(x, y, label, {
+      fontFamily: "Arial, sans-serif",
+      fontStyle: "bold",
+      fontSize: primary ? "16px" : "13px",
+      color: primary ? "#081731" : "#f2f7ff",
+    }).setOrigin(0.5));
+    const hit = this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true });
+    hit.on("pointerover", () => paint(true));
+    hit.on("pointerout", () => paint(false));
+    hit.on("pointerdown", () => {
+      this.audio.click();
+      fn();
     });
-    border.on("pointerout", () => {
-      border.setFillStyle(0xffe14a, 0);
-      border.setStrokeStyle(2, 0xffe14a, 0);
-    });
-    border.on("pointerdown", () => fn());
-    this.root.add(border);
-    return border;
+    this.root.add(hit);
   }
 
   draw() {
@@ -127,48 +147,42 @@ export class MenuScene extends Phaser.Scene {
     if (this.titleBack) this.titleBack.setVisible(isMain);
 
     if (isMain) {
-      const nPlayers = s.settings.players || 2;
-      // ONLY "JOUER" and "OPTIONS" are active on the home screen!
-      this.hotspot(240, 124, 158, 36, () => {
-        this.audio.click();
-        this.startLevel(this.continueId(), false);
-      });
-      this.hotspot(240, 155, 138, 22, () => {
-        this.audio.click();
-        this.goto("options");
-      });
+      const shade = this.add.graphics();
+      shade.fillGradientStyle(0x050e2b, 0x050e2b, 0x081b41, 0x081b41, 0.68, 0.68, 0.12, 0.12);
+      shade.fillRect(0, 0, 480, 270);
+      this.root.add(shade);
+      const cast = [
+        { x: 90, y: 205, key: "sonic", frame: "17", scale: 2.4 },
+        { x: 391, y: 119, key: "tails", frame: "30", scale: 1.8, flip: true },
+        { x: 398, y: 210, key: "knuckles", frame: "1", scale: 1.9, flip: true },
+      ];
+      for (const { x, y, key, frame, scale, flip } of cast) {
+        this.root.add(this.add.image(x, y, key, frame).setScale(scale).setFlipX(!!flip));
+      }
+      this.root.add(this.add.text(240, 56, "SONIC", {
+        fontFamily: "Arial Black, Arial, sans-serif",
+        fontStyle: "bold italic",
+        fontSize: "59px",
+        color: "#ffda65",
+        stroke: "#081a42",
+        strokeThickness: 6,
+        shadow: { offsetX: 2, offsetY: 4, color: "#0c2351", fill: true },
+      }).setOrigin(0.5));
+      this.root.add(this.add.text(240, 99, "RETRO ADVENTURE", {
+        fontFamily: "monospace", fontStyle: "bold", fontSize: "14px", color: "#ffffff",
+        stroke: "#081a42", strokeThickness: 4, letterSpacing: 4,
+      }).setOrigin(0.5));
 
-      // Small corner pill showing current player mode (click to cycle 2J -> 3J -> 1J)
-      const modeText = nPlayers === 3
-        ? "3 JOUEURS"
-        : nPlayers === 2
-          ? "2 JOUEURS"
-          : "1 JOUEUR";
-      const modePill = this.add.text(8, 6, modeText, {
-        fontFamily: "monospace", fontSize: "9px", color: "#ffe14a", backgroundColor: "#081c30",
-        padding: { x: 5, y: 2 },
-      }).setOrigin(0, 0).setAlpha(0.9).setInteractive({ useHandCursor: true });
-      modePill.on("pointerdown", () => {
-        this.audio.click();
-        s.settings.players = nPlayers === 2 ? 3 : nPlayers === 3 ? 1 : 2;
-        this.save.save();
-        this.draw();
-      });
-      this.root.add(modePill);
-
-      const musicOn = s.settings.music !== false;
-      const musicPill = this.add.text(472, 6, musicOn ? "♪ MUSIQUE ON" : "♪ MUSIQUE OFF", {
-        fontFamily: "monospace", fontSize: "9px", color: musicOn ? "#ffe14a" : "#9bb0c4", backgroundColor: "#081c30",
-        padding: { x: 5, y: 2 },
-      }).setOrigin(1, 0).setAlpha(0.9).setInteractive({ useHandCursor: true });
-      musicPill.on("pointerdown", () => {
-        s.settings.music = !musicOn;
-        this.audio.setMusicEnabled(s.settings.music);
-        if (s.settings.music) this.audio.startMusic("title");
-        this.save.save();
-        this.draw();
-      });
-      this.root.add(musicPill);
+      this.homeButton(151, "JOUER", () => this.goto("stage"), true);
+      this.homeButton(186, "Options · Choix des joueurs", () => this.goto("options"));
+      this.homeButton(219, "Crédits", () => this.goto("credits"));
+    } else if (this.page === "credits") {
+      this.label(240, 36, "CRÉDITS", 16, "#ffe14a");
+      this.label(240, 83, "Sonic Retro Adventure", 14);
+      this.label(240, 108, "Projet de fans · PRAFUL33290", 11, "#d0e4ff");
+      this.label(240, 134, "Univers Sonic the Hedgehog · SEGA", 11, "#d0e4ff");
+      this.label(240, 160, "Moteur du jeu · Phaser 3", 11, "#d0e4ff");
+      this.button(240, 238, "RETOUR", () => this.goto("main"));
     } else if (this.page === "options") {
       const nPlayers = s.settings.players || 2;
       this.label(240, 28, "OPTIONS", 16, "#ffe14a");
@@ -201,8 +215,7 @@ export class MenuScene extends Phaser.Scene {
         this.save.save();
         this.draw();
       });
-      this.button(150, 204, "CHOISIR UN NIVEAU", () => this.goto("stage"));
-      this.button(340, 204, s.settings.invincible ? "INVINCIBLE : OUI" : "INVINCIBLE : NON", () => {
+      this.button(240, 204, s.settings.invincible ? "INVINCIBLE : OUI" : "INVINCIBLE : NON", () => {
         this.audio.click();
         s.settings.invincible = !s.settings.invincible;
         this.save.save();
@@ -255,21 +268,29 @@ export class MenuScene extends Phaser.Scene {
       }
       this.label(240, 206, "La physique reste la même.", 10, "#d0e4ff");
       this.button(240, 238, "RETOUR", () => this.goto("options"));
-    } else if (this.page === "stage" || this.page === "time") {
-      const attack = this.page === "time";
-      this.label(240, 28, attack ? "CONTRE-LA-MONTRE" : "NIVEAUX", 16, "#ffe14a");
+    } else if (this.page === "stage") {
+      this.label(240, 32, "CHOISIR UN NIVEAU", 16, "#ffe14a");
+      LEVEL_CHOICES.forEach(({ id, title, detail }, index) => {
+        this.button(240, 78 + index * 44, `${title} · ${detail}`, () => {
+          this.audio.click();
+          this.startLevel(id, false);
+        });
+      });
+      this.button(240, 238, "RETOUR", () => this.goto("main"));
+    } else if (this.page === "time") {
+      this.label(240, 28, "CONTRE-LA-MONTRE", 16, "#ffe14a");
       let y = 70;
       for (const zone of ZONES) {
         for (const act of zone.acts) {
           const id = `${zone.id}-${act}`;
           if (!zone.playable) continue;
-          const open = this.save.isUnlocked(id) && (!attack || this.save.data.cleared[id]);
+          const open = this.save.isUnlocked(id) && s.cleared[id];
           const key = `${s.settings.character}|${id}|${s.settings.difficulty}`;
-          const best = attack ? s.timeAttack[key] : s.bestTime[key];
+          const best = s.timeAttack[key];
           const extra = best != null ? `  ${formatTime(best)}` : "";
           const tag = act === 1 ? "Facile" : act === 2 ? "Moyen" : "Boss Dr. Eggman";
           const title = `${zone.name}  Niv.${act} (${tag})${extra}`;
-          if (open) this.button(240, y, title, () => this.startLevel(id, attack));
+          if (open) this.button(240, y, title, () => this.startLevel(id, true));
           else this.label(240, y, `${title}  (fermé)`, 11, "#8aa4bc");
           y += 32;
         }
@@ -330,12 +351,6 @@ export class MenuScene extends Phaser.Scene {
     this.draw();
   }
 
-  continueId() {
-    if (this.save.isUnlocked("ghz-3") && !this.save.data.cleared["ghz-3"]) return "ghz-3";
-    if (this.save.isUnlocked("ghz-2") && !this.save.data.cleared["ghz-2"]) return "ghz-2";
-    return "ghz-1";
-  }
-
   startLevel(levelId, timeAttack) {
     const s = this.save.data.settings;
     const run = newRun(s.character, s.difficulty, {
@@ -344,6 +359,7 @@ export class MenuScene extends Phaser.Scene {
       character3: s.character3,
     });
     run.timeAttack = timeAttack;
+    this.registry.remove("resume");
     this.scene.start("game", { levelId, run, save: this.save });
   }
 

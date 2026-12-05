@@ -1,9 +1,9 @@
-import { ACHIEVEMENTS, DIFFICULTY, SCORE, SECRETS, TIME_MAX, VIEW_EXTRA, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
+import { ACHIEVEMENTS, DIFFICULTY, LEVEL_CHOICES, SCORE, SECRETS, TIME_MAX, VIEW_EXTRA, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, newRun, statsFor, timeBonus } from "../gameConfig.js";
 import { KnucklesController } from "../characters/KnucklesController.js";
 import { SonicController } from "../characters/SonicController.js";
 import { TailsController } from "../characters/TailsController.js";
 import { createBody } from "../physics/PhysicsEngine.js";
-import { AudioManager, getAudio } from "../managers/AudioManager.js";
+import { getAudio } from "../managers/AudioManager.js";
 import { BossManager } from "../managers/BossManager.js";
 import { CameraManager } from "../managers/CameraManager.js";
 import { EnemyManager } from "../managers/EnemyManager.js";
@@ -41,6 +41,7 @@ export class GameScene extends Phaser.Scene {
     this.audio.startMusic(this.musicForLevel());
     this.scores = new ScoreManager(this.run);
     this.mode = "play";
+    this.pausePage = "main";
     this.deathT = 0;
     this.clearT = 0;
     this.tally = null;
@@ -54,6 +55,7 @@ export class GameScene extends Phaser.Scene {
     this.waves = [];
     this.punchBolts = [];
     this.kameShots = [];
+    this.kameShotSerial = 0;
     this.fxGfx = this.add.graphics().setDepth(11);
 
     this.cameras.main.setBackgroundColor("#69c8ff");
@@ -108,7 +110,13 @@ export class GameScene extends Phaser.Scene {
     this.hud = new Hud(this);
     this.touchToggle();
     this.refreshControlsOverlay();
-    this.events.once("shutdown", hideControlsOverlay);
+    this.events.once("shutdown", () => {
+      hideControlsOverlay();
+      if (this.touchControls) {
+        this.touchControls.hidden = true;
+        this.touchControls.removeAttribute("data-paused");
+      }
+    });
     this.events.once("shutdown", () => this.audio.stopAllLoops());
     this.physicsReady = true;
   }
@@ -298,6 +306,7 @@ export class GameScene extends Phaser.Scene {
 
   touchToggle() {
     const el = document.getElementById("touch");
+    this.touchControls = el;
     if (!el) return;
     const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
     const noHover = window.matchMedia && window.matchMedia("(hover: none)").matches;
@@ -699,7 +708,8 @@ export class GameScene extends Phaser.Scene {
       pl.kameGfx.destroy();
       pl.kameGfx = null;
     }
-    const id = this.kameId(pl);
+    this.audio.kameChargeStop(this.kameId(pl));
+    const id = `kame-shot-${++this.kameShotSerial}`;
     const { x, y } = this.kameHands(pl);
     const dir = pl.body.facing || 1;
     const gold = !!pl.superOn;
@@ -1374,8 +1384,14 @@ export class GameScene extends Phaser.Scene {
     this.lastInputs = inputs;
     this.updateHotkeys();
     if (inputs.some((inp) => inp.pausePressed) && (this.mode === "play" || this.mode === "pause")) {
-      this.mode = this.mode === "pause" ? "play" : "pause";
-      if (this.mode === "pause") this.audio.stopAllLoops();
+      if (this.mode === "pause" && this.pausePage === "levels") this.pausePage = "main";
+      else if (this.mode === "pause") this.mode = "play";
+      else {
+        this.mode = "pause";
+        this.pausePage = "main";
+        this.audio.stopAllLoops();
+      }
+      this.touchControls?.toggleAttribute("data-paused", this.mode === "pause");
       this.audio.click();
     }
     if (this.mode === "leaving") return;
@@ -1727,6 +1743,15 @@ export class GameScene extends Phaser.Scene {
     this.scene.restart({ levelId: this.levelId, run: this.run, save: this.save });
   }
 
+  changeLevel(levelId) {
+    if (this.mode !== "pause" || this.pausePage !== "levels") return;
+    if (!LEVEL_CHOICES.some((level) => level.id === levelId)) return;
+    const run = newRun(this.run.character, this.run.difficulty, this.run);
+    this.registry.remove("resume");
+    this.mode = "leaving";
+    this.scene.restart({ levelId, run, save: this.save });
+  }
+
   nextAct() {
     const order = ["ghz-1", "ghz-2", "ghz-3"];
     const idx = order.indexOf(this.levelId);
@@ -1785,25 +1810,53 @@ class Hud {
     this.bossLabel = scene.add.text(240, 234 + VIEW_EXTRA, "", {
       fontFamily: "monospace", fontSize: "10px", color: "#ffe14a", stroke: "#041018", strokeThickness: 2,
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(21).setVisible(false);
+    this.pausePanel = scene.add.graphics().setScrollFactor(0).setDepth(22).setVisible(false);
+    this.pausePanel.fillStyle(0x06162e, 0.96).fillRoundedRect(94, 37 + VIEW_EXTRA / 2, 292, 196, 8);
+    this.pausePanel.lineStyle(1, 0x84b9ee).strokeRoundedRect(94, 37 + VIEW_EXTRA / 2, 292, 196, 8);
+    this.pauseTitle = scene.add.text(240, 56 + VIEW_EXTRA / 2, "", {
+      fontFamily: "monospace", fontSize: "16px", color: "#ffe14a",
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(23).setVisible(false);
+    this.pauseHint = scene.add.text(240, 77 + VIEW_EXTRA / 2, "Démarre une nouvelle partie.", {
+      fontFamily: "monospace", fontSize: "10px", color: "#d0e4ff",
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(23).setVisible(false);
     this.makeButtons(scene);
   }
 
   makeButtons(scene) {
-    this.buttons = [];
     const add = (x, y, label, fn) => {
-      const t = scene.add.text(x, y, label, {
+      const t = scene.add.text(x, y + VIEW_EXTRA / 2, label, {
         fontFamily: "monospace", fontSize: "12px", color: "#ffe14a", backgroundColor: "#10283c",
-        padding: { x: 6, y: 3 },
-      }).setOrigin(0.5).setScrollFactor(0).setDepth(23).setInteractive({ useHandCursor: true });
-      t.on("pointerdown", fn);
-      t.setVisible(false);
-      this.buttons.push(t);
+        padding: { x: 8, y: 4 },
+      }).setOrigin(0.5).setScrollFactor(0).setDepth(24).setInteractive({ useHandCursor: true });
+      t.on("pointerover", () => t.setBackgroundColor("#254e87"));
+      t.on("pointerout", () => t.setBackgroundColor("#10283c"));
+      t.on("pointerdown", () => {
+        scene.audio.click();
+        fn();
+      });
+      return t.setVisible(false);
     };
-    const E = VIEW_EXTRA / 2;
-    add(160, 200 + E, "SUITE", () => scene.nextAct());
-    add(300, 200 + E, "MENU", () => scene.scene.start("menu", { save: scene.save }));
-    add(240, 188 + E, "REPRENDRE", () => { scene.mode = "play"; });
-    add(240, 214 + E, "QUITTER", () => scene.scene.start("menu", { save: scene.save }));
+    const menu = () => {
+      scene.mode = "leaving";
+      scene.registry.remove("resume");
+      scene.scene.start("menu", { save: scene.save });
+    };
+    this.clearButtons = [
+      add(160, 200, "SUITE", () => scene.nextAct()),
+      add(300, 200, "MENU", menu),
+    ];
+    this.pauseButtons = [
+      add(240, 104, "REPRENDRE", () => {
+        scene.mode = "play";
+        scene.touchControls?.removeAttribute("data-paused");
+      }),
+      add(240, 142, "CHANGER DE NIVEAU", () => { scene.pausePage = "levels"; }),
+      add(240, 180, "QUITTER", menu),
+    ];
+    this.levelButtons = LEVEL_CHOICES.map(({ id, title, detail }, index) =>
+      add(240, 106 + index * 34, `${title} · ${detail}`, () => scene.changeLevel(id)),
+    );
+    this.levelButtons.push(add(240, 211, "RETOUR", () => { scene.pausePage = "main"; }));
   }
 
   draw(scene, paused) {
@@ -1896,13 +1949,14 @@ class Hud {
       }
     }
     const showClear = scene.mode === "clear" && scene.clearT > 0.7 && scene.tally;
-    const showPause = paused;
-    this.buttons[0].setVisible(showClear);
-    this.buttons[1].setVisible(showClear);
-    this.buttons[2].setVisible(showPause);
-    this.buttons[3].setVisible(showPause);
-    if (showPause) this.center.setText("PAUSE");
-    else if (showClear) {
+    const showLevels = paused && scene.pausePage === "levels";
+    this.pausePanel.setVisible(paused);
+    this.pauseTitle.setText(showLevels ? "CHOISIR UN NIVEAU" : "PAUSE").setVisible(paused);
+    this.pauseHint.setVisible(showLevels);
+    for (const button of this.clearButtons) button.setVisible(!!showClear);
+    for (const button of this.pauseButtons) button.setVisible(paused && !showLevels);
+    for (const button of this.levelButtons) button.setVisible(showLevels);
+    if (showClear) {
       const rows = scene.tally.parts.map((part) => `${part.label}  ${part.value}`).join("\n");
       const title = scene.levelId === "ghz-3" ? "VICTOIRE ! DR. EGGMAN VAINCU !" : `NIVEAU ${scene.level.act || 1} TERMINÉ !`;
       this.center.setText(`${title}\n${rows}\nTOTAL ${scene.tally.total}`);

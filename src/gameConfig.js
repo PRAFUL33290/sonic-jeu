@@ -117,6 +117,14 @@ export const ZONES = [
   { id: "dez", name: "Death Egg", acts: [1, 2], playable: false },
 ];
 
+export const LEVEL_CHOICES = ZONES.filter((zone) => zone.playable).flatMap((zone) =>
+  zone.acts.map((act) => ({
+    id: `${zone.id}-${act}`,
+    title: `${zone.name} · Acte ${act}`,
+    detail: ["Facile", "Moyen", "Boss Dr. Eggman"][act - 1],
+  })),
+);
+
 /** Story achievement "all worlds" stays locked until six zones exist. */
 export const WORLD_COUNT_FOR_CLEAR = 6;
 

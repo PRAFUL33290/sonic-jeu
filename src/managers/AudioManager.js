@@ -745,33 +745,59 @@ export class AudioManager {
 
   kameChargeStop(id) { this.stopSampleLoop(id, 0.12); }
 
-  /** Kamehameha fired: the DBZ beam sound, louder for a bigger ball. Kept under an id to fade it at the impact. */
+  /** Kamehameha fired: the DBZ beam sound, louder for a bigger ball. Each shot has its own id so only its beam fades at impact. */
   kameFire(id, charge = 1) {
     const ctx = this.ensure();
     const buf = this.samples.kame_fire;
-    if (!ctx) return;
-    if (!buf) {
-      this.noise(0.6, 0.25);
-      this.tone({ freq: 90, dur: 0.6, slide: -40, type: "sawtooth", gain: 0.2 });
-      return;
+    if (!ctx || this.volume <= 0) return;
+    const src = buf ? ctx.createBufferSource() : ctx.createOscillator();
+    if (buf) src.buffer = buf;
+    else {
+      src.type = "sawtooth";
+      src.frequency.setValueAtTime(90, ctx.currentTime);
+      src.frequency.exponentialRampToValueAtTime(50, ctx.currentTime + 0.6);
     }
-    this.stopSampleLoop(id, 0.05);
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
     const g = ctx.createGain();
-    g.gain.value = 0.6 + 0.35 * charge;
+    g.gain.value = buf ? 0.6 + 0.35 * charge : 0.13 + 0.09 * charge;
     src.connect(g).connect(this.sfxBus);
     src.start();
+    if (!buf) {
+      const end = ctx.currentTime + 0.65;
+      g.gain.exponentialRampToValueAtTime(0.001, end);
+      src.stop(end);
+    }
     const entry = { src, g };
     src.onended = () => { if (this.loops[id] === entry) delete this.loops[id]; };
     this.loops[id] = entry;
   }
 
-  /** The ball blows up: fades the beam sound and adds a deep blast. */
+  /** At impact, a sharp blast rolls into a low rumble for a little over two seconds. */
   kameBlast(id, charge = 1) {
-    this.stopSampleLoop(id, 0.6);
-    this.tone({ freq: 70, dur: 0.5, slide: -40, type: "sawtooth", gain: 0.18 + 0.12 * charge });
-    this.noise(0.45, 0.2 + 0.15 * charge);
+    this.stopSampleLoop(id, 0.12);
+    const ctx = this.ensure();
+    if (!ctx || this.volume <= 0) return;
+    const t = ctx.currentTime;
+    const duration = 2.2 + 0.45 * charge;
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.noiseBuf;
+    noise.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(5000, t);
+    filter.frequency.exponentialRampToValueAtTime(850, t + 0.18);
+    filter.frequency.exponentialRampToValueAtTime(105, t + duration);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.95 + 0.45 * charge, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.55 + 0.3 * charge, t + 0.52);
+    g.gain.exponentialRampToValueAtTime(0.09, t + duration - 0.3);
+    g.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    noise.connect(filter).connect(g).connect(this.sfxBus);
+    noise.start(t);
+    noise.stop(t + duration);
+    this.tone({ freq: 82, dur: 0.85, slide: -42, type: "sine", gain: 0.27 + 0.14 * charge });
   }
 
   /** Thunder clap during the Super Sonic attack. */
