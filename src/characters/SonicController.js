@@ -193,7 +193,10 @@ export class SonicController extends CharacterController {
         this.cancelKame(ctx);
         return;
       }
-      if (input.power) {
+      // Started with R + F + E: keeps charging while E is held, or while R and F both are. A keyboard
+      // (iPad) may report E as let go while three keys are down: the ball still grows until the combo ends.
+      const holding = input.power || (this.kame.combo && input.fly && input.super);
+      if (holding) {
         const wasFull = this.kame.charge === 1;
         this.kame.t = Math.min(KAME_FULL, this.kame.t + (ctx.kameDt ?? dt));
         this.kame.charge = this.kame.t / KAME_FULL;
@@ -230,7 +233,7 @@ export class SonicController extends CharacterController {
     // Still held: start the Kamehameha.
     this.eHeldT += dt;
     if (flightCharge || this.eHeldT >= KAME_HOLD) {
-      this.kame = { t: 0, charge: 0 };
+      this.kame = { t: 0, charge: 0, combo: !!flightCharge };
       ctx.kameStart?.(this);
     }
   }

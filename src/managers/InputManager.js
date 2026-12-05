@@ -56,7 +56,11 @@ function letterFor(e, afterDead) {
   if (learned.has(e.code)) return learned.get(e.code);
   if (plain) return e.key.toLowerCase();
   if (afterDead && e.code.startsWith("Key")) return AZERTY_GUESS[e.code] || e.code.slice(3).toLowerCase();
-  return typedKey(e.key, afterDead);
+  // Several keys held (R + F + E): some keyboards report an odd e.key ("Unidentified", ""):
+  // the physical key still gives its letter.
+  const typed = typedKey(e.key, afterDead);
+  if (!typed && /^Key[A-Z]$/.test(e.code)) return AZERTY_GUESS[e.code] || e.code.slice(3).toLowerCase();
+  return typed;
 }
 
 export function hookKeyboard() {
