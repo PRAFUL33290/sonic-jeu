@@ -1,0 +1,391 @@
+import { SUPER } from "../gameConfig.js";
+import { CharacterController } from "./CharacterController.js";
+
+/** Holding F longer than this (seconds) powers the aura up instead of counting as a tap. */
+const SUPER_HOLD = 0.22;
+/** Seconds of holding F to reach the full Super Saiyan aura. */
+const AURA_CHARGE_TIME = 1.1;
+
+export class SonicController extends CharacterController {
+  constructor(body, sprite) {
+    super("sonic", body, sprite);
+    this.charging = false;
+    this.spinCharge = 0;
+    this.homing = null;
+    this.homingT = 0;
+    this.drainAcc = 0;
+    /** Key C on the ground: "spin" = spinning on the spot, "dash" = flying along at top speed. */
+    this.turbo = null;
+    this.turboCharge = 0;
+    this.shockCd = 0;
+    this.shockT = 0;
+    this.superHoldT = null;
+    this.superTapOff = false;
+    this.auraCharge = 0;
+    this.auraPowering = false;
+    this.auraBoost = false;
+    this.flying = false;
+  }
+
+  before(dt, input, ctx) {
+    const b = this.body;
+    // Super key (F by default): a tap turns yellow Super Sonic on, another tap turns him back.
+    // Holding it powers up: the Super Saiyan aura grows (auraCharge 0 -> 1) until it is let go.
+    if (input.superPressed && !this.dead) {
+      this.superHoldT = 0;
+      this.superTapOff = this.superOn; // decided on release: a short tap turns him back
+      if (!this.superOn) this.trySuper(ctx);
+    }
+    if (input.super && !this.dead && this.superHoldT !== null) {
+      this.superHoldT += dt;
+      if (this.superHoldT > SUPER_HOLD) this.superTapOff = false;
+    } else if (this.superHoldT !== null) {
+      if (this.superTapOff && this.superOn && !this.dead) {
+        this.endSuper();
+        ctx.audio.superOff();
+        ctx.fx?.("spark", b.x, b.y - 14, 10, 0x66e8ff);
+        ctx.toast?.("SONIC NORMAL");
+      }
+      this.superHoldT = null;
+      this.superTapOff = false;
+    }
+    this.auraPowering = this.superOn && !this.dead && this.superHoldT !== null && this.superHoldT > SUPER_HOLD;
+    const rate = this.auraPowering ? 1 / AURA_CHARGE_TIME : -2.5;
+    this.auraCharge = Math.max(0, Math.min(1, (this.auraCharge || 0) + rate * dt));
+    // Fully charged aura = speed boost; it lasts while the aura falls back (about 0.4 s after letting go).
+    this.setAuraBoost(this.superOn && (this.auraCharge >= 1 || (this.auraBoost && this.auraCharge > 0)), ctx);
+    if (this.shockCd > 0) this.shockCd -= dt;
+    if (this.shockT > 0) this.shockT -= dt;
+    if (this.tryTeleport(input, ctx)) {
+      if (this.homing) this.stopHoming();
+      this.turbo = null;
+      this.turboCharge = 0;
+      this.shockT = 0;
+    }
+    // R held = flight (Super Sonic; turns him Super if he is not yet).
+    if (this.updateFlight(dt, input, ctx)) return;
+    // C = speed: spin on the spot / dash (updateTurbo).
+    if (this.updateTurbo(dt, input, ctx)) return;
+
+    // E = attack. In the air next to Tails: team flight.
+    if (input.powerPressed && !this.dead && !b.grounded && ctx.tryPairFly?.(this)) {
+      return;
+    }
+
+    if (b.grounded && input.powerPressed && !this.dead && this.shockCd <= 0) {
+      // Shock wave: a quick spin that blasts every robot close by and gives teammates a turbo.
+      this.shockCd = 0.7;
+      this.shockT = 0.35;
+      this.iframe = Math.max(this.iframe, 0.35);
+      ctx.shockwave?.(this, 72);
+      ctx.teamBoost?.(this);
+    }
+    b.crouchLock = b.grounded && input.down && Math.abs(b.gsp) < 30 && !b.rolling;
+    this.charging = false;
+
+    if (!b.grounded && input.powerPressed && !this.homing && b.mode !== "loop") {
+      b.rolling = true;
+      const target = ctx.nearestEnemy(b.x, b.y, 130);
+      if (target) {
+        this.homing = target;
+        this.homingT = 0;
+        ctx.audio.homing();
+        ctx.fx?.("spark", b.x, b.y - 12, 8, 0x66e8ff);
+      } else {
+        // Air Spin Burst forward if no enemy nearby!
+        const dir = input.right ? 1 : input.left ? -1 : b.facing || 1;
+        b.vx = dir * Math.max(Math.abs(b.vx), 280);
+        ctx.audio.airDash();
+        ctx.fx?.("spark", b.x, b.y - 12, 6, 0x66e8ff);
+      }
+    }
+    if (this.homing && this.homing.alive) {
+      this.homingT += dt;
+      const dx = this.homing.x - b.x;
+      const dy = (this.homing.y - 12) - b.y;
+      const d = Math.hypot(dx, dy) || 1;
+      b.gravityScale = 0;
+      b.mode = "air";
+      b.grounded = false;
+      b.rolling = true;
+      b.vx = (dx / d) * 480;
+      b.vy = (dy / d) * 480;
+      b.control = false;
+    } else if (!this.homing) {
+      b.gravityScale = 1;
+      if (this.hurtLock <= 0 && !this.dead) b.control = true;
+    }
+  }
+
+  after(dt, input, ctx) {
+    const b = this.body;
+    if (!this.homing) return;
+    if (!this.homing.alive) {
+      this.stopHoming();
+      return;
+    }
+    const d = Math.hypot(this.homing.x - b.x, (this.homing.y - 12) - b.y);
+    if (d < 20 && !b.grounded && !b.wallHit && !b.ceiling) {
+      ctx.hitEnemy(this.homing, this);
+      b.vy = -320;
+      b.vx *= 0.25;
+      b.gsp = b.vx;
+    }
+    if (d < 20 || b.grounded || b.wallHit || b.ceiling || (this.homingT > 0.7 && d > 140)) this.stopHoming();
+  }
+
+  stopHoming() {
+    this.homing = null;
+    this.body.gravityScale = 1;
+    if (this.hurtLock <= 0 && !this.dead) this.body.control = true;
+  }
+
+  /**
+   * Hold C on the ground: Sonic spins on the spot. Press Left or Right while holding C: he dashes
+   * that way at top speed, and keeps that speed while both keys are held.
+   * Returns true when it took control of Sonic this frame.
+   */
+  updateTurbo(dt, input, ctx) {
+    const b = this.body;
+    const holding = input.transform && !this.dead && this.hurtLock <= 0 && !this.homing && !this.carriedBy;
+    if (!holding || (!b.grounded && this.turbo !== "dash")) {
+      if (this.turbo === "spin") b.crouchLock = false;
+      this.turbo = null;
+      return false;
+    }
+    if (!b.grounded) return false; // dashed off a ledge: keep the momentum, normal air control
+    const dir = input.right && !input.left ? 1 : input.left && !input.right ? -1 : 0;
+    const top = b.max * 1.7;
+    if (dir) {
+      // Leaving a full-charge spin gives an extra burst on top of top speed.
+      const burst = this.turbo === "spin" ? 1 + this.turboCharge * 0.25 : 1;
+      if (this.turbo !== "dash" || Math.sign(b.gsp) !== dir) {
+        ctx.audio.spindash(1);
+        ctx.fx?.("spark", b.x - dir * 10, b.y - 8, 10, 0x66e8ff);
+        ctx.fx?.("dust", b.x - dir * 12, b.y, 4);
+      }
+      this.turbo = "dash";
+      b.facing = dir;
+      b.crouchLock = false;
+      b.rolling = true;
+      b.gsp = dir * Math.max(Math.abs(b.gsp) * (Math.sign(b.gsp) === dir ? 1 : 0), top * burst);
+      this.turboCharge = 0;
+      b.vx = b.gsp * Math.cos(b.angle || 0);
+      if (Math.random() < dt * 20) ctx.fx?.("dust", b.x - dir * 12, b.y, 1);
+      return false;
+    }
+    // No direction: brake, then spin on the spot.
+    if (Math.abs(b.gsp) > 30) {
+      b.gsp -= Math.sign(b.gsp) * Math.min(Math.abs(b.gsp), b.brake * 1.5 * dt);
+      b.rolling = true;
+      b.crouchLock = false;
+      return false;
+    }
+    if (this.turbo !== "spin") {
+      this.turboCharge = 0;
+      ctx.audio.spindash(0.3);
+    }
+    this.turbo = "spin";
+    this.turboCharge = Math.min(1, this.turboCharge + dt / 0.8);
+    this.spinT = (this.spinT || 0) + dt;
+    if (this.spinT > 0.2 - this.turboCharge * 0.12) {
+      this.spinT = 0;
+      ctx.audio.spindash(0.3 + this.turboCharge * 0.7);
+      ctx.fx?.("dust", b.x - b.facing * 8, b.y, 2);
+      if (this.turboCharge >= 1) ctx.fx?.("spark", b.x, b.y - 12, 3, 0x66e8ff);
+    }
+    b.gsp = 0;
+    b.vx = 0;
+    b.rolling = false;
+    b.crouchLock = true;
+    this.charging = false;
+    return true;
+  }
+
+  /** Homing attack and shock wave go straight to their own animation. */
+  noTransition() {
+    return this.state === "tpIn" || !!this.homing || this.shockT > 0;
+  }
+
+  get teleportDistance() {
+    return this.superOn ? 280 : 120;
+  }
+
+  pickState(input) {
+    if (!this.dead && this.hurtLock <= 0 && this.actionPlaying("tpIn")) return "tpIn";
+    if (!this.dead && this.superOn && this.actionPlaying("transform")) return "transform";
+    // Charging on the spot: the spin-dash ball, its glow growing (blue, not yellow, until he dashes).
+    if (this.turbo === "spin") return "spindash";
+    if (this.turbo === "spin" || this.turbo === "dash" || this.shockT > 0) return "roll";
+    if (this.homing) return this.isYellow() ? "homing" : "roll";
+    // Flying: dash pose at speed, otherwise rising / floating.
+    // Flying (blue or Super): Super Sonic's dash pose at speed, otherwise rising / floating.
+    if (this.flying) {
+      if (Math.abs(this.body.vx) > 220) return "homing";
+      return this.body.vy < -60 ? "rise" : "fall";
+    }
+    // Yellow in the air without rolling: rising pose, then the floating one.
+    if (this.isYellow() && !this.body.grounded && this.body.mode === "air" && !this.body.rolling) {
+      return this.body.vy < 0 ? "rise" : "fall";
+    }
+    if (this.superOn && this.body.grounded && Math.abs(this.body.gsp) > 20) return "sprint";
+    return super.pickState(input);
+  }
+
+  /** The spin-dash ball sits in a 32 px cell with ~5 px of air under it: rest it on the ground. */
+  syncSprite() {
+    super.syncSprite();
+    if (this.sprite && (this.state === "tpIn" || this.state === "transform")) {
+      this.sprite.setOrigin(0.5, 1).setAlpha(1);
+      this.sprite.rotation = 0;
+    }
+    if (this.sprite && this.state === "spindash") this.sprite.setOrigin(0.5, 0.84);
+    // Super Sonic's homing frames stand on their feet like the running ones.
+    if (this.sprite && this.state === "homing") this.sprite.setOrigin(0.5, 1);
+  }
+
+  /** Speed (key C): Sonic turns yellow when he dashes (charging on the spot stays blue, with the glowing ball). */
+  isYellow() {
+    return !!this.superOn || (!this.dead && this.turbo === "dash");
+  }
+
+  /** Spinning on the spot speeds the ball animation up as the charge builds. */
+  applyTimeScale(name) {
+    if (name === "transform") {
+      super.applyTimeScale(name);
+      return;
+    }
+    if (this.turbo === "spin" && this.sprite?.anims.currentAnim) {
+      this.sprite.anims.timeScale = 1.2 + this.turboCharge * 1.6;
+      return;
+    }
+    if (this.shockT > 0 && this.sprite?.anims.currentAnim) {
+      this.sprite.anims.timeScale = 2.4;
+      return;
+    }
+    super.applyTimeScale(name);
+  }
+
+  /** Super key: yellow Super Sonic, on and off at will (no ring cost). */
+  trySuper(ctx) {
+    if (this.superOn) return;
+    this.superOn = true;
+    this.animPrefix = "super";
+    const mul = SUPER;
+    this.body.max *= mul.maxMul;
+    this.body.accel *= mul.accelMul;
+    this.body.jumpV *= mul.jumpMul;
+    this.playAction("transform");
+    // The aura sound (release + fluxing loop) starts in GameScene as soon as Sonic turns yellow.
+    ctx.fx?.("spark", this.body.x, this.body.y - 14, 18, 0xffe14a);
+    ctx.toast?.("SUPER SONIC !");
+    ctx.onSuper(this);
+  }
+
+  /**
+   * Fly key held: Sonic flies freely in 8 directions with the movement keys, gravity off,
+   * hovering in place when no direction is held. Plain Sonic stays blue (blue flames around him),
+   * Super Sonic flies a bit faster.
+   * From the ground he takes off on the press (or with Up). Down into the floor lands him; he then
+   * runs until Up or a new press. Letting go drops him back to a normal fall.
+   */
+  updateFlight(dt, input, ctx) {
+    const b = this.body;
+    const wasFlying = this.flying;
+    if (this.dead || !input.fly) {
+      if (wasFlying) this.stopFlight();
+      return false;
+    }
+    if (!wasFlying) {
+      const takeOff = input.flyPressed || input.up || !b.grounded;
+      if (!takeOff) return false;
+      this.flying = true;
+      this.turbo = null;
+      this.turboCharge = 0;
+      if (this.homing) this.stopHoming();
+      if (b.grounded) { b.y -= 4; b.vy = -160; this.flyLiftT = 0.22; }
+      b.mode = "fly";
+      b.grounded = false;
+      b.rolling = false;
+      ctx.fx?.("spark", b.x, b.y, 8, 0xffe14a);
+      ctx.audio.airDash?.();
+    }
+    if (b.grounded) {
+      // Down into the floor = land and run. Otherwise (e.g. the transformation pinned him) lift off again.
+      if (input.down) {
+        this.stopFlight();
+        return false;
+      }
+      b.y -= 4;
+      b.vy = Math.min(b.vy, -160);
+      b.grounded = false;
+      this.flyLiftT = 0.22;
+    }
+    b.mode = "fly";
+    b.gravityScale = 0;
+    b.rolling = false;
+    // Plain Sonic flies too (blue flames, no transformation), a little slower than Super Sonic.
+    const top = SUPER.flySpeed * (this.superOn ? 1 : 0.85) * (this.auraBoost ? SUPER.auraMaxMul : 1);
+    const dx = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const dy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+    const n = dx && dy ? Math.SQRT1_2 : 1;
+    const step = SUPER.flyAccel * dt;
+    const toward = (v, target) => (v < target ? Math.min(target, v + step) : Math.max(target, v - step));
+    b.vx = toward(b.vx, dx * top * n);
+    // Hovering bobs gently instead of freezing in mid-air.
+    // Just left the ground with no direction: rise ~40 px so he hovers clear of the floor.
+    // Hovering then holds that height (a small bob around it), whatever else happens (F, aura, transformation).
+    this.flyLiftT = Math.max(0, (this.flyLiftT || 0) - dt);
+    this.flyT = (this.flyT || 0) + dt;
+    let idleVy = -240;
+    if (dy || this.flyLiftT > 0) this.hoverY = null;
+    else {
+      if (this.hoverY == null) this.hoverY = b.y;
+      idleVy = Math.max(-200, Math.min(200, (this.hoverY + Math.sin(this.flyT * 4) * 3 - b.y) * 8));
+    }
+    b.vy = toward(b.vy, dy ? dy * top * n : idleVy);
+    if (dx) b.facing = dx;
+    if (ctx.flyCeiling != null && b.y < ctx.flyCeiling) {
+      b.y = ctx.flyCeiling;
+      b.vy = Math.max(0, b.vy);
+    }
+    if (Math.abs(b.vx) + Math.abs(b.vy) > top * 0.7 && Math.random() < dt * 30) {
+      ctx.fx?.("spark", b.x - b.facing * 10, b.y - 14 + (Math.random() - 0.5) * 16, 1, 0xfff27a);
+    }
+    return true;
+  }
+
+  /** Blue Sonic flying uses the recoloured Super Sonic poses (see CharacterController.setState). */
+  bluePose() {
+    return !!this.flying && !this.superOn;
+  }
+
+  stopFlight() {
+    this.flying = false;
+    this.hoverY = null;
+    const b = this.body;
+    if (b.mode === "fly") b.mode = b.grounded ? "ground" : "air";
+    b.gravityScale = 1;
+  }
+
+  /** Turns the charged-aura speed boost on or off (stacks on top of Super's own bonus). */
+  setAuraBoost(on, ctx) {
+    if (!!this.auraBoost === on) return;
+    this.auraBoost = on;
+    const k = on ? 1 : -1;
+    this.body.max *= SUPER.auraMaxMul ** k;
+    this.body.accel *= SUPER.auraAccelMul ** k;
+    if (on) ctx?.toast?.("PUISSANCE MAX !");
+  }
+
+  endSuper() {
+    if (!this.superOn) return;
+    this.setAuraBoost(false);
+    if (this.flying) this.stopFlight();
+    this.superOn = false;
+    this.animPrefix = "sonic";
+    this.body.max /= SUPER.maxMul;
+    this.body.accel /= SUPER.accelMul;
+    this.body.jumpV /= SUPER.jumpMul;
+  }
+}

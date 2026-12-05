@@ -1,0 +1,17 @@
+{
+  "tileset": "green_hill_tileset.png",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "note": "Modular 16x16 tiles for Green Hill Zone. Approximate indexing; slice as needed for Phaser tilemap.",
+  "properties": {
+    "solid": "Most ground, slopes, platforms",
+    "slope": "15°, 30°, 45° ramps and curves",
+    "climbable": "Certain rock and wall tiles",
+    "destructible": "Marked wall sections",
+    "hazard": "Spikes or waterfall edges if present",
+    "oneWay": "Hanging platforms",
+    "slippery": false,
+    "loop": "Looping structures available as multi-tile assemblies"
+  },
+  "themes": ["checker dirt", "green grass", "palms", "flowers", "waterfalls", "bridges", "loops"]
+}

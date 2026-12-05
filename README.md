@@ -1,0 +1,103 @@
+# Sonic Retro Adventure
+
+Jeu de plateforme en Phaser 3, inspiré des Sonic Mega Drive. Green Hill Zone (actes 1 et 2, acte 3 avec Eggman, niveau spécial) est jouable avec Sonic, Tails et Knuckles. Les cinq autres mondes sont annoncés dans le menu et ne sont pas encore des niveaux.
+
+## Lancer
+
+Depuis la racine du projet :
+
+```bash
+npm start
+```
+
+Puis ouvrir `http://localhost:4173`. Aucun serveur d’application : un serveur de fichiers suffit pour GitHub Pages.
+
+```bash
+npm test
+```
+
+Vérifie la physique (accélération, saut, pente, mur, looping, indépendance du taux d’images).
+
+```bash
+npm run assets
+```
+
+Recalcule le manifeste des sprites (mesuré sur les pixels) et les niveaux.
+
+## Commandes
+
+Haut saute et Bas accroupit. Maj droite et U restent des raccourcis de saut pour les joueurs 2 et 3.
+Appuie sur la touche de saut en l’air pour te relancer, même si tu viens de tomber d’une plateforme. Tu peux le faire une fois avant chaque atterrissage.
+
+| Action | Joueur 1 | Joueur 2 | Joueur 3 | Tactile | Manette |
+| --- | --- | --- | --- | --- | --- |
+| Gauche / Droite | Q / D | ← / → | J / L | Croix | Stick ou croix |
+| Saut | Z | ↑ (ou Maj droite, Pavé 0) | I (ou U) | A | A |
+| Accroupi | S | ↓ | K | ▼ | Bas |
+| Pouvoir | E (ou X, Maj gauche) | Entrée | O (ou Pavé 7) | B | B |
+| Vitesse (Sonic) | C | Pavé 1 | P | C | Y |
+| Transformation (Super / Dark) | F | Pavé 2 | M | ★ | X |
+| Téléportation (Sonic et Dark Tails) | G ou Espace + direction | Pavé 3 + direction | N + direction | T + croix | RB + stick |
+| Pause | Échap | Échap | Échap | II | Start |
+
+Sonic a deux touches bien distinctes :
+
+- **C = vitesse.**
+  - Maintenu au sol : Sonic se roule en boule et tourne sur place, de plus en plus vite.
+  - C + gauche ou droite : il fonce à toute allure, tant que les deux touches sont tenues.
+- **Super (F par défaut) = Super Sonic.** Une touche à elle, réassignable dans Commandes. Sonic devient jaune, entouré d'une aura dorée, plus rapide et invulnérable. Sans condition ni coût en anneaux : un nouvel appui le ramène à la normale. **F maintenu** fait monter l'aura Super Saiyan (`assets/effects/aura_super_saiyan.png`) : elle sort du sol, grandit pendant environ 1 s puis reste à pleine puissance, avec un grondement d'énergie, des étincelles, des éclairs et une petite secousse. Elle grandit en hauteur (environ 4 fois la taille de Sonic). On entend le grondement « aura huge energy release » du dossier DragonBallZ (`assets/sfx/power_roar.wav`). Pour y ajouter un vrai cri, dépose `assets/sfx/scream.wav`. Une fois chargée, elle donne un bonus de vitesse en plus de Super (+30 % de vitesse max, +40 % d'accélération), qui s'arrête quand elle retombe. Elle retombe au relâchement, et Sonic reste Super.
+- **Maintiens R (Vol) pour voler.** Réassignable dans Commandes (J2 : Num . / J3 : Y / manette : LB). Sonic ne se transforme pas : s'il est normal, il reste bleu et vole entouré de flammes bleues (408 px/s), qui montent plus haut quand il va vite. Il prend les poses de vol de Super Sonic, recolorées en bleu. En Super Sonic, il vole à 480 px/s, et à plus de 600 px/s quand l'aura F est chargée. Il décolle, puis vole librement dans les 8 directions avec les touches de déplacement. Sans direction, il plane sur place. Bas contre le sol le fait atterrir. Relâcher R le fait retomber normalement.
+- **Maintiens G ou Espace et choisis une direction pour te téléporter.** Sonic réapparaît jusqu’à 120 px plus loin, diagonales comprises. En Super Sonic, la portée passe à 280 px et des traits dorés persistent au point de départ. Change de direction ou relâche puis réappuie pour repartir immédiatement, même pendant l’animation d’arrivée. Le trajet s’arrête devant le sol, les murs et les plateformes abordées par le dessus.
+- **E = attaque.**
+  - Au sol : onde de choc qui détruit les robots autour de lui et donne un turbo aux coéquipiers proches.
+  - En l'air : attaque autoguidée sur le robot le plus proche.
+  - En sautant près de Tails puis en maintenant E : vol duo.
+
+**Dr. Eggman (fin de l'acte 3)** est un petit boss : 5 vies en Normal (3 en Facile, 7 en Difficile), affichées en bas de l'écran pendant le combat. Chaque coup lui retire une vie (un court clignotement suit) : sauter sur sa cabine, attaque E (onde de choc au sol ou attaque autoguidée en l'air), foncer dedans en boule ou en Super Sonic, ou se téléporter à travers lui. Seule la boule de démolition fait mal.
+
+En jeu :
+
+- **H** affiche ou masque le panneau des commandes (posé sur le jeu, opacité 70 %). Il liste les touches et les pouvoirs de chaque joueur.
+- **V** active ou coupe le mode invincible (aussi dans Options). Plus aucun dégât, les robots touchés sont détruits, et une chute dans un trou ramène sur le dernier sol sûr. Une partie jouée en mode invincible ne compte pas pour le succès « sans dégât ».
+
+Le menu Commandes permet de réassigner chaque action. L’option Tactile affiche les boutons à l’écran (ils apparaissent aussi sur un écran tactile).
+
+Pouvoirs : voir plus haut pour Sonic (C = vitesse, E = attaque). Tails vole après un saut en maintenant Pouvoir (8 secondes, recharge au sol). Knuckles plane en maintenant Pouvoir, s’accroche aux murs violets, et donne un coup de poing au sol.
+
+Comme Sonic, Tails et Knuckles ont chacun deux pouvoirs spéciaux, sur les mêmes touches (C = Vitesse, F = Super par défaut) :
+
+- **Tails**
+  - **C maintenu = Tornade.** Ses deux queues tournent comme une hélice : les anneaux autour de lui sont attirés, les robots trop proches sont détruits. Il avance moins vite pendant ce temps.
+  - **F = Dark Tails.** Tails se transforme en cinq poses, devient plus rapide et invulnérable, et vole sans limite de temps. Un nouvel appui le ramène à la normale.
+  - **C + F en forme Dark = Super Dark Tails.** Refais la combinaison pour revenir à Dark Tails. En forme Dark, C déclenche une attaque sombre avec entaille et orbe. Maintiens G ou Espace et choisis une direction pour te téléporter.
+- **Knuckles**
+  - **C = Séisme.** Au sol, il frappe le sol : les robots autour sont détruits, les rochers proches cassent et les coéquipiers à côté sont soulevés. En l'air, il plonge tout droit puis déclenche le séisme en touchant le sol.
+  - **F = Super Knuckles.** Knuckles se transforme en cinq poses, devient plus rapide et invulnérable, plane plus vite et déclenche un séisme plus large. Un nouvel appui le ramène à la normale.
+  - **E + F en forme Super = Knuckles électrique.** **C + F en forme Super = Hyper Knuckles.** Refais la combinaison pour revenir à Super Knuckles.
+  - **Bas + C en forme Super = spin dash.** Maintiens les deux touches pour charger, puis relâche pour foncer.
+
+Les raccourcis de transformation de chaque joueur sont affichés dans l’aide en jeu, accessible avec **H**.
+
+## Sauvegarde
+
+`localStorage`, clé `sonic-retro-adventure-v1` : mondes débloqués, scores, temps, émeraudes, succès, difficulté, personnage, touches.
+
+## Assets
+
+Les images viennent de `reference/sonic-pack-ia/`. Les rectangles du manifeste sont mesurés, pas repris de la grille 64×64 d’origine.
+
+Animations absentes, remplacées par une animation proche :
+
+- Sonic n’a pas d’attaque autoguidée dédiée : la boule de course est utilisée.
+- Boule de Sonic (roulade, saut, charge sur place avec C) : les 16 images viennent de `Planche d’animation pixel art de Sonic.png`, découpées par `python3.14 tools/assetgen/sonic_spin.py` dans `reference/sonic-pack-ia/characters/sonic/sonic_spin.png` (8 images de spin, puis 8 de spin dash dont le halo grandit pendant la charge). Les poses de la même planche (préparation, enroulement, roulé, sortie, puis position, charge 1 et charge 2 du spin dash) sont dans `sonic_spin_poses.png` : elles s'enchaînent brièvement avant la boule, à la sortie de la boule et au début de la charge avec C. Elles ne jouent pas en Super Sonic ni pendant le turbo jaune.
+- Super Sonic : attente, marche, course, accélération, saut, en l'air, boule, spin dash et attaque autoguidée viennent de `Planche d’animation de Super Sonic.png`, découpée par `python3.14 tools/assetgen/super_sonic.py` dans `super_sonic_v2.png`. Les quelques images où les piquants sont verts ou bleus sur la planche sont recolorées en or. La transformation enchaîne les sprites d’attente de Sonic et de Super Sonic avec les éclairs dorés. La victoire garde `super_sonic_spritesheet`. Son aura est placée plus haut que celles de Tails et Knuckles, autour de la tête et des piquants.
+- Téléportation : les sprites bleus et dorés sont extraits de `Planche pixel-art de téléportation Sonic.png` par `tools/assetgen/sonic_teleport.py`. Le flash de disparition reste au point de départ et l’animation de réapparition suit Sonic, qui peut déjà se déplacer. L’anneau vient de `teleport_fx.png` et le son de `assets/sfx/teleport.wav`.
+- Dark Tails : `tools/assetgen/dark_tails.py` découpe la planche fournie en poses de transformation, animations de déplacement, vol, attaque, warp, effets et portraits. La palette du portrait Super Dark est appliquée aux poses complètes pour l’évolution jouable.
+- Super Knuckles : `tools/assetgen/super_knuckles.py` découpe la transformation, les déplacements, le plané et l’escalade, la frappe, le spin dash, la plongée, l’onde de choc et les effets. Les variantes électrique et Hyper reprennent les palettes de leurs portraits.
+- Tails et Knuckles n'ont pas de planche de spin : leur boule (saut, roulade) est celle de Sonic recolorée, orange pour Tails et rouge pour Knuckles. Les poses de préparation, d'enroulement et de sortie viennent de leurs propres feuilles.
+- Tails n’a pas de porté (ce n’est pas un pouvoir demandé).
+- Knuckles : montée et descente partagent le même cycle d’escalade. Pas d’image d’accroche séparée.
+- Pas de panneau de fin : le totem étoile sert d’arrivée.
+- Boss 2 à 6 et les zones 2 à 6 n’ont pas de feuilles. Un seul décor Green Hill.
+- Musique : l'écran titre joue `assets/music/Homescreen.mp3` et les actes 1 à 3 jouent `assets/music/Level.mp3` (en boucle, liste dans `MUSIC_FILES` de `src/managers/AudioManager.js`). Le boss, le niveau spécial et la fin d'acte restent des compositions originales synthétisées avec la Web Audio API, écrites note par note dans `src/managers/MusicTracks.js`. Si un MP3 ne se charge pas, le morceau synthétisé prend le relais.
+- Le bouclier classique utilise l’icône violette la plus proche du pack.

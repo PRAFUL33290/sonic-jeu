@@ -1,0 +1,489 @@
+{
+  "textureKey": "obj",
+  "image": "../objects/interactive_objects.png",
+  "imageSize": {
+    "width": 384,
+    "height": 480
+  },
+  "frameWidth": 48,
+  "frameHeight": 48,
+  "columns": 8,
+  "rows": 10,
+  "margin": 0,
+  "spacing": 0,
+  "defaultAnchor": {
+    "x": 0.5,
+    "y": 0.9375
+  },
+  "animations": [
+    {
+      "key": "obj_ring",
+      "name": "ring",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 0,
+      "end": 7,
+      "frames": 8,
+      "frameRate": 12,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "hitbox": {
+        "x": 10,
+        "y": 10,
+        "width": 28,
+        "height": 28
+      }
+    },
+    {
+      "key": "obj_ring_scatter",
+      "name": "ring_scatter",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 8,
+      "end": 11,
+      "frames": 4,
+      "frameRate": 16,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "hitbox": {
+        "x": 10,
+        "y": 10,
+        "width": 28,
+        "height": 28
+      }
+    },
+    {
+      "key": "obj_ring_collect",
+      "name": "ring_collect",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 12,
+      "end": 15,
+      "frames": 4,
+      "frameRate": 16,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "key": "obj_spring_red",
+      "name": "spring_red",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 16,
+      "end": 18,
+      "frames": 3,
+      "frameRate": 20,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 10,
+        "y": 30,
+        "width": 28,
+        "height": 16
+      },
+      "launchSpeed": 1000,
+      "direction": "up"
+    },
+    {
+      "key": "obj_spring_yellow",
+      "name": "spring_yellow",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 19,
+      "end": 21,
+      "frames": 3,
+      "frameRate": 20,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 10,
+        "y": 30,
+        "width": 28,
+        "height": 16
+      },
+      "launchSpeed": 640,
+      "direction": "up"
+    },
+    {
+      "key": "obj_spring_horizontal",
+      "name": "spring_horizontal",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 22,
+      "end": 24,
+      "frames": 3,
+      "frameRate": 20,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 16,
+        "y": 10,
+        "width": 16,
+        "height": 28
+      },
+      "launchSpeed": 1000,
+      "direction": "right"
+    },
+    {
+      "key": "obj_spring_diagonal",
+      "name": "spring_diagonal",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 25,
+      "end": 27,
+      "frames": 3,
+      "frameRate": 20,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 12,
+        "y": 16,
+        "width": 24,
+        "height": 24
+      },
+      "launchSpeed": 640,
+      "direction": "up-right"
+    },
+    {
+      "key": "obj_checkpoint",
+      "name": "checkpoint",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 28,
+      "end": 31,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 18,
+        "y": 8,
+        "width": 12,
+        "height": 38
+      },
+      "note": "frame 0 inactive, 1-2 spin, 3 active"
+    },
+    {
+      "key": "obj_goal_sign",
+      "name": "goal_sign",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 32,
+      "end": 39,
+      "frames": 8,
+      "frameRate": 12,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 2,
+        "width": 32,
+        "height": 44
+      },
+      "note": "spin while active, stop on frame 4 (hero face)"
+    },
+    {
+      "key": "obj_capsule",
+      "name": "capsule",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 40,
+      "end": 42,
+      "frames": 3,
+      "frameRate": 6,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 4,
+        "y": 14,
+        "width": 40,
+        "height": 32
+      },
+      "note": "0 closed, 1 button pressed, 2 open (release animals)"
+    },
+    {
+      "key": "obj_platform_moving",
+      "name": "platform_moving",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 43,
+      "end": 43,
+      "frames": 1,
+      "frameRate": 1,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 2,
+        "y": 30,
+        "width": 44,
+        "height": 6
+      },
+      "oneway": true
+    },
+    {
+      "key": "obj_platform_crumble",
+      "name": "platform_crumble",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 44,
+      "end": 47,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 2,
+        "y": 30,
+        "width": 44,
+        "height": 6
+      },
+      "oneway": true
+    },
+    {
+      "key": "obj_bridge_break",
+      "name": "bridge_break",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 48,
+      "end": 51,
+      "frames": 4,
+      "frameRate": 10,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      }
+    },
+    {
+      "key": "obj_spikes_up",
+      "name": "spikes_up",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 52,
+      "end": 54,
+      "frames": 3,
+      "frameRate": 10,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 32,
+        "width": 32,
+        "height": 14
+      },
+      "hazard": true,
+      "note": "frames 1-2 = retracting"
+    },
+    {
+      "key": "obj_spikes_side",
+      "name": "spikes_side",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 55,
+      "end": 55,
+      "frames": 1,
+      "frameRate": 1,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 32,
+        "y": 8,
+        "width": 14,
+        "height": 32
+      },
+      "hazard": true
+    },
+    {
+      "key": "obj_switch",
+      "name": "switch",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 56,
+      "end": 57,
+      "frames": 2,
+      "frameRate": 1,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 12,
+        "y": 36,
+        "width": 24,
+        "height": 10
+      }
+    },
+    {
+      "key": "obj_door",
+      "name": "door",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 58,
+      "end": 62,
+      "frames": 5,
+      "frameRate": 12,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 15,
+        "y": 0,
+        "width": 18,
+        "height": 46
+      }
+    },
+    {
+      "key": "obj_booster",
+      "name": "booster",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 63,
+      "end": 64,
+      "frames": 2,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 4,
+        "y": 40,
+        "width": 40,
+        "height": 6
+      },
+      "boost": 900
+    },
+    {
+      "key": "obj_teleporter",
+      "name": "teleporter",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 65,
+      "end": 68,
+      "frames": 4,
+      "frameRate": 10,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 20,
+        "width": 32,
+        "height": 26
+      }
+    },
+    {
+      "key": "obj_breakable_block",
+      "name": "breakable_block",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 69,
+      "end": 71,
+      "frames": 3,
+      "frameRate": 10,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "breakable": true
+    },
+    {
+      "key": "obj_bumper",
+      "name": "bumper",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 72,
+      "end": 73,
+      "frames": 2,
+      "frameRate": 10,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "hitbox": {
+        "x": 10,
+        "y": 10,
+        "width": 28,
+        "height": 28
+      },
+      "bounce": 700
+    }
+  ]
+}

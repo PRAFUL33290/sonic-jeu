@@ -1,0 +1,17 @@
+{
+  "fonts": [
+    {
+      "key": "font_white",
+      "png": "../fonts/bitmap_font_white.png",
+      "xml": "../fonts/bitmap_font_white.xml"
+    },
+    {
+      "key": "font_gold",
+      "png": "../fonts/bitmap_font_gold.png",
+      "xml": "../fonts/bitmap_font_gold.xml"
+    }
+  ],
+  "lineHeight": 14,
+  "charset": " !\"#%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz«»×©°…àâäéèêëîïôöùûüÿçœæÀÂÄÉÈÊËÎÏÔÖÙÛÜŸÇŒÆ€",
+  "usage": "this.load.bitmapFont('font_white', png, xml); this.add.bitmapText(x, y, 'font_white', 'Texte accentué !')"
+}

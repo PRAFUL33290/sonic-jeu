@@ -1,0 +1,382 @@
+{
+  "textureKey": "pw",
+  "image": "../powerups/powerups_spritesheet.png",
+  "imageSize": {
+    "width": 384,
+    "height": 480
+  },
+  "frameWidth": 48,
+  "frameHeight": 48,
+  "columns": 8,
+  "rows": 10,
+  "margin": 0,
+  "spacing": 0,
+  "defaultAnchor": {
+    "x": 0.5,
+    "y": 0.9375
+  },
+  "animations": [
+    {
+      "key": "pw_box_rings10",
+      "name": "box_rings10",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 0,
+      "end": 3,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "item": "rings10"
+    },
+    {
+      "key": "pw_box_extra_life",
+      "name": "box_extra_life",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 4,
+      "end": 7,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "item": "extra_life"
+    },
+    {
+      "key": "pw_box_shield",
+      "name": "box_shield",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 8,
+      "end": 11,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "item": "shield"
+    },
+    {
+      "key": "pw_box_shield_electric",
+      "name": "box_shield_electric",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 12,
+      "end": 15,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "item": "shield_electric"
+    },
+    {
+      "key": "pw_box_shield_fire",
+      "name": "box_shield_fire",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 16,
+      "end": 19,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "item": "shield_fire"
+    },
+    {
+      "key": "pw_box_shield_water",
+      "name": "box_shield_water",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 20,
+      "end": 23,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "item": "shield_water"
+    },
+    {
+      "key": "pw_box_invincibility",
+      "name": "box_invincibility",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 24,
+      "end": 27,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "item": "invincibility"
+    },
+    {
+      "key": "pw_box_speed",
+      "name": "box_speed",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 28,
+      "end": 31,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "item": "speed"
+    },
+    {
+      "key": "pw_box_score",
+      "name": "box_score",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 32,
+      "end": 35,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 32,
+        "height": 32
+      },
+      "item": "score"
+    },
+    {
+      "key": "pw_box_broken",
+      "name": "box_broken",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 36,
+      "end": 36,
+      "frames": 1,
+      "frameRate": 1,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 34,
+        "width": 32,
+        "height": 12
+      }
+    },
+    {
+      "key": "pw_box_explode",
+      "name": "box_explode",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 37,
+      "end": 40,
+      "frames": 4,
+      "frameRate": 14,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      }
+    },
+    {
+      "key": "pw_icons",
+      "name": "icons",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 41,
+      "end": 49,
+      "frames": 9,
+      "frameRate": 1,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "order": [
+        "rings10",
+        "extra_life",
+        "shield",
+        "shield_electric",
+        "shield_fire",
+        "shield_water",
+        "invincibility",
+        "speed",
+        "score"
+      ],
+      "note": "Static icon frames (one per item) used for the rise-up appear tween"
+    },
+    {
+      "key": "pw_shield_classic",
+      "name": "shield_classic",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 50,
+      "end": 53,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "overlay": true,
+      "offsetY": -14
+    },
+    {
+      "key": "pw_shield_electric",
+      "name": "shield_electric",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 54,
+      "end": 57,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "overlay": true,
+      "offsetY": -14
+    },
+    {
+      "key": "pw_shield_fire",
+      "name": "shield_fire",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 58,
+      "end": 61,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "overlay": true,
+      "offsetY": -14
+    },
+    {
+      "key": "pw_shield_water",
+      "name": "shield_water",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 62,
+      "end": 65,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "overlay": true,
+      "offsetY": -14
+    },
+    {
+      "key": "pw_invincibility_stars",
+      "name": "invincibility_stars",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 66,
+      "end": 73,
+      "frames": 8,
+      "frameRate": 16,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "overlay": true
+    }
+  ]
+}

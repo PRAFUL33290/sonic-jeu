@@ -1,0 +1,43 @@
+{
+  "textureKey": "obj",
+  "image": "../objects/giant_ring.png",
+  "imageSize": {
+    "width": 768,
+    "height": 96
+  },
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "columns": 8,
+  "rows": 1,
+  "margin": 0,
+  "spacing": 0,
+  "defaultAnchor": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "animations": [
+    {
+      "key": "obj_giant_ring",
+      "name": "giant_ring",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "start": 0,
+      "end": 7,
+      "frames": 8,
+      "frameRate": 10,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "hitbox": {
+        "x": 16,
+        "y": 16,
+        "width": 64,
+        "height": 64
+      },
+      "warpsTo": "special_stage"
+    }
+  ]
+}

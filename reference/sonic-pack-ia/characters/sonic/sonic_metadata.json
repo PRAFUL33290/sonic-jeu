@@ -1,0 +1,31 @@
+{
+  "spritesheet": "sonic_spritesheet.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "note": "Generated spritesheet; frames are arranged in rows but spacing may vary. Recommend slicing into regular grid or using as reference. Approximate layout from top to bottom.",
+  "animations": [
+    {"name": "idle", "startFrame": 0, "endFrame": 5, "frames": 6, "frameRate": 8, "loop": true, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 20, "height": 30, "offsetX": 22, "offsetY": 34}},
+    {"name": "walk", "startFrame": 6, "endFrame": 13, "frames": 8, "frameRate": 12, "loop": true, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 20, "height": 30, "offsetX": 22, "offsetY": 34}},
+    {"name": "run", "startFrame": 14, "endFrame": 21, "frames": 8, "frameRate": 16, "loop": true, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 22, "height": 28, "offsetX": 21, "offsetY": 36}},
+    {"name": "sprint", "startFrame": 22, "endFrame": 29, "frames": 8, "frameRate": 20, "loop": true, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 24, "height": 26, "offsetX": 20, "offsetY": 38}},
+    {"name": "acceleration", "startFrame": 30, "endFrame": 35, "frames": 6, "frameRate": 14, "loop": false, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 22, "height": 28, "offsetX": 21, "offsetY": 36}},
+    {"name": "braking", "startFrame": 36, "endFrame": 39, "frames": 4, "frameRate": 10, "loop": false, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 20, "height": 30, "offsetX": 22, "offsetY": 34}},
+    {"name": "jump", "startFrame": 40, "endFrame": 45, "frames": 6, "frameRate": 12, "loop": false, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 24, "height": 24, "offsetX": 20, "offsetY": 20}},
+    {"name": "ball_spin", "startFrame": 46, "endFrame": 53, "frames": 8, "frameRate": 18, "loop": true, "anchor": {"x": 0.5, "y": 0.5}, "collision": {"width": 28, "height": 28, "offsetX": 18, "offsetY": 18}},
+    {"name": "landing", "startFrame": 54, "endFrame": 57, "frames": 4, "frameRate": 10, "loop": false, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 22, "height": 28, "offsetX": 21, "offsetY": 36}},
+    {"name": "spin_dash_charge", "startFrame": 58, "endFrame": 63, "frames": 6, "frameRate": 12, "loop": true, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 26, "height": 24, "offsetX": 19, "offsetY": 40}},
+    {"name": "spin_dash_move", "startFrame": 64, "endFrame": 71, "frames": 8, "frameRate": 20, "loop": true, "anchor": {"x": 0.5, "y": 0.5}, "collision": {"width": 28, "height": 28, "offsetX": 18, "offsetY": 18}},
+    {"name": "homing_attack", "startFrame": 72, "endFrame": 77, "frames": 6, "frameRate": 16, "loop": false, "anchor": {"x": 0.5, "y": 0.5}, "collision": {"width": 26, "height": 26, "offsetX": 19, "offsetY": 19}},
+    {"name": "damage", "startFrame": 78, "endFrame": 81, "frames": 4, "frameRate": 8, "loop": false, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 20, "height": 30, "offsetX": 22, "offsetY": 34}},
+    {"name": "fall", "startFrame": 82, "endFrame": 85, "frames": 4, "frameRate": 10, "loop": true, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 20, "height": 32, "offsetX": 22, "offsetY": 32}},
+    {"name": "drown", "startFrame": 86, "endFrame": 91, "frames": 6, "frameRate": 8, "loop": true, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 20, "height": 30, "offsetX": 22, "offsetY": 34}},
+    {"name": "defeat", "startFrame": 92, "endFrame": 97, "frames": 6, "frameRate": 8, "loop": false, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 24, "height": 20, "offsetX": 20, "offsetY": 44}},
+    {"name": "victory", "startFrame": 98, "endFrame": 105, "frames": 8, "frameRate": 10, "loop": true, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 20, "height": 32, "offsetX": 22, "offsetY": 32}},
+    {"name": "balance", "startFrame": 106, "endFrame": 109, "frames": 4, "frameRate": 6, "loop": true, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 18, "height": 30, "offsetX": 23, "offsetY": 34}},
+    {"name": "look_up", "startFrame": 110, "endFrame": 113, "frames": 4, "frameRate": 6, "loop": false, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 20, "height": 32, "offsetX": 22, "offsetY": 32}},
+    {"name": "crouch", "startFrame": 114, "endFrame": 117, "frames": 4, "frameRate": 8, "loop": false, "anchor": {"x": 0.5, "y": 1.0}, "collision": {"width": 22, "height": 20, "offsetX": 21, "offsetY": 44}}
+  ],
+  "pixelArt": true,
+  "resolution": "16-bit Sega Mega Drive style",
+  "characterHeight": 32
+}

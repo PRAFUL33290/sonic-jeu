@@ -1,0 +1,22 @@
+{
+  "spritesheet": "super_sonic_spritesheet.png",
+  "auraSheet": "super_sonic_aura.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "note": "Super form with separate aura overlay sheet for engine compositing.",
+  "animations": [
+    {"name": "transform", "startFrame": 0, "endFrame": 7, "frames": 8, "frameRate": 12, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "aura_appear", "startFrame": 8, "endFrame": 13, "frames": 6, "frameRate": 10, "loop": false, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "idle", "startFrame": 14, "endFrame": 19, "frames": 6, "frameRate": 8, "loop": true, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "run", "startFrame": 20, "endFrame": 27, "frames": 8, "frameRate": 18, "loop": true, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "sprint", "startFrame": 28, "endFrame": 35, "frames": 8, "frameRate": 22, "loop": true, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "jump", "startFrame": 36, "endFrame": 41, "frames": 6, "frameRate": 14, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "ball_spin", "startFrame": 42, "endFrame": 49, "frames": 8, "frameRate": 20, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "attack", "startFrame": 50, "endFrame": 55, "frames": 6, "frameRate": 16, "loop": false, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "hover", "startFrame": 56, "endFrame": 63, "frames": 8, "frameRate": 12, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "lightning", "startFrame": 64, "endFrame": 71, "frames": 8, "frameRate": 14, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "detransform", "startFrame": 72, "endFrame": 77, "frames": 6, "frameRate": 10, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "victory", "startFrame": 78, "endFrame": 85, "frames": 8, "frameRate": 10, "loop": true, "anchor": {"x": 0.5, "y": 1.0}}
+  ],
+  "pixelArt": true
+}

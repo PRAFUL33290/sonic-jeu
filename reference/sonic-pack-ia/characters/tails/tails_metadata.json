@@ -1,0 +1,30 @@
+{
+  "spritesheet": "tails_spritesheet.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "note": "Generated spritesheet with approximate frame arrangement. Tails spin in flight frames.",
+  "animations": [
+    {"name": "idle", "startFrame": 0, "endFrame": 5, "frames": 6, "frameRate": 8, "loop": true, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "walk", "startFrame": 6, "endFrame": 13, "frames": 8, "frameRate": 12, "loop": true, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "run", "startFrame": 14, "endFrame": 21, "frames": 8, "frameRate": 16, "loop": true, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "sprint", "startFrame": 22, "endFrame": 29, "frames": 8, "frameRate": 20, "loop": true, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "braking", "startFrame": 30, "endFrame": 33, "frames": 4, "frameRate": 10, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "jump", "startFrame": 34, "endFrame": 39, "frames": 6, "frameRate": 12, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "ball_spin", "startFrame": 40, "endFrame": 47, "frames": 8, "frameRate": 18, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "landing", "startFrame": 48, "endFrame": 51, "frames": 4, "frameRate": 10, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "takeoff", "startFrame": 52, "endFrame": 57, "frames": 6, "frameRate": 12, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "hover", "startFrame": 58, "endFrame": 65, "frames": 8, "frameRate": 14, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "fly_horizontal", "startFrame": 66, "endFrame": 73, "frames": 8, "frameRate": 16, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "ascend", "startFrame": 74, "endFrame": 79, "frames": 6, "frameRate": 14, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "descend", "startFrame": 80, "endFrame": 85, "frames": 6, "frameRate": 12, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "flight_fatigue", "startFrame": 86, "endFrame": 91, "frames": 6, "frameRate": 8, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "fly_landing", "startFrame": 92, "endFrame": 97, "frames": 6, "frameRate": 10, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "swim", "startFrame": 98, "endFrame": 105, "frames": 8, "frameRate": 10, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "carry", "startFrame": 106, "endFrame": 113, "frames": 8, "frameRate": 12, "loop": true, "anchor": {"x": 0.5, "y": 0.5}},
+    {"name": "damage", "startFrame": 114, "endFrame": 117, "frames": 4, "frameRate": 8, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "defeat", "startFrame": 118, "endFrame": 123, "frames": 6, "frameRate": 8, "loop": false, "anchor": {"x": 0.5, "y": 1.0}},
+    {"name": "victory", "startFrame": 124, "endFrame": 131, "frames": 8, "frameRate": 10, "loop": true, "anchor": {"x": 0.5, "y": 1.0}}
+  ],
+  "pixelArt": true,
+  "characterHeight": 32
+}

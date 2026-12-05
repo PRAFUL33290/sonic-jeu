@@ -1,0 +1,5999 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "name": "coral_cliffs",
+  "image": "../tilesets/coral-cliffs/coral_cliffs_tileset.png",
+  "imagewidth": 256,
+  "imageheight": 176,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "tilecount": 174,
+  "columns": 16,
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "secret",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "secret"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13"
+        },
+        {
+          "name": "top",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 40.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,0,13,13,13,13,13,13,13,13,13,13,13,13,13"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 46.8
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -40.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,13,13,13,13,13,13,13,13,13,13,13,13,0,0,0"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -46.8
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 40.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,13,13,13,13,13,13,13,13,13,13,13,13,13,13"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -40.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,13,13,13,13,13,13,13,13,13,13,13,13,13,0,0"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 46.8
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -46.8
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 3.8
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 14.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "1,2,2,2,2,2,3,3,3,4,4,4,4,4,5,5"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 14.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "5,6,6,6,6,6,7,7,7,8,8,8,8,8,9,9"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 14.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "9,10,10,10,10,10,11,11,11,12,12,12,12,12,13,13"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 11.3
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,14,14,14,14,14,15,15,15,16,16,16,16,16,16,16"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -14.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,13,12,12,12,12,12,11,11,11,10,10,10,10,10,9"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -14.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "9,9,8,8,8,8,8,7,7,7,6,6,6,6,6,5"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -14.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "5,5,4,4,4,4,4,3,3,3,2,2,2,2,2,1"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -3.8
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -11.3
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "16,16,16,16,16,16,16,15,15,15,14,14,14,14,14,13"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 18.4
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,0,0,0,0,0,1,2,2,2,3,4,4,4,5"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 25.0
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "6,6,6,7,8,8,8,9,10,10,10,11,12,12,12,13"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 7.6
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "14,14,14,15,16,16,16,16,16,16,16,16,16,16,16,16"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -25.0
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,12,12,12,11,10,10,10,9,8,8,8,7,6,6,6"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -18.4
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "5,4,4,4,3,2,2,2,1,0,0,0,0,0,0,0"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -7.6
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "16,16,16,16,16,16,16,16,16,16,16,16,15,14,14,14"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 40.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,0,1,2,3,4,5,6,7,8,9,10,11,12,13"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 7.6
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "14,15,16,16,16,16,16,16,16,16,16,16,16,16,16,16"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -40.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,12,11,10,9,8,7,6,5,4,3,2,1,0,0,0"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -7.6
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "16,16,16,16,16,16,16,16,16,16,16,16,16,16,15,14"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 0.0
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0"
+        },
+        {
+          "name": "ramp",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "ramp",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 28.1
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,1,1,1,2,2,3,3,4,5,5,6,7,8,8"
+        },
+        {
+          "name": "ramp",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -31.0
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "9,10,11,12,13,14,16,16,0,0,0,0,0,0,0,0"
+        },
+        {
+          "name": "ramp",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13"
+        },
+        {
+          "name": "ramp",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "top",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 7.6
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,13,13,13,13,13,13,14,14,14,14,14,15,15,15,15"
+        },
+        {
+          "name": "ramp",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "ramp",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -46.8
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "16,16,16,16,16,16,16,16,0,0,0,0,0,0,0,0"
+        },
+        {
+          "name": "ramp",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "top_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_left"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "loopCenterPx",
+          "type": "float",
+          "value": [
+            96,
+            99
+          ]
+        },
+        {
+          "name": "loopCenterTileX",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopCenterTileY",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "loopQuadrant",
+          "type": "string",
+          "value": "bottom_right"
+        },
+        {
+          "name": "loopRadius",
+          "type": "int",
+          "value": 80
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "loop"
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": 40.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "0,0,0,10,10,11,11,12,12,13,13,13,13,13,13,13"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "properties": [
+        {
+          "name": "angle",
+          "type": "float",
+          "value": -40.9
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,13,13,13,13,13,13,13,12,12,11,11,10,0,0,0"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "slope"
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "tunnel",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "tunnel",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "tunnel",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "tunnel",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13"
+        },
+        {
+          "name": "top",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "properties": [
+        {
+          "name": "cliff",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "properties": [
+        {
+          "name": "climbable",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "climbable"
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "properties": [
+        {
+          "name": "breakBy",
+          "type": "string",
+          "value": "knuckle,dash"
+        },
+        {
+          "name": "breakable",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "breakable"
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "properties": [
+        {
+          "name": "breakBy",
+          "type": "string",
+          "value": "knuckle,dash"
+        },
+        {
+          "name": "breakable",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "breakable"
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "properties": [
+        {
+          "name": "breakBy",
+          "type": "string",
+          "value": "knuckle,dash"
+        },
+        {
+          "name": "breakable",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "breakable"
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "properties": [
+        {
+          "name": "breakBy",
+          "type": "string",
+          "value": "knuckle,dash"
+        },
+        {
+          "name": "breakable",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "breakable"
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "properties": [
+        {
+          "name": "boulder",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 135,
+      "properties": [
+        {
+          "name": "boulder",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "properties": [
+        {
+          "name": "boulder",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 137,
+      "properties": [
+        {
+          "name": "boulder",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneway",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "top",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "oneway"
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneway",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "top",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "oneway"
+        }
+      ]
+    },
+    {
+      "id": 140,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneway",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "top",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "oneway"
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "properties": [
+        {
+          "name": "bridge",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "oneway",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "top",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "oneway"
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 143,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 144,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "hazard",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "hazard"
+        }
+      ]
+    },
+    {
+      "id": 145,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 146,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 147,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 148,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 149,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 151,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 152,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 153,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ],
+      "animation": [
+        {
+          "tileid": 153,
+          "duration": 400
+        },
+        {
+          "tileid": 155,
+          "duration": 400
+        }
+      ]
+    },
+    {
+      "id": 154,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ],
+      "animation": [
+        {
+          "tileid": 154,
+          "duration": 400
+        },
+        {
+          "tileid": 154,
+          "duration": 400
+        }
+      ]
+    },
+    {
+      "id": 155,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 156,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 157,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 158,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 159,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 160,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        }
+      ]
+    },
+    {
+      "id": 161,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "fall"
+        }
+      ],
+      "animation": [
+        {
+          "tileid": 161,
+          "duration": 120
+        },
+        {
+          "tileid": 164,
+          "duration": 120
+        },
+        {
+          "tileid": 167,
+          "duration": 120
+        },
+        {
+          "tileid": 170,
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": 162,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "water"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "surface"
+        }
+      ],
+      "animation": [
+        {
+          "tileid": 162,
+          "duration": 120
+        },
+        {
+          "tileid": 165,
+          "duration": 120
+        },
+        {
+          "tileid": 168,
+          "duration": 120
+        },
+        {
+          "tileid": 171,
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": 163,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "water"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "body"
+        }
+      ],
+      "animation": [
+        {
+          "tileid": 163,
+          "duration": 120
+        },
+        {
+          "tileid": 166,
+          "duration": 120
+        },
+        {
+          "tileid": 169,
+          "duration": 120
+        },
+        {
+          "tileid": 172,
+          "duration": 120
+        }
+      ]
+    },
+    {
+      "id": 164,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "fall"
+        }
+      ]
+    },
+    {
+      "id": 165,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "water"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "surface"
+        }
+      ]
+    },
+    {
+      "id": 166,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "water"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "body"
+        }
+      ]
+    },
+    {
+      "id": 167,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "fall"
+        }
+      ]
+    },
+    {
+      "id": 168,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "water"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "surface"
+        }
+      ]
+    },
+    {
+      "id": 169,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "water"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "body"
+        }
+      ]
+    },
+    {
+      "id": 170,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "decor"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "fall"
+        }
+      ]
+    },
+    {
+      "id": 171,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "water"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "surface"
+        }
+      ]
+    },
+    {
+      "id": 172,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": false
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "water"
+        },
+        {
+          "name": "water",
+          "type": "string",
+          "value": "body"
+        }
+      ]
+    },
+    {
+      "id": 173,
+      "properties": [
+        {
+          "name": "collides",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "heights",
+          "type": "string",
+          "value": "13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13"
+        },
+        {
+          "name": "slippery",
+          "type": "bool",
+          "value": true
+        },
+        {
+          "name": "top",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "value": "solid"
+        }
+      ]
+    }
+  ],
+  "prefabs": {
+    "fill_0": [
+      [
+        0
+      ]
+    ],
+    "fill_1": [
+      [
+        1
+      ]
+    ],
+    "fill_2": [
+      [
+        2
+      ]
+    ],
+    "secret_passage": [
+      [
+        3
+      ]
+    ],
+    "flat": [
+      [
+        4,
+        4,
+        4
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "edge_left": [
+      [
+        5,
+        4,
+        4
+      ],
+      [
+        6,
+        0,
+        0
+      ],
+      [
+        6,
+        0,
+        0
+      ]
+    ],
+    "edge_right": [
+      [
+        4,
+        4,
+        7
+      ],
+      [
+        0,
+        0,
+        8
+      ],
+      [
+        0,
+        0,
+        8
+      ]
+    ],
+    "floating_island": [
+      [
+        9,
+        4,
+        4,
+        10
+      ],
+      [
+        11,
+        12,
+        13,
+        14
+      ]
+    ],
+    "slope14_up": [
+      [
+        -1,
+        15,
+        16,
+        17,
+        18,
+        4
+      ],
+      [
+        4,
+        19,
+        20,
+        21,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "slope14_down": [
+      [
+        4,
+        22,
+        23,
+        24,
+        25,
+        -1
+      ],
+      [
+        0,
+        0,
+        26,
+        27,
+        28,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "slope27_up": [
+      [
+        -1,
+        29,
+        30,
+        4
+      ],
+      [
+        4,
+        31,
+        32,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "slope27_down": [
+      [
+        4,
+        33,
+        34,
+        -1
+      ],
+      [
+        0,
+        35,
+        36,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "slope45_up": [
+      [
+        -1,
+        37,
+        4
+      ],
+      [
+        4,
+        38,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "slope45_down": [
+      [
+        4,
+        39,
+        -1
+      ],
+      [
+        0,
+        40,
+        4
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "launch_ramp": [
+      [
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        41
+      ],
+      [
+        -1,
+        42,
+        43,
+        44
+      ],
+      [
+        45,
+        46,
+        47,
+        48
+      ]
+    ],
+    "loop_360": [
+      [
+        -1,
+        -1,
+        -1,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        63,
+        64,
+        65,
+        -1,
+        -1,
+        -1,
+        -1,
+        66,
+        67,
+        68,
+        -1
+      ],
+      [
+        69,
+        70,
+        71,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        72,
+        73,
+        74
+      ],
+      [
+        75,
+        76,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        77,
+        78
+      ],
+      [
+        79,
+        80,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        81,
+        82
+      ],
+      [
+        83,
+        84,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        85,
+        86
+      ],
+      [
+        87,
+        88,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        89,
+        90
+      ],
+      [
+        91,
+        92,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        93,
+        94
+      ],
+      [
+        -1,
+        95,
+        96,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        97,
+        98,
+        -1
+      ],
+      [
+        -1,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        -1
+      ],
+      [
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120
+      ]
+    ],
+    "half_loop": [
+      [
+        83,
+        84,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        85,
+        86
+      ],
+      [
+        87,
+        88,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        89,
+        90
+      ],
+      [
+        91,
+        92,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        93,
+        94
+      ],
+      [
+        -1,
+        95,
+        96,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        97,
+        98,
+        -1
+      ],
+      [
+        -1,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        -1
+      ],
+      [
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120
+      ]
+    ],
+    "tunnel": [
+      [
+        121,
+        4,
+        4,
+        4,
+        4,
+        122
+      ],
+      [
+        123,
+        124,
+        124,
+        124,
+        124,
+        125
+      ],
+      [
+        126,
+        126,
+        126,
+        126,
+        126,
+        126
+      ],
+      [
+        127,
+        127,
+        127,
+        127,
+        127,
+        127
+      ]
+    ],
+    "cliff_face": [
+      [
+        128
+      ],
+      [
+        128
+      ]
+    ],
+    "climb_wall": [
+      [
+        129
+      ]
+    ],
+    "breakable_wall": [
+      [
+        130,
+        131
+      ],
+      [
+        132,
+        133
+      ]
+    ],
+    "boulder": [
+      [
+        134,
+        135
+      ],
+      [
+        136,
+        137
+      ]
+    ],
+    "platform": [
+      [
+        138,
+        139,
+        140
+      ]
+    ],
+    "bridge": [
+      [
+        141
+      ]
+    ],
+    "bridge_post": [
+      [
+        142
+      ],
+      [
+        143
+      ]
+    ],
+    "spikes": [
+      [
+        144
+      ]
+    ],
+    "coral_tree": [
+      [
+        -1,
+        145,
+        -1
+      ],
+      [
+        146,
+        147,
+        148
+      ],
+      [
+        -1,
+        149,
+        150
+      ],
+      [
+        -1,
+        151,
+        -1
+      ],
+      [
+        -1,
+        152,
+        -1
+      ]
+    ],
+    "sunbloom_f0": [
+      [
+        153
+      ],
+      [
+        154
+      ]
+    ],
+    "sunbloom_f1": [
+      [
+        155
+      ],
+      [
+        154
+      ]
+    ],
+    "sunbloom": [
+      [
+        153
+      ],
+      [
+        154
+      ]
+    ],
+    "flowers_0": [
+      [
+        156
+      ]
+    ],
+    "flowers_1": [
+      [
+        157
+      ]
+    ],
+    "flowers_2": [
+      [
+        158
+      ]
+    ],
+    "bush": [
+      [
+        159,
+        160
+      ]
+    ],
+    "waterfall": [
+      [
+        161
+      ]
+    ],
+    "water_surface": [
+      [
+        162
+      ]
+    ],
+    "water_body": [
+      [
+        163
+      ]
+    ],
+    "slick_ground": [
+      [
+        173
+      ]
+    ]
+  },
+  "physics": {
+    "solid": "Full collision. Optional 'heights' (16 comma-separated solid heights measured from the tile bottom) and 'top' for partial tiles.",
+    "slope": "Collide using 'heights' per pixel column; 'angle' in degrees (negative = uphill to the right in screen space, i.e. ground rises).",
+    "loop": "Part of loop_360 prefab. Use the loop centre (tile 6,6 of prefab) + loopRadius for custom path-following; 'loopQuadrant' tells which arc.",
+    "climbable": "Solid; Knuckles-type climbers may grab and climb vertically.",
+    "breakable": "Solid until hit by a breakBy ability (knuckle punch, dash, spin dash). Replace with debris effect.",
+    "hazard": "Damages the player on contact (spikes).",
+    "oneway": "Platform traversable from below; collide only on top surface at 'top' px.",
+    "slippery": "Low friction: reduce ground deceleration (~0.25x).",
+    "secret": "Looks like fill but has no collision: hidden passage.",
+    "water": "Non solid. Underwater physics + drown timer when the player is fully inside a 'body' tile.",
+    "decor": "No collision."
+  },
+  "slopeAngles": {
+    "slope14": "1:4 run/rise ~14 deg (requested 15)",
+    "slope27": "1:2 ~27 deg (requested 30)",
+    "slope45": "1:1 = 45 deg"
+  },
+  "animatedTiles": "Tiles with an 'animation' list follow the Tiled format; Phaser does not animate tiles natively, see demo/js/tileanim.js."
+}

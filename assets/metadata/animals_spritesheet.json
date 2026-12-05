@@ -1,0 +1,108 @@
+{
+  "textureKey": "animal",
+  "image": "../enemies/animals_spritesheet.png",
+  "imageSize": {
+    "width": 256,
+    "height": 64
+  },
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "columns": 8,
+  "rows": 2,
+  "margin": 0,
+  "spacing": 0,
+  "defaultAnchor": {
+    "x": 0.5,
+    "y": 0.9375
+  },
+  "animations": [
+    {
+      "key": "animal_bunny",
+      "name": "bunny",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "start": 0,
+      "end": 3,
+      "frames": 4,
+      "frameRate": 10,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "key": "animal_bird",
+      "name": "bird",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "start": 4,
+      "end": 7,
+      "frames": 4,
+      "frameRate": 10,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "key": "animal_piglet",
+      "name": "piglet",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "start": 8,
+      "end": 11,
+      "frames": 4,
+      "frameRate": 10,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "key": "animal_squirrel",
+      "name": "squirrel",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "start": 12,
+      "end": 15,
+      "frames": 4,
+      "frameRate": 10,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 14,
+        "width": 16,
+        "height": 16
+      }
+    }
+  ]
+}

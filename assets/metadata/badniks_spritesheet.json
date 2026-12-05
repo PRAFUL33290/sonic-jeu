@@ -1,0 +1,376 @@
+{
+  "textureKey": "en",
+  "image": "../enemies/badniks_spritesheet.png",
+  "imageSize": {
+    "width": 384,
+    "height": 432
+  },
+  "frameWidth": 48,
+  "frameHeight": 48,
+  "columns": 8,
+  "rows": 9,
+  "margin": 0,
+  "spacing": 0,
+  "defaultAnchor": {
+    "x": 0.5,
+    "y": 0.9375
+  },
+  "animations": [
+    {
+      "key": "en_snapclaw_idle",
+      "name": "snapclaw_idle",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 0,
+      "end": 3,
+      "frames": 4,
+      "frameRate": 6,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 10,
+        "y": 18,
+        "width": 28,
+        "height": 28
+      }
+    },
+    {
+      "key": "en_snapclaw_walk",
+      "name": "snapclaw_walk",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 4,
+      "end": 9,
+      "frames": 6,
+      "frameRate": 10,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 10,
+        "y": 18,
+        "width": 28,
+        "height": 28
+      },
+      "speed": 40
+    },
+    {
+      "key": "en_snapclaw_attack",
+      "name": "snapclaw_attack",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 10,
+      "end": 13,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 10,
+        "width": 32,
+        "height": 36
+      },
+      "shootsFrame": 2,
+      "projectile": "snapclaw_bolt"
+    },
+    {
+      "key": "en_snapclaw_hurt",
+      "name": "snapclaw_hurt",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 14,
+      "end": 15,
+      "frames": 2,
+      "frameRate": 20,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 10,
+        "y": 18,
+        "width": 28,
+        "height": 28
+      }
+    },
+    {
+      "key": "en_snapclaw_destroy",
+      "name": "snapclaw_destroy",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 16,
+      "end": 19,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      }
+    },
+    {
+      "key": "en_snapclaw_bolt",
+      "name": "snapclaw_bolt",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 20,
+      "end": 23,
+      "frames": 4,
+      "frameRate": 16,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "hitbox": {
+        "x": 19,
+        "y": 19,
+        "width": 10,
+        "height": 10
+      },
+      "speed": 160,
+      "arc": true
+    },
+    {
+      "key": "en_buzzrotor_idle",
+      "name": "buzzrotor_idle",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 24,
+      "end": 27,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "hitbox": {
+        "x": 12,
+        "y": 12,
+        "width": 26,
+        "height": 20
+      }
+    },
+    {
+      "key": "en_buzzrotor_fly",
+      "name": "buzzrotor_fly",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 28,
+      "end": 33,
+      "frames": 6,
+      "frameRate": 14,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "hitbox": {
+        "x": 12,
+        "y": 12,
+        "width": 26,
+        "height": 20
+      },
+      "speed": 70
+    },
+    {
+      "key": "en_buzzrotor_attack",
+      "name": "buzzrotor_attack",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 34,
+      "end": 37,
+      "frames": 4,
+      "frameRate": 8,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "hitbox": {
+        "x": 12,
+        "y": 12,
+        "width": 26,
+        "height": 24
+      },
+      "shootsFrame": 3,
+      "projectile": "buzzrotor_orb"
+    },
+    {
+      "key": "en_buzzrotor_hurt",
+      "name": "buzzrotor_hurt",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 38,
+      "end": 39,
+      "frames": 2,
+      "frameRate": 20,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "key": "en_buzzrotor_destroy",
+      "name": "buzzrotor_destroy",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 40,
+      "end": 43,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "key": "en_buzzrotor_orb",
+      "name": "buzzrotor_orb",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 44,
+      "end": 47,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "hitbox": {
+        "x": 19,
+        "y": 19,
+        "width": 10,
+        "height": 10
+      },
+      "speed": 120
+    },
+    {
+      "key": "en_rollbug_idle",
+      "name": "rollbug_idle",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 48,
+      "end": 51,
+      "frames": 4,
+      "frameRate": 6,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 22,
+        "width": 34,
+        "height": 24
+      }
+    },
+    {
+      "key": "en_rollbug_move",
+      "name": "rollbug_move",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 52,
+      "end": 57,
+      "frames": 6,
+      "frameRate": 12,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 8,
+        "y": 22,
+        "width": 34,
+        "height": 24
+      },
+      "speed": 60
+    },
+    {
+      "key": "en_rollbug_attack",
+      "name": "rollbug_attack",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 58,
+      "end": 61,
+      "frames": 4,
+      "frameRate": 14,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "hitbox": {
+        "x": 13,
+        "y": 24,
+        "width": 22,
+        "height": 22
+      },
+      "note": "curls into a ball and charges (speed 220)"
+    },
+    {
+      "key": "en_rollbug_hurt",
+      "name": "rollbug_hurt",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 62,
+      "end": 63,
+      "frames": 2,
+      "frameRate": 20,
+      "loop": true,
+      "repeat": -1,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      }
+    },
+    {
+      "key": "en_rollbug_destroy",
+      "name": "rollbug_destroy",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "start": 64,
+      "end": 67,
+      "frames": 4,
+      "frameRate": 12,
+      "loop": false,
+      "repeat": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      }
+    }
+  ],
+  "note": "Faces right. Slice contains 3 of the 12 planned robots."
+}

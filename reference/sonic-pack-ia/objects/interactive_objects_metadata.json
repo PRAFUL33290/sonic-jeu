@@ -1,0 +1,26 @@
+{
+  "spritesheet": "interactive_objects.png",
+  "note": "Various interactive items. Slice into individual sprites or animations as needed.",
+  "items": [
+    {"name": "ring_rotate", "frames": 8, "loop": true, "frameRate": 12},
+    {"name": "ring_scattered", "frames": 4},
+    {"name": "giant_ring", "frames": 6},
+    {"name": "spring_red", "frames": 4},
+    {"name": "spring_yellow", "frames": 4},
+    {"name": "spring_horizontal", "frames": 4},
+    {"name": "spring_angled", "frames": 4},
+    {"name": "checkpoint", "frames": 6},
+    {"name": "end_sign", "frames": 8},
+    {"name": "animal_capsule", "frames": 6},
+    {"name": "moving_platform", "frames": 4},
+    {"name": "collapsing_platform", "frames": 6},
+    {"name": "destructible_bridge", "frames": 4},
+    {"name": "spikes", "frames": 1},
+    {"name": "switch", "frames": 2},
+    {"name": "door", "frames": 4},
+    {"name": "booster", "frames": 6},
+    {"name": "teleporter", "frames": 8},
+    {"name": "destructible_block", "frames": 4},
+    {"name": "bumper", "frames": 4}
+  ]
+}

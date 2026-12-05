@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Sonic Retro Adventure</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game"></div>
+  <div id="controls-bar" aria-label="Commandes des joueurs" hidden></div>
+  <div id="touch" hidden>
+    <div class="pad">
+      <button type="button" data-act="up" aria-label="Haut">▲</button>
+      <button type="button" data-act="left" aria-label="Gauche">◀</button>
+      <button type="button" data-act="down" aria-label="Bas">▼</button>
+      <button type="button" data-act="right" aria-label="Droite">▶</button>
+    </div>
+    <div class="actions">
+      <button type="button" data-act="pause" aria-label="Pause">II</button>
+      <button type="button" data-act="teleport" aria-label="Téléportation (maintenir + direction)">T</button>
+      <button type="button" data-act="super" aria-label="Super Sonic">★</button>
+      <button type="button" data-act="transform" aria-label="Vitesse">C</button>
+      <button type="button" data-act="power" aria-label="Pouvoir">B</button>
+      <button type="button" data-act="jump" aria-label="Saut">A</button>
+    </div>
+  </div>
+  <script src="vendor/phaser.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

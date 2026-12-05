@@ -1,0 +1,66 @@
+{
+  "zone": "coral_cliffs",
+  "layers": [
+    {
+      "layer": 1,
+      "image": "../backgrounds/coral-cliffs/coral_cliffs_bg_layer1.png",
+      "width": 960,
+      "height": 270,
+      "scrollFactorX": 0.0,
+      "scrollFactorY": 0.0,
+      "depth": -90,
+      "repeatX": true,
+      "description": "Sky gradient + cloud streaks (opaque)",
+      "transparent": false
+    },
+    {
+      "layer": 2,
+      "image": "../backgrounds/coral-cliffs/coral_cliffs_bg_layer2.png",
+      "width": 960,
+      "height": 270,
+      "scrollFactorX": 0.1,
+      "scrollFactorY": 0.02,
+      "depth": -80,
+      "repeatX": true,
+      "description": "Far lavender mesas, sea horizon, clouds",
+      "transparent": true
+    },
+    {
+      "layer": 3,
+      "image": "../backgrounds/coral-cliffs/coral_cliffs_bg_layer3.png",
+      "width": 960,
+      "height": 270,
+      "scrollFactorX": 0.25,
+      "scrollFactorY": 0.05,
+      "depth": -70,
+      "repeatX": true,
+      "description": "Main strata mesas",
+      "transparent": true
+    },
+    {
+      "layer": 4,
+      "image": "../backgrounds/coral-cliffs/coral_cliffs_bg_layer4.png",
+      "width": 960,
+      "height": 270,
+      "scrollFactorX": 0.5,
+      "scrollFactorY": 0.1,
+      "depth": -60,
+      "repeatX": true,
+      "description": "Mid cliffs, waterfalls, coral trees, green hills",
+      "transparent": true
+    },
+    {
+      "layer": 5,
+      "image": "../backgrounds/coral-cliffs/coral_cliffs_bg_layer5.png",
+      "width": 960,
+      "height": 270,
+      "scrollFactorX": 1.25,
+      "scrollFactorY": 0.25,
+      "depth": 100,
+      "repeatX": true,
+      "description": "Foreground ferns & flowers (draw above gameplay)",
+      "transparent": true
+    }
+  ],
+  "usage": "Use this.add.tileSprite(0,0,480,270,key).setOrigin(0).setScrollFactor(0) and set tilePositionX = camera.scrollX * scrollFactorX each frame."
+}

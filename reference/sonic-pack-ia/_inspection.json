@@ -1,0 +1,254 @@
+[
+ {
+  "file": "backgrounds/green_hill_parallax.png",
+  "size": "512x288",
+  "sprites": 5,
+  "coverage": 68,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "bosses/boss1_egg_mobile_ball.png",
+  "size": "512x288",
+  "sprites": 31,
+  "coverage": 19,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "characters/eggman/eggman_expressions.png",
+  "size": "512x288",
+  "sprites": 8,
+  "coverage": 35,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "characters/eggman/eggman_spritesheet.png",
+  "size": "512x288",
+  "sprites": 28,
+  "coverage": 31,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "characters/knuckles/knuckles_spritesheet.png",
+  "size": "512x288",
+  "sprites": 48,
+  "coverage": 27,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "characters/sonic/sonic_spritesheet.png",
+  "size": "512x288",
+  "sprites": 106,
+  "coverage": 25,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "characters/super-sonic/super_sonic_aura.png",
+  "size": "512x288",
+  "sprites": 17,
+  "coverage": 13,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "characters/super-sonic/super_sonic_spritesheet.png",
+  "size": "512x288",
+  "sprites": 31,
+  "coverage": 25,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "characters/tails/tails_spritesheet.png",
+  "size": "512x288",
+  "sprites": 63,
+  "coverage": 18,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "effects/visual_effects.png",
+  "size": "512x288",
+  "sprites": 97,
+  "coverage": 16,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "emeralds/chaos_emeralds.png",
+  "size": "512x288",
+  "sprites": 143,
+  "coverage": 20,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "enemies/animals_spritesheet.png",
+  "size": "512x288",
+  "sprites": 13,
+  "coverage": 17,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "enemies/badniks_spritesheet.png",
+  "size": "512x288",
+  "sprites": 101,
+  "coverage": 23,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "fonts/bitmap_font.png",
+  "size": "512x288",
+  "sprites": 106,
+  "coverage": 25,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "hud/hud_elements.png",
+  "size": "512x288",
+  "sprites": 44,
+  "coverage": 38,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "level-design/green_hill_act1_schematic.png",
+  "size": "512x288",
+  "sprites": 1,
+  "coverage": 99,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "objects/interactive_objects.png",
+  "size": "512x288",
+  "sprites": 77,
+  "coverage": 29,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "powerups/powerups_spritesheet.png",
+  "size": "512x288",
+  "sprites": 27,
+  "coverage": 31,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "screens/game_over.png",
+  "size": "512x288",
+  "sprites": 1,
+  "coverage": 100,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "screens/title_screen.png",
+  "size": "512x288",
+  "sprites": 2,
+  "coverage": 94,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "tilesets/casino-night/casino_night_tileset.png",
+  "size": "512x288",
+  "sprites": 67,
+  "coverage": 51,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "tilesets/chemical-plant/chemical_plant_tileset.png",
+  "size": "512x288",
+  "sprites": 54,
+  "coverage": 54,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "tilesets/death-egg/death_egg_tileset.png",
+  "size": "512x288",
+  "sprites": 49,
+  "coverage": 65,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "tilesets/green-hill/green_hill_tileset.png",
+  "size": "512x288",
+  "sprites": 126,
+  "coverage": 48,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "tilesets/ice-cap/ice_cap_tileset.png",
+  "size": "512x288",
+  "sprites": 86,
+  "coverage": 47,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "tilesets/marble-zone/marble_zone_tileset.png",
+  "size": "512x288",
+  "sprites": 72,
+  "coverage": 63,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "ui/mobile_controls.png",
+  "size": "512x288",
+  "sprites": 16,
+  "coverage": 29,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ },
+ {
+  "file": "ui/ui_elements.png",
+  "size": "512x288",
+  "sprites": 93,
+  "coverage": 40,
+  "semi_alpha": 0,
+  "grid16": true,
+  "grid64": false
+ }
+]

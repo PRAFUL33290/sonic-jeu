@@ -1,0 +1,43 @@
+import { registerAnims, sliceSheets } from "../managers/AnimationManager.js";
+
+export class BootScene extends Phaser.Scene {
+  constructor() {
+    super("boot");
+  }
+
+  preload() {
+    this.load.json("manifest", "src/data/manifest.json");
+    this.load.json("ghz1", "src/data/greenHillAct1.json");
+    this.load.json("ghz2", "src/data/greenHillAct2.json");
+    this.load.json("ghz3", "src/data/greenHillAct3.json");
+    this.load.json("special", "src/data/specialStage.json");
+  }
+
+  create() {
+    const manifest = this.cache.json.get("manifest");
+    this.registry.set("manifest", manifest);
+    const files = [
+      ["ghz1", "ghz-1"],
+      ["ghz2", "ghz-2"],
+      ["ghz3", "ghz-3"],
+      ["special", "special"],
+    ];
+    for (const [cacheKey, id] of files) this.registry.set(`level:${id}`, this.cache.json.get(cacheKey));
+
+    for (const [key, sheet] of Object.entries(manifest.sheets)) {
+      if (key === "title") {
+        this.load.image("title", "assets/title_screen.png");
+      } else {
+        this.load.image(key, `reference/sonic-pack-ia/${sheet.file}`);
+      }
+    }
+    this.load.image("auraSSsrc", "assets/effects/aura_super_saiyan.png");
+    this.add.text(240, 130, "CHARGEMENT", { fontFamily: "monospace", fontSize: "16px", color: "#ffe14a" }).setOrigin(0.5);
+    this.load.once("complete", () => {
+      sliceSheets(this, manifest);
+      registerAnims(this, manifest);
+      this.scene.start("menu");
+    });
+    this.load.start();
+  }
+}

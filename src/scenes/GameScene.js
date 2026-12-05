@@ -1,0 +1,1420 @@
+import { ACHIEVEMENTS, DIFFICULTY, SCORE, SECRETS, TIME_MAX, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
+import { KnucklesController } from "../characters/KnucklesController.js";
+import { SonicController } from "../characters/SonicController.js";
+import { TailsController } from "../characters/TailsController.js";
+import { createBody } from "../physics/PhysicsEngine.js";
+import { AudioManager, getAudio } from "../managers/AudioManager.js";
+import { BossManager } from "../managers/BossManager.js";
+import { CameraManager } from "../managers/CameraManager.js";
+import { EnemyManager } from "../managers/EnemyManager.js";
+import { InputManager } from "../managers/InputManager.js";
+import { hideControlsOverlay, setControlsOverlayVisible, showControlsOverlay } from "../ui/ControlsOverlay.js";
+import { LevelManager } from "../managers/LevelManager.js";
+import { PowerUpManager } from "../managers/PowerUpManager.js";
+import { RingManager } from "../managers/RingManager.js";
+import { SaveManager } from "../managers/SaveManager.js";
+import { ScoreManager } from "../managers/ScoreManager.js";
+
+const LEVEL_FILES = { "ghz-1": "ghz1", "ghz-2": "ghz2", "ghz-3": "ghz3", special: "special" };
+
+export class GameScene extends Phaser.Scene {
+  constructor() {
+    super("game");
+  }
+
+  init(data) {
+    this.levelId = data.levelId || "ghz-1";
+    this.run = data.run;
+    this.save = data.save || this.registry.get("save") || new SaveManager();
+    this.spawnAt = data.at || null;
+  }
+
+  create() {
+    const manifest = this.registry.get("manifest");
+    this.level = this.registry.get(`level:${this.levelId}`);
+    this.diff = DIFFICULTY[this.run.difficulty] || DIFFICULTY.normal;
+    this.audio = getAudio(this.save.data.settings.volume);
+    this.audio.setMusicEnabled(this.save.data.settings.music !== false);
+    this.audio.startMusic(this.musicForLevel());
+    this.scores = new ScoreManager(this.run);
+    this.mode = "play";
+    this.deathT = 0;
+    this.clearT = 0;
+    this.tally = null;
+    this.specialGrace = this.spawnAt ? 1.2 : 0;
+    this.specialRings = 0;
+    this.isSpecial = !!this.level.timeLimit;
+    this.bossLocked = false;
+    this.notice = "";
+    this.noticeT = 0;
+    this.particles = [];
+    this.waves = [];
+    this.fxGfx = this.add.graphics().setDepth(11);
+
+    this.cameras.main.setBackgroundColor("#69c8ff");
+    this.buildBackdrop(manifest);
+    this.levelMgr = new LevelManager(this, this.level, manifest, this.diff.id);
+    const got = this.run.got;
+    this.rings = new RingManager(this, (this.level.rings || []).filter((r) => !got.rings[r.id]));
+    this.powerups = new PowerUpManager(this, (this.level.monitors || []).filter((m) => !got.monitors[m.id]));
+    const enemies = (this.level.enemies || []).filter((e) => this.diff.id !== "easy" || e.tier !== "hard");
+    // Progressive difficulty scaling: Act 1 is gentle & easy, Act 2 ramps up, Act 3 is full speed + Dr. Eggman!
+    const actAggro = this.levelId === "ghz-1" ? 0.65 : this.levelId === "ghz-2" ? 0.92 : 1.15;
+    this.enemies = new EnemyManager(this, enemies, this.diff.aggro * actAggro);
+    this.boss = this.level.boss ? new BossManager(this, this.level.boss, this.diff.bossHp) : null;
+
+    const start = this.spawnAt || this.run.checkpoint || this.level.spawn;
+    const numPlayers = this.run.players === 1 ? 1 : this.run.players === 3 ? 3 : 2;
+    this.players = [];
+    this.inputs = [];
+    const p1 = this.createPlayer(this.run.character, Math.max(64, start.x), start.y, 0, numPlayers > 1);
+    this.players.push(p1);
+    this.inputs.push(new InputManager(this, this.save.data.settings.keys, 0));
+    if (numPlayers >= 2) {
+      const char2 = this.run.character2 || (this.run.character === "tails" ? "sonic" : "tails");
+      const p2 = this.createPlayer(char2, Math.max(38, start.x - 26), start.y, 1, true);
+      this.players.push(p2);
+      this.inputs.push(new InputManager(this, this.save.data.settings.keysP2, 1));
+    }
+    if (numPlayers >= 3) {
+      const char3 = this.run.character3 || "knuckles";
+      const p3 = this.createPlayer(char3, Math.max(18, start.x - 52), start.y, 2, true);
+      this.players.push(p3);
+      this.inputs.push(new InputManager(this, this.save.data.settings.keysP3, 2));
+    }
+    this.player = this.players[0];
+    // Two seconds of grace at every (re)spawn, so a robot passing by cannot kill the team on arrival.
+    for (const pl of this.players) pl.iframe = 2;
+
+    this.cam = new CameraManager(this.cameras.main, this.level);
+    this.cam.snap(this.players.map((p) => p.body));
+    this.godMode = !!this.save.data.settings.invincible;
+    this.onHotkey = (e) => {
+      if (e.repeat) return;
+      if (e.code === "KeyV") this.toggleGodMode();
+      else if (e.code === "KeyH") this.toggleControlsPanel();
+    };
+    window.addEventListener("keydown", this.onHotkey);
+    this.events.once("shutdown", () => window.removeEventListener("keydown", this.onHotkey));
+    this.hud = new Hud(this);
+    this.touchToggle();
+    this.refreshControlsOverlay();
+    this.events.once("shutdown", hideControlsOverlay);
+    this.events.once("shutdown", () => this.audio.stopAllLoops());
+    this.physicsReady = true;
+  }
+
+  musicForLevel() {
+    if (this.level.timeLimit) return "special";
+    return { "ghz-1": "act1", "ghz-2": "act2", "ghz-3": "act3" }[this.levelId] || "act1";
+  }
+
+  refreshControlsOverlay() {
+    const set = this.save.data.settings;
+    const keySets = [set.keys, set.keysP2, set.keysP3];
+    showControlsOverlay(
+      this.players.map((p, i) => ({ char: p.kind, keys: keySets[i] })),
+      { godMode: this.godMode },
+    );
+    setControlsOverlayVisible(set.showControls !== false);
+  }
+
+  /** Key V (or Options): invincible mode on/off. */
+  toggleGodMode() {
+    if (this.mode !== "play" && this.mode !== "pause") return;
+    this.godMode = !this.godMode;
+    this.save.data.settings.invincible = this.godMode;
+    this.save.save();
+    this.toast(this.godMode ? "INVINCIBLE  ON" : "INVINCIBLE  OFF");
+    this.audio.click();
+    this.refreshControlsOverlay();
+  }
+
+  /** Key H: controls panel on/off. */
+  toggleControlsPanel() {
+    const set = this.save.data.settings;
+    set.showControls = set.showControls === false;
+    this.save.save();
+    setControlsOverlayVisible(set.showControls);
+  }
+
+  updateHotkeys() {
+    for (const pl of this.players) pl.god = this.godMode;
+    // A run played in invincible mode does not count as "no damage".
+    if (this.godMode) this.run.noDamage = false;
+  }
+
+  createPlayer(charId, x, y, index, showTag) {
+    const stats = statsFor(charId);
+    const body = createBody(stats, x, y);
+    const sprite = this.add.sprite(x, y, charId, "0").setDepth(8 + index * 0.1);
+    sprite.play(`${charId}:idle`);
+    const Ctor = charId === "tails" ? TailsController : charId === "knuckles" ? KnucklesController : SonicController;
+    const ctrl = new Ctor(body, sprite);
+    ctrl.playerIndex = index;
+    ctrl.respawnT = 0;
+    ctrl.auraColor = { knuckles: 0xff6aa0, tails: 0xc338ff, sonic: 0xffe14a }[charId];
+    // Height of the aura's centre above the feet. Super Sonic's sits higher, around his head and quills.
+    ctrl.auraLift = charId === "sonic" ? 24 : 16;
+    ctrl.aura = this.add.sprite(x, y, "aura", "0").setDepth(7).setVisible(false).setBlendMode(Phaser.BlendModes.ADD);
+    if (this.anims.exists("aura:loop")) ctrl.aura.play("aura:loop");
+    // Super Saiyan aura: grows from the ground while F is held (Sonic only).
+    if (charId === "sonic" && this.textures.exists("auraSS")) {
+      ctrl.ssAura = this.add.sprite(x, y, "auraSS", "0").setOrigin(0.5, 1).setDepth(7.5)
+        .setVisible(false).setBlendMode(Phaser.BlendModes.ADD);
+      ctrl.ssAura.on("animationcomplete", (anim) => {
+        const [name, phase] = anim.key.split(":");
+        if (phase === "rise") ctrl.ssAura.play(`${name}:max`);
+        else if (phase === "fall") ctrl.ssAura.setVisible(false);
+      });
+    }
+    if (showTag) {
+      const colors = ["#ffe14a", "#66f0ff", "#ff7766"];
+      ctrl.tag = this.add.text(x, y - 38, `J${index + 1}`, {
+        fontFamily: "monospace",
+        fontSize: "8px",
+        color: colors[index] || "#ffffff",
+        stroke: "#041018",
+        strokeThickness: 2,
+      }).setOrigin(0.5, 1).setDepth(12);
+    }
+    return ctrl;
+  }
+
+  ensureSeamlessBgBands(manifest) {
+    const bands = manifest.sheets.bg.frames;
+    const srcImg = this.textures.get("bg").getSourceImage();
+    for (let i = 0; i < Math.min(4, bands.length); i++) {
+      const key = `bg-band-${i}`;
+      if (this.textures.exists(key)) continue;
+      const f = bands[i];
+      const probe = document.createElement("canvas");
+      probe.width = f.w;
+      probe.height = f.h;
+      const pctx = probe.getContext("2d");
+      pctx.drawImage(srcImg, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+      const data = pctx.getImageData(0, 0, f.w, f.h).data;
+      let minX = f.w;
+      let maxX = 0;
+      for (let y = 0; y < f.h; y++) {
+        for (let x = 0; x < f.w; x++) {
+          if (data[(y * f.w + x) * 4 + 3] > 20) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+          }
+        }
+      }
+      if (maxX <= minX) {
+        minX = 0;
+        maxX = f.w - 1;
+      }
+      // Trim 1 extra px on each side to remove any semi-transparent edge fringe.
+      const sx = Math.min(f.w - 2, minX + 1);
+      const sw = Math.max(8, (maxX - minX) - 1);
+      const out = this.textures.createCanvas(key, sw, f.h);
+      const octx = out.getContext();
+      octx.drawImage(probe, sx, 0, sw, f.h, 0, 0, sw, f.h);
+      // Strip baked flat-blue sky from cloud band (0) and mountain band (2) so layers blend seamlessly!
+      if (i === 0 || i === 2) {
+        const imgData = octx.getImageData(0, 0, sw, f.h);
+        const px = imgData.data;
+        const isSky = (idx) => {
+          const r = px[idx], g = px[idx + 1], b = px[idx + 2], a = px[idx + 3];
+          return a > 0 && b > 140 && r < 70 && (b - g) > 35;
+        };
+        // Flood-fill sky blue from top rows so waterfalls & details below stay intact.
+        const visited = new Uint8Array(sw * f.h);
+        const stack = [];
+        for (let x = 0; x < sw; x++) {
+          if (isSky(x * 4)) {
+            visited[x] = 1;
+            stack.push(x);
+          }
+        }
+        while (stack.length) {
+          const p = stack.pop();
+          const x = p % sw;
+          const y = (p / sw) | 0;
+          px[p * 4 + 3] = 0;
+          if (x > 0 && !visited[p - 1] && isSky((p - 1) * 4)) { visited[p - 1] = 1; stack.push(p - 1); }
+          if (x + 1 < sw && !visited[p + 1] && isSky((p + 1) * 4)) { visited[p + 1] = 1; stack.push(p + 1); }
+          if (y > 0 && !visited[p - sw] && isSky((p - sw) * 4)) { visited[p - sw] = 1; stack.push(p - sw); }
+          if (y + 1 < f.h && !visited[p + sw] && isSky((p + sw) * 4)) { visited[p + sw] = 1; stack.push(p + sw); }
+        }
+        if (i === 0) {
+          // Clear 2px top/bottom frame border pixels on the cloud band.
+          for (let x = 0; x < sw; x++) {
+            for (const row of [0, 1, f.h - 2, f.h - 1]) {
+              px[(row * sw + x) * 4 + 3] = 0;
+            }
+          }
+        }
+        octx.putImageData(imgData, 0, 0);
+      }
+      out.refresh();
+    }
+  }
+
+  buildBackdrop(manifest) {
+    this.ensureSeamlessBgBands(manifest);
+    const bands = manifest.sheets.bg.frames;
+    // Smooth full-height sky gradient + shimmering Green Hill sea at the bottom.
+    const sky = this.add.graphics().setScrollFactor(0).setDepth(-2);
+    sky.fillGradientStyle(0x1668df, 0x1668df, 0x76ccff, 0x76ccff, 1);
+    sky.fillRect(0, 0, 480, 212);
+    sky.fillGradientStyle(0x1866d6, 0x1866d6, 0x0d3f9c, 0x0d3f9c, 1);
+    sky.fillRect(0, 212, 480, 58);
+    sky.fillStyle(0x5cc4ff, 0.35);
+    for (let y = 222; y < 268; y += 10) {
+      sky.fillRect(0, y, 480, 2);
+    }
+
+    // Clouds high in the open sky; green hills, rocky mountains & waterfalls lowered down to the horizon!
+    const layout = [
+      { i: 0, y: 10, factor: 0.04, depth: 0.0 },
+      { i: 1, y: 154, factor: 0.10, depth: 0.1 },
+      { i: 2, y: 146, factor: 0.18, depth: 0.2 },
+      { i: 3, y: 188, factor: 0.28, depth: 0.3 },
+    ];
+    this.bgs = layout.map((layer) => {
+      const f = bands[layer.i];
+      const key = `bg-band-${layer.i}`;
+      const s = this.add.tileSprite(0, layer.y, 480, f.h, key).setOrigin(0, 0).setScrollFactor(0).setDepth(layer.depth);
+      s.parallax = layer.factor;
+      return s;
+    });
+  }
+
+  touchToggle() {
+    const el = document.getElementById("touch");
+    if (!el) return;
+    const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    const noHover = window.matchMedia && window.matchMedia("(hover: none)").matches;
+    el.hidden = !(this.save.data.settings.touch || (coarse && noHover));
+  }
+
+  ctx(pl = this.player) {
+    return {
+      world: this.levelMgr.world,
+      loops: this.levelMgr.loops,
+      run: this.run,
+      audio: this.audio,
+      iframe: this.diff.iframe,
+      flyCeiling: this.flyCeiling(),
+      nearestEnemy: (x, y, r) => this.nearestTarget(x, y, r),
+      hitEnemy: (e, attacker) => {
+        if (e.isBoss) this.hitBoss(attacker || pl);
+        else this.defeatEnemy(e, true, attacker || pl);
+      },
+      punch: (body) => {
+        const hits = this.levelMgr.breakAt(body);
+        if (hits.length) {
+          this.audio.breakBlock();
+          this.cameras.main.shake(90, 0.008);
+          this.spawnFx("spark", body.x + body.facing * 20, body.y - 16, 10, 0xffaa44);
+        }
+      },
+      fx: (kind, x, y, count, color) => this.spawnFx(kind, x, y, count, color),
+      toast: (text) => this.toast(text),
+      shockwave: (who, radius) => this.shockwave(who, radius),
+      magnet: (who, radius, dt) => this.magnetRings(who, radius, dt),
+      whirl: (who, radius) => this.shockwave(who, radius, {
+        color: who.superOn ? who.auraColor : 0x9ff4ff, sound: false, shake: 0, sparks: 3,
+      }),
+      darkTailsFx: (who, action) => this.darkTailsFx(who, action),
+      quake: (who, radius, impact) => this.quake(who, radius, impact),
+      knucklesFx: (who, action) => this.knucklesFx(who, action),
+      teleportFx: (who, origin, destination) => this.teleportFx(who, origin, destination),
+      bounds: {
+        minX: this.bossLocked && this.level.cameraLock ? this.level.cameraLock.x + 28 : 16,
+        maxX: this.bossLocked && this.level.cameraLock
+          ? this.level.cameraLock.x + this.level.cameraLock.w - 40 : this.level.width - 16,
+        h: this.level.height,
+      },
+      tryCarry: (tails, justStarted) => this.tryCarry(tails, justStarted),
+      tryPairFly: (rider) => this.tryPairFly(rider),
+      teamBoost: (sonic) => this.teamBoost(sonic),
+      teamLaunch: (knuckles) => this.teamLaunch(knuckles),
+      riderInput: (tails) => {
+        const idx = this.players.findIndex((p) => p.carriedBy === tails);
+        return idx >= 0 ? this.lastInputs?.[idx] : null;
+      },
+      scatterRings: (x, y, n) => this.rings.scatter(x, y, n, Math.min(this.level.height - 24, y + 8)),
+      onDeath: () => {
+        if (this.mode !== "play") return;
+        this.audio.hurt();
+        const othersAlive = this.players.some((p) => p !== pl && !p.dead);
+        if (othersAlive) {
+          pl.respawnT = 1.2;
+        } else {
+          this.mode = "dead";
+          this.deathT = 0;
+        }
+      },
+      onSuper: (who) => {
+        who.transformFx = this.playEffectSprite(
+          { x: who.body.x, y: who.body.y - 18 }, "superLightning:transform", 0.5,
+        );
+        who.nextTransformArc = 0;
+        who.transformT = 0;
+        if (this.save.achieve("super")) this.toast("SUCCÈS  SUPER");
+      },
+      emeraldCount: () => this.save.emeralds,
+    };
+  }
+
+  flyCeiling() {
+    if (this.bossLocked && this.level.boss) return this.level.boss.floor - 150;
+    return 36;
+  }
+
+  spawnFx(kind, x, y, count = 6, color = null) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = kind === "dust" ? 25 + Math.random() * 45 : 55 + Math.random() * 110;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: kind === "dust" ? -15 - Math.random() * 35 : Math.sin(a) * sp - 25,
+        r: kind === "dust" ? 2.5 : 2,
+        col: color || (kind === "ring" ? 0xffe14a : kind === "boom" ? 0xffbb44 : 0xffffff),
+        life: 0,
+        max: kind === "dust" ? 0.28 : 0.36,
+      });
+    }
+  }
+
+  /** Sonic's E on the ground (and Tails' tornado): blasts every robot within `radius`. */
+  shockwave(who, radius, { color = 0x66e8ff, sound = true, shake = 0.006, sparks = 12, cy: centerY = null } = {}) {
+    const b = who.body;
+    const cx = b.x;
+    const cy = centerY ?? b.y - 14;
+    this.waves.push({ x: cx, y: cy, r: 6, max: radius, life: 0, color });
+    if (sound) this.audio.shock();
+    if (shake) this.cameras.main.shake(80, shake);
+    this.spawnFx("spark", cx, cy, sparks, color);
+    for (const e of this.enemies.enemies) {
+      if (e.alive && Math.hypot(e.x - cx, e.y - 12 - cy) < radius) this.defeatEnemy(e, false, who);
+    }
+    if (this.bossInPlay() && this.boss.distTo(cx, cy) < radius + 24) this.hitBoss(who);
+  }
+
+  /** The boss can be hit once its arena is locked (and until it explodes). */
+  bossInPlay() {
+    return !!(this.boss && !this.boss.dead && this.bossLocked && this.mode === "play");
+  }
+
+  /** Homing attack target: the nearest robot, or Dr. Eggman's cabin if it is closer. */
+  nearestTarget(x, y, radius) {
+    const robot = this.enemies.nearest(x, y, radius);
+    if (!this.bossInPlay()) return robot;
+    const t = this.boss.target;
+    const d = Math.hypot(t.x - x, t.y - 12 - y);
+    if (d >= radius) return robot;
+    if (robot && Math.hypot(robot.x - x, robot.y - 12 - y) < d) return robot;
+    return t;
+  }
+
+  /** One hit on Dr. Eggman, whatever the attack. Returns true if it counted. */
+  hitBoss(pl, { bounce = true } = {}) {
+    if (!this.bossInPlay() || !this.boss.damage()) return false;
+    this.onBossHit(pl, { bounce });
+    return true;
+  }
+
+  onBossHit(pl, { bounce = true } = {}) {
+    const boss = this.boss;
+    this.audio.boss();
+    this.cameras.main.shake(120, 0.01);
+    this.spawnFx("boom", boss.x, boss.y, 14, 0xffbb44);
+    this.spawnFx("spark", boss.x, boss.y - 6, 8, 0xffffff);
+    if (bounce && pl && !pl.body.grounded) {
+      pl.body.vy = -300;
+      pl.body.vx = Math.sign(pl.body.x - boss.x || 1) * 140;
+      pl.body.gsp = pl.body.vx;
+    }
+    if (boss.dead) {
+      this.scores.add(SCORE.boss);
+      if (this.save.achieve("boss1")) this.toast("SUCCÈS  BOSS");
+      else this.toast("DR. EGGMAN VAINCU !");
+      this.cameras.main.shake(400, 0.018);
+      this.levelMgr.bossDead = true;
+      this.bossLocked = false;
+      this.cam.lock = null;
+    } else this.toast(`DR. EGGMAN  ${boss.hp}/${boss.max}`);
+  }
+
+  updateFx(dt) {
+    if (!this.fxGfx) return;
+    this.fxGfx.clear();
+    for (const w of this.waves) {
+      w.life += dt;
+      w.r = Math.min(w.max, w.r + dt * w.max * 5);
+      const a = Math.max(0, 1 - w.life / 0.3);
+      this.fxGfx.lineStyle(3, w.color || 0x66e8ff, a);
+      this.fxGfx.strokeCircle(w.x, w.y, w.r);
+      this.fxGfx.lineStyle(1, 0xffffff, a);
+      this.fxGfx.strokeCircle(w.x, w.y, w.r * 0.7);
+    }
+    this.waves = this.waves.filter((w) => w.life < 0.3);
+    for (const pl of this.players || []) {
+      if (pl.tornado && !pl.superOn && !pl.dead) {
+        // Tails' tornado: spinning arcs around him.
+        const t = this.time.now / 60;
+        const cx = pl.body.x;
+        const cy = pl.body.y - 14;
+        const r = 24;
+        for (let i = 0; i < 3; i++) {
+          const a0 = t + (i * Math.PI * 2) / 3;
+          this.fxGfx.lineStyle(2, 0x9ff4ff, 0.75);
+          this.fxGfx.beginPath();
+          this.fxGfx.arc(cx, cy, r - i * 4, a0, a0 + 1.6);
+          this.fxGfx.strokePath();
+        }
+      }
+      if (!pl.superOn || pl.dead || pl.formLabel) continue;
+      const col = pl.auraColor || 0xffe14a;
+      const pulse = 0.5 + 0.5 * Math.sin(this.time.now / 110);
+      const cx = pl.body.x;
+      const cy = pl.body.y - (pl.auraLift || 16) + 1;
+      this.fxGfx.fillStyle(col, 0.10 + pulse * 0.06);
+      this.fxGfx.fillCircle(cx, cy, 24 + pulse * 3);
+      this.fxGfx.fillStyle(0xfff7b0, 0.12 + pulse * 0.08);
+      this.fxGfx.fillCircle(cx, cy, 16 + pulse * 2);
+      this.fxGfx.lineStyle(1, col, 0.5 + pulse * 0.3);
+      this.fxGfx.strokeCircle(cx, cy, 25 + pulse * 3);
+    }
+    for (const p of this.particles) {
+      p.life += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 120 * dt;
+      const a = Math.max(0, 1 - p.life / p.max);
+      this.fxGfx.fillStyle(p.col, a);
+      this.fxGfx.fillRect(Math.round(p.x - p.r), Math.round(p.y - p.r), Math.round(p.r * 2), Math.round(p.r * 2));
+    }
+    this.particles = this.particles.filter((p) => p.life < p.max);
+  }
+
+  /** Tails' tornado: rings within `radius` fly towards him (picked up by the normal ring check). */
+  magnetRings(who, radius, dt) {
+    const px = who.body.x;
+    const py = who.body.y - 16;
+    for (const ring of [...this.rings.rings, ...this.rings.loose]) {
+      if (!ring.sprite.active) continue;
+      const dx = px - ring.x;
+      const dy = py - ring.y;
+      const d = Math.hypot(dx, dy);
+      if (d > radius || d < 1) continue;
+      const step = Math.min(d, 320 * dt);
+      ring.x += (dx / d) * step;
+      ring.y += (dy / d) * step;
+      if (ring.loose) {
+        ring.vx = 0;
+        ring.vy = 0;
+        ring.age = Math.max(ring.age, 0.36);
+      }
+      ring.sprite.x = ring.x;
+      ring.sprite.y = ring.y;
+    }
+  }
+
+  teleportFx(who, origin, destination) {
+    // Warping straight through Dr. Eggman's cabin counts as a hit.
+    if (this.bossInPlay()) {
+      const bx = this.boss.x;
+      const by = this.boss.y;
+      const ax = origin.x;
+      const ay = origin.y - 14;
+      const vx = destination.x - ax;
+      const vy = destination.y - 14 - ay;
+      const len2 = vx * vx + vy * vy || 1;
+      const t = Math.max(0, Math.min(1, ((bx - ax) * vx + (by - ay) * vy) / len2));
+      if (Math.hypot(ax + vx * t - bx, ay + vy * t - by) < 34) {
+        this.hitBoss(who, { bounce: false });
+        this.spawnFx("spark", bx, by, 12, 0x66e8ff);
+      }
+    }
+    if (who.kind === "tails") {
+      // Drop co-op passengers at departure before following Tails' new position.
+      for (const pl of this.players) {
+        if (pl.carriedBy !== who) continue;
+        const b = pl.body;
+        const floor = this.levelMgr.world.ground(b.x, origin.y, Math.max(0, b.y - origin.y), 0);
+        if (floor) b.y = floor.y;
+        pl.carriedBy = null;
+        pl.carryCooldown = 0.6;
+        pl.dropSafeT = 1.5;
+        b.gravityScale = 1;
+      }
+      const out = who.evolved ? "evolvedWarpOut" : "warpOut";
+      this.playEffectSprite(origin, `darkTails:${out}`)?.setFlipX(who.body.facing < 0);
+      this.playEffectSprite(destination, "darkTails:auraRing");
+      this.playEffectSprite(destination, "darkTails:auraSpark");
+      return;
+    }
+    const dx = destination.x - origin.x;
+    const dy = destination.y - origin.y;
+    const distance = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+    if (who.superOn) {
+      this.superTeleportStreaks(origin, angle);
+    } else {
+      this.playEffectSprite(origin, "sonic:tpOut", 1, 2)?.setFlipX(who.body.facing < 0);
+    }
+    this.playEffectSprite(destination, `tpFx:ring${who.superOn ? "G" : "B"}`, 0.75)
+      ?.setBlendMode(Phaser.BlendModes.ADD);
+
+    const lightning = who.superOn ? "superLightning" : "tpLightning";
+    this.playEffectSprite({ x: origin.x, y: origin.y - 15 }, `${lightning}:departure`, 0.5)
+      ?.setFlipX(dx < 0);
+    if (distance >= 28) {
+      const middle = { x: origin.x + dx / 2, y: origin.y + dy / 2 - 15 };
+      this.playEffectSprite(middle, `${lightning}:trail`, 0.5)
+        ?.setRotation(angle).setScale(distance / 64, 1).setAlpha(0.85);
+    }
+    this.playEffectSprite({ x: destination.x, y: destination.y - 15 }, `${lightning}:arrival`, 0.5);
+  }
+
+  superTeleportStreaks(origin, angle) {
+    const streaks = this.add.graphics({ x: Math.round(origin.x), y: Math.round(origin.y - 15) })
+      .setDepth(9).setRotation(angle);
+    // Each streak tapers opposite the direction of travel.
+    const lines = [
+      [-17, 9, -15], [-30, 18, -10], [-23, 31, -5], [-39, 35, 0],
+      [-28, 25, 5], [-35, 12, 10], [-18, 15, 15],
+    ];
+    for (const [start, end, y] of lines) {
+      streaks.fillStyle(0xffb52e, 0.72).fillTriangle(start, y, end, y - 2, end, y + 2);
+      streaks.fillStyle(0xfff4ad, 1).fillTriangle(start + 9, y, end - 2, y - 1, end - 2, y + 1);
+    }
+    this.tweens.add({
+      targets: streaks,
+      alpha: 0,
+      scaleY: 0.56,
+      delay: 65,
+      duration: 275,
+      onComplete: () => streaks.destroy(),
+    });
+  }
+
+  /**
+   * F held as Super Sonic: the Super Saiyan aura rises (frames 1-9), stays at full power (9-12)
+   * and grows, sparks and lightning with the charge; letting go plays its fade (13-16).
+   */
+  updateSuperAura(pl, dt) {
+    const a = pl.ssAura;
+    const key = a.anims.currentAnim?.key || "";
+    const id = this.players.indexOf(pl);
+    // Gold while F charges Super Sonic's aura; blue flames while plain Sonic flies (R).
+    const blueFly = !!pl.flying && !pl.superOn && !pl.dead;
+    const want = pl.auraPowering ? "auraSS" : blueFly ? "auraSSb" : null;
+    // Blue flames grow taller the faster he flies (0.45 hovering -> 1 at full flight speed).
+    const flySpeed = Math.hypot(pl.body.vx, pl.body.vy) / 408;
+    const charge = want === "auraSSb" ? 0.45 + 0.55 * Math.min(1, flySpeed) : pl.auraCharge || 0;
+    const falling = key.endsWith(":fall");
+    if (want) {
+      if (!a.visible || falling || !key.startsWith(`${want}:`)) {
+        a.setVisible(true).play(`${want}:rise`);
+        this.audio.auraStart?.(`ss-${id}`);
+        if (want === "auraSS") this.audio.screamStart?.(`scream-${id}`);
+        pl.ssShook = false;
+      }
+    } else if (a.visible && !falling) {
+      a.play(`${key.split(":")[0] || "auraSS"}:fall`);
+      this.audio.auraStop?.(`ss-${id}`);
+      this.audio.screamStop?.(`scream-${id}`);
+    }
+    const blue = (a.anims.currentAnim?.key || "").startsWith("auraSSb");
+    if (pl.dead) { a.setVisible(false); return; }
+    if (!a.visible) return;
+    a.setPosition(Math.round(pl.body.x), Math.round(pl.body.y + 2));
+    const pulse = 1 + 0.06 * Math.sin(this.time.now / 60) * charge;
+    // Grows upward, not outward: height doubles with the charge while the width barely moves.
+    a.setScale((0.42 + 0.08 * charge) * pulse, (0.55 + 0.55 * charge) * pulse).setAlpha(0.75 + 0.25 * charge);
+    // The plain aura fades out behind the bigger one.
+    if (pl.aura?.visible) pl.aura.setAlpha(0.85 * (1 - charge * 0.8));
+    if (Math.random() < dt * (6 + 30 * charge)) {
+      this.spawnFx("spark", pl.body.x + (Math.random() - 0.5) * (20 + 30 * charge),
+        pl.body.y - Math.random() * (24 + 80 * charge), 1, Math.random() < 0.3 ? 0xffffff : blue ? 0x5fc8ff : 0xffe14a);
+    }
+    if (charge >= 1 && !blue) {
+      if (!pl.ssShook) {
+        pl.ssShook = true;
+        this.cameras.main.shake(180, 0.006);
+        this.spawnFx("spark", pl.body.x, pl.body.y - 20, 16, 0xfff27a);
+      }
+      pl.ssArcT = (pl.ssArcT || 0) - dt;
+      if (pl.ssArcT <= 0) {
+        this.superTransformArcs(pl);
+        pl.ssArcT = 0.18 + Math.random() * 0.15;
+      }
+    }
+  }
+
+  superTransformArcs({ body }) {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    for (const [direction, minDistance, spread, opacity] of [
+      [side, 24, 17, 0.92],
+      [-side, 54, 37, 0.67],
+    ]) {
+      const angle = -1.25 + Math.random() * 1.55;
+      const distance = minDistance + Math.random() * spread;
+      const spot = {
+        x: body.x + direction * distance * Math.cos(angle),
+        y: body.y - 18 + distance * Math.sin(angle) * 0.7,
+      };
+      this.playEffectSprite(spot, "superLightning:arc", 0.5)
+        ?.setFlipX(direction < 0).setRotation((Math.random() - 0.5) * 1.1)
+        .setScale(0.48 + Math.random() * 0.24).setAlpha(opacity);
+    }
+  }
+
+  darkTailsFx(who, action) {
+    const { x, y, facing } = who.body;
+    if (action === "attack") {
+      this.playEffectSprite({ x: x + facing * 27, y: y - 5 }, "darkTails:orb");
+    } else {
+      this.playEffectSprite({ x, y }, "darkTails:auraPillar");
+      this.playEffectSprite({ x, y: y - 8 }, "darkTails:auraSpark");
+      if (who.evolved) this.playEffectSprite({ x, y: y - 26 }, "darkTails:auraEmblem");
+    }
+  }
+
+  knucklesFx(who, action) {
+    const { x, y, facing } = who.body;
+    const prefix = who.animPrefix;
+    if (action === "transform") {
+      this.playEffectSprite({ x, y }, `${prefix}:auraRing`);
+      this.playEffectSprite({ x, y: y - 18 }, `${prefix}:auraSpark`);
+      if (prefix !== "superKnuckles") this.playEffectSprite({ x, y: y - 26 }, `${prefix}:auraEmblem`);
+    } else {
+      const offset = action === "punch" ? 22 : -15;
+      this.playEffectSprite({ x: x + facing * offset, y: y - 4 }, `${prefix}:auraTrail`)
+        ?.setFlipX(facing < 0);
+    }
+  }
+
+  playEffectSprite({ x, y }, key, originY = 1, startFrame = 0) {
+    const frame = this.anims.get(key)?.frames[startFrame];
+    if (!frame) return null;
+    const sprite = this.add.sprite(Math.round(x), Math.round(y), frame.textureKey, frame.textureFrame)
+      .setOrigin(0.5, originY).setDepth(7);
+    sprite.once("animationcomplete", () => sprite.destroy());
+    return sprite.play({ key, startFrame });
+  }
+
+  /** Knuckles' C: the ground shakes, robots around are destroyed and nearby rocks break. */
+  quake(who, radius, impact) {
+    const b = who.body;
+    const color = who.superOn ? who.auraColor : 0xff8844;
+    this.shockwave(who, radius, { color, sound: false, shake: 0, sparks: 0, cy: b.y - 4 });
+    if (who.superOn) {
+      this.playEffectSprite(b, `${who.animPrefix}:shockwave`);
+      if (impact) this.playEffectSprite(b, `${who.animPrefix}:impact`);
+    }
+    this.audio.quake();
+    this.cameras.main.shake(220, 0.016);
+    this.spawnFx("dust", b.x - 14, b.y, 8);
+    this.spawnFx("dust", b.x + 14, b.y, 8);
+    this.spawnFx("spark", b.x, b.y - 6, 10, 0xff8844);
+    const broken = this.levelMgr.breakNear(b.x, b.y - 16, radius * 0.6);
+    if (broken.length) this.audio.breakBlock();
+    // Teammates standing close are bounced up a little.
+    for (const p of this.players) {
+      if (p === who || p.dead || p.carriedBy || !p.body.grounded) continue;
+      if (Math.abs(p.body.x - b.x) < radius && Math.abs(p.body.y - b.y) < 40) {
+        p.body.grounded = false;
+        p.body.mode = "air";
+        p.body.vy = -260;
+      }
+    }
+  }
+
+  tryCarry(tails, justStarted) {
+    if (!tails || tails.dead) return false;
+    const carried = this.players.filter((p) => p.carriedBy === tails);
+    if (carried.length >= 2) return false;
+    let grabbed = 0;
+    for (const p of this.players) {
+      if (p === tails || p.dead || p.carriedBy || p.carryCooldown > 0) continue;
+      const slot = carried.length + grabbed;
+      if (slot >= 2) break;
+      const dx = Math.abs(p.body.x - tails.body.x);
+      const dy = Math.abs(p.body.y - tails.body.y);
+      const chainY = tails.body.y + 24 + slot * 22;
+      const canGrab = justStarted
+        ? (dx < 68 && dy < 58)
+        : (dx < 32 && Math.abs(p.body.y - chainY) < 32 && !p.body.grounded);
+      if (canGrab) {
+        p.carriedBy = tails;
+        p.carrySlot = slot;
+        p.body.grounded = false;
+        p.body.rolling = false;
+        grabbed += 1;
+        this.spawnFx("ring", p.body.x, p.body.y - 14, 8, 0xffe14a);
+      }
+    }
+    if (grabbed > 0) {
+      const total = carried.length + grabbed;
+      this.toast(total >= 2 ? "VOL ÉQUIPE !" : "VOL DUO !");
+      return true;
+    }
+    return false;
+  }
+
+  tryPairFly(rider) {
+    if (!rider || rider.dead || rider.carriedBy || rider.carryCooldown > 0) return false;
+    const tails = this.players.find((p) => p !== rider && !p.dead && p.kind === "tails");
+    if (!tails || tails.tired || tails.flyEnergy <= 0.1) return false;
+    const carried = this.players.filter((p) => p.carriedBy === tails);
+    if (carried.length >= 2) return false;
+    const d = Math.hypot(rider.body.x - tails.body.x, rider.body.y - tails.body.y);
+    // A rider in the air (Sonic jumping beside Tails) is already a jump height away.
+    if (d > (rider.body.grounded ? 72 : 110)) return false;
+    // Knuckles latches onto Tails if Tails is already flying; Sonic can also launch Tails from ground!
+    if (rider.kind !== "sonic" && tails.body.mode !== "fly") return false;
+    if (tails.body.mode !== "fly") {
+      tails.body.mode = "fly";
+      tails.body.grounded = false;
+      tails.body.rolling = false;
+      tails.body.y -= 6;
+      tails.body.vy = -tails.body.flyLift * 1.2;
+      this.audio.tailsFly();
+    }
+    rider.carriedBy = tails;
+    rider.carrySlot = carried.length;
+    rider.body.grounded = false;
+    rider.body.rolling = false;
+    this.spawnFx("ring", rider.body.x, rider.body.y - 14, 10, 0xffe14a);
+    // Also pick up the 3rd friend if standing right there!
+    this.tryCarry(tails, true);
+    const total = this.players.filter((p) => p.carriedBy === tails).length;
+    this.toast(total >= 2 ? "VOL ÉQUIPE !" : "VOL DUO !");
+    return true;
+  }
+
+  /**
+   * Aura sound for a yellow Sonic: "aura release" when he turns yellow, then "aura fluxing" looping
+   * until he turns back. A short grace time keeps a one-frame flicker from restarting it.
+   */
+  updateAuraSound(pl, on, dt) {
+    const id = `aura-${this.players.indexOf(pl)}`;
+    if (on) {
+      pl.auraOffT = 0;
+      if (!pl.auraSound) {
+        pl.auraSound = true;
+        this.audio.auraStart(id);
+      } else this.audio.auraHold(id);
+      return;
+    }
+    if (!pl.auraSound) return;
+    pl.auraOffT = (pl.auraOffT || 0) + dt;
+    if (pl.auraOffT > 0.12) {
+      pl.auraSound = false;
+      this.audio.auraStop(id);
+    }
+  }
+
+  teamBoost(sonic) {
+    if (!sonic || sonic.dead) return;
+    let helped = 0;
+    const dir = Math.sign(sonic.body.gsp) || sonic.body.facing || 1;
+    for (const p of this.players) {
+      if (p === sonic || p.dead || p.carriedBy) continue;
+      const d = Math.hypot(p.body.x - sonic.body.x, p.body.y - sonic.body.y);
+      if (d > 80) continue;
+      p.speedT = Math.max(p.speedT || 0, 5);
+      p.body.speedMul = 1.4;
+      p.iframe = Math.max(p.iframe || 0, 1.5);
+      if (p.body.grounded) {
+        p.body.gsp = dir * Math.max(Math.abs(p.body.gsp), 290);
+        p.body.vx = p.body.gsp;
+        p.body.rolling = true;
+      } else {
+        p.body.vx = dir * Math.max(Math.abs(p.body.vx), 260);
+      }
+      this.spawnFx("spark", p.body.x, p.body.y - 12, 8, 0x66e8ff);
+      helped += 1;
+    }
+    if (helped > 0) this.toast("TURBO ÉQUIPE !");
+  }
+
+  teamLaunch(knuckles) {
+    if (!knuckles || knuckles.dead) return;
+    let launched = 0;
+    const dir = knuckles.body.facing || 1;
+    for (const p of this.players) {
+      if (p === knuckles || p.dead || p.carriedBy) continue;
+      const d = Math.hypot(p.body.x - knuckles.body.x, p.body.y - knuckles.body.y);
+      if (d > 80) continue;
+      p.body.grounded = false;
+      p.body.mode = "air";
+      p.body.rolling = true;
+      p.body.vx = dir * 230;
+      p.body.vy = -560;
+      p.body.gsp = p.body.vx;
+      p.invuln = Math.max(p.invuln || 0, 2.5);
+      this.spawnFx("spark", p.body.x, p.body.y - 12, 10, 0xff6644);
+      launched += 1;
+    }
+    if (launched > 0) {
+      this.audio.spring();
+      this.cameras.main.shake(90, 0.007);
+      this.toast("SUPER LANCER !");
+    }
+  }
+
+  respawnPartner(pl, anchor) {
+    pl.dead = false;
+    pl.respawnT = 0;
+    pl.iframe = 2.0;
+    pl.hurtLock = 0;
+    pl.body.mode = "air";
+    pl.body.control = true;
+    pl.body.grounded = false;
+    pl.body.rolling = false;
+    pl.body.x = Math.max(24, anchor.body.x - anchor.body.facing * 24);
+    pl.body.y = Math.max(40, anchor.body.y - 42);
+    pl.body.vx = 0;
+    pl.body.vy = 0;
+    pl.body.gsp = 0;
+    pl.setState("idle");
+  }
+
+  update(_t, delta) {
+    const dt = Math.min(0.033, delta / 1000);
+    const inputs = this.inputs.map((im) => im.poll());
+    this.lastInputs = inputs;
+    this.updateHotkeys();
+    if (inputs.some((inp) => inp.pausePressed) && (this.mode === "play" || this.mode === "pause")) {
+      this.mode = this.mode === "pause" ? "play" : "pause";
+      if (this.mode === "pause") this.audio.stopAllLoops();
+      this.audio.click();
+    }
+    if (this.mode === "leaving") return;
+    if (this.mode === "pause") {
+      this.hud.draw(this, true);
+      return;
+    }
+    if (this.mode === "clear") {
+      this.clearT += dt;
+      this.hud.draw(this, false);
+      return;
+    }
+    if (this.specialGrace > 0) this.specialGrace -= dt;
+
+    if (this.mode === "play") {
+      this.run.time += dt;
+      if (this.isSpecial && this.run.time >= this.level.timeLimit) {
+        this.mode = "leaving";
+        this.endSpecial(false);
+        return;
+      }
+      if (!this.isSpecial && !this.godMode && this.run.time >= TIME_MAX) {
+        for (const pl of this.players) pl.damage("pit", this.ctx(pl));
+      }
+      for (let i = 0; i < this.players.length; i++) {
+        const pl = this.players[i];
+        const inp = inputs[i];
+        pl.body.inWater = this.levelMgr.inWater(pl.body);
+        const wasWater = pl.wasWater;
+        pl.wasWater = pl.body.inWater;
+        pl.update(dt, inp, this.ctx(pl));
+        if (wasWater !== pl.body.inWater && pl.body.inWater) {
+          this.audio.tone({ freq: 300, dur: 0.08, type: "sine", gain: 0.08 });
+        }
+        if (pl.dead && pl.respawnT > 0) {
+          pl.respawnT -= dt;
+          const anchor = this.players.find((other) => other !== pl && !other.dead);
+          if (pl.respawnT <= 0 && anchor) this.respawnPartner(pl, anchor);
+        }
+      }
+      // Co-op tether: if P2/P3 falls far behind off-screen, bring them back near P1.
+      if (this.players.length > 1) {
+        const p1 = this.players[0];
+        if (!p1.dead) {
+          for (let i = 1; i < this.players.length; i++) {
+            const partner = this.players[i];
+            if (!partner.dead && Math.abs(partner.body.x - p1.body.x) > 420) {
+              this.respawnPartner(partner, p1);
+            }
+          }
+        }
+      }
+    } else if (this.mode === "dead") {
+      for (let i = 0; i < this.players.length; i++) {
+        const pl = this.players[i];
+        pl.body.mode = "dead";
+        pl.update(dt, inputs[i], this.ctx(pl));
+      }
+      this.deathT += dt;
+      if (this.deathT > 1.25) {
+        this.mode = "leaving";
+        this.afterDeath();
+        return;
+      }
+    }
+
+    for (const pl of this.players) {
+      if (pl.transformFx) {
+        // Lightning burst when turning Super: follows him for ~0.5 s, even though there is no pose.
+        pl.transformT = (pl.transformT || 0) + dt;
+        if (!pl.transformFx.active || pl.transformT > 0.6 || !pl.superOn || pl.dead) {
+          if (pl.transformFx.active) pl.transformFx.destroy();
+          pl.transformFx = null;
+        } else {
+          pl.transformFx.setPosition(Math.round(pl.body.x), Math.round(pl.body.y - 18));
+          if (pl.transformT >= pl.nextTransformArc && pl.transformT < 0.46) {
+            this.superTransformArcs(pl);
+            pl.nextTransformArc = pl.transformT + 0.15 + Math.random() * 0.05;
+          }
+        }
+      }
+      if (pl.aura) {
+        const on = (pl.isYellow() || !!pl.superOn) && !pl.dead;
+        pl.aura.setVisible(on);
+        this.updateAuraSound(pl, on, dt);
+        pl.aura.x = pl.body.x;
+        if (on) {
+          const prefix = pl.kind === "tails" ? "darkTails" : pl.animPrefix;
+          const custom = pl.formLabel && this.anims.exists(`${prefix}:aura`);
+          const auraKey = custom ? `${prefix}:${pl.auraSurging ? "auraSurge" : "aura"}` : "aura:loop";
+          if (this.anims.exists(auraKey)) pl.aura.play(auraKey, true);
+          pl.aura.y = custom ? pl.body.y : pl.body.y - pl.auraLift;
+          pl.aura.setOrigin(0.5, custom ? 1 : 0.5);
+          pl.aura.setBlendMode(custom ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD);
+          const pulse = 1 + 0.12 * Math.sin(this.time.now / 90);
+          pl.aura.setScale((custom ? 1 : 1.25) * pulse).setAlpha(custom ? 0.68 : 0.85);
+          if (Math.random() < dt * 14) {
+            this.spawnFx("spark", pl.body.x + (Math.random() - 0.5) * 26,
+              pl.body.y - pl.auraLift + 10 - Math.random() * 30, 1, custom ? pl.auraColor : 0xfff27a);
+          }
+        }
+      }
+      if (pl.ssAura) this.updateSuperAura(pl, dt);
+      if (pl.tag) {
+        pl.tag.setVisible(!pl.dead);
+        pl.tag.x = Math.round(pl.body.x);
+        pl.tag.y = Math.round(pl.body.y - 34);
+      }
+    }
+
+    for (const ring of this.rings.update(dt, this.players)) {
+      this.takeRing(ring);
+    }
+    this.powerups.update(dt);
+    const broken = this.powerups.tryBreak(this.players);
+    if (broken && !this.run.got.monitors[broken.item.id]) {
+      this.run.got.monitors[broken.item.id] = true;
+      const label = this.powerups.apply(broken.item, broken.player, { run: this.run, audio: this.audio, save: this.save });
+      this.toast(label);
+      this.audio.spring();
+      this.checkRings();
+    }
+
+    if (this.mode === "play") {
+      for (const hit of this.enemies.update(dt, this.players)) {
+        const pl = hit.player || this.player;
+        if (hit.projectile) pl.damage(hit.projectile.damage || "normal", this.ctx(pl));
+        else if (pl.attacking) this.defeatEnemy(hit.enemy, !pl.body.grounded, pl);
+        else pl.damage("normal", this.ctx(pl));
+      }
+      if (this.boss && !this.boss.dead) {
+        const ev = this.boss.update(dt, this.players);
+        for (const h of ev.hurtPlayers) h.player.damage(h.kind, this.ctx(h.player));
+        if (ev.hit) this.onBossHit(ev.hitPlayer || this.player);
+      } else if (this.boss?.dead) this.boss.update(dt, this.players);
+      this.handleLevelEvents(this.levelMgr.update(dt, this.players));
+      this.trapPlayer();
+    }
+
+    const aliveBodies = this.players.filter((p) => !p.dead).map((p) => p.body);
+    const leadBody = aliveBodies[0] || this.player.body;
+    if (this.level.cameraLock && !this.boss?.dead && !this.bossLocked && this.players.some((p) => !p.dead && p.body.x > this.level.cameraLock.trigger)) {
+      this.bossLocked = true;
+      this.cam.lock = this.level.cameraLock;
+      this.toast("DR. EGGMAN !");
+      this.audio.startMusic("boss");
+    }
+    this.cam.update(dt, aliveBodies.length ? aliveBodies : [leadBody], inputs[0]);
+    this.bgs.forEach((s) => {
+      s.tilePositionX = this.cameras.main.scrollX * (s.parallax || 0.1);
+    });
+    this.updateFx(dt);
+    if (this.noticeT > 0) this.noticeT -= dt;
+    this.hud.draw(this, false);
+  }
+
+  handleLevelEvents(events) {
+    for (const ev of events) {
+      const pl = ev.player || this.player;
+      if (ev.type === "spring" || ev.type === "bumper" || ev.type === "boost") this.audio.spring();
+      else if (ev.type === "hurt") pl.damage(ev.kind || "spike", this.ctx(pl));
+      else if (ev.type === "bubble") pl.refillAir();
+      else if (ev.type === "checkpoint") {
+        this.run.checkpoint = { x: ev.x, y: ev.y, id: ev.id };
+        this.audio.checkpoint();
+        this.toast("POINT DE CONTRÔLE");
+      } else if (ev.type === "secret") {
+        if (this.save.foundSecret(ev.id)) {
+          this.scores.add(SCORE.secret);
+          this.toast("PASSAGE SECRET");
+          this.checkSecrets();
+        }
+      } else if (ev.type === "giant" && this.specialGrace <= 0 && this.mode === "play") {
+        this.mode = "leaving";
+        this.enterSpecial();
+      } else if (ev.type === "goal" && this.mode === "play") {
+        this.beginClear();
+      }
+    }
+  }
+
+  trapPlayer() {
+    for (const pl of this.players) {
+      const b = pl.body;
+      if (b.x < 16) b.x = 16;
+      if (this.bossLocked && this.level.cameraLock && !pl.dead) {
+        const minX = this.level.cameraLock.x + 28;
+        const maxX = this.level.cameraLock.x + this.level.cameraLock.w - 40;
+        if (b.x < minX) { b.x = minX; b.vx = Math.max(0, b.vx); b.gsp = Math.max(0, b.gsp); }
+        if (b.x > maxX) { b.x = maxX; b.vx = Math.min(0, b.vx); b.gsp = Math.min(0, b.gsp); }
+      }
+      if (b.y > this.level.height - 6 && this.mode === "play" && !pl.dead) {
+        if (this.isSpecial) this.endSpecial(false);
+        else pl.damage("pit", this.ctx(pl));
+      }
+    }
+  }
+
+  takeRing(ring) {
+    const loose = ring.loose;
+    this.spawnFx("ring", ring.x, ring.y, 5, 0xffe14a);
+    this.rings.take(ring);
+    this.audio.ring();
+    if (loose) {
+      this.run.rings += 1;
+      return;
+    }
+    if (this.isSpecial) {
+      this.specialRings += 1;
+      this.run.rings += 1;
+      return;
+    }
+    if (ring.id) this.run.got.rings[ring.id] = true;
+    const life = this.scores.collectFresh();
+    this.save.addFreshRings(this.run.character, 1);
+    this.checkRings();
+    if (life) {
+      this.audio.life();
+      this.toast("VIE");
+    }
+  }
+
+  defeatEnemy(e, bounce, pl = this.player) {
+    if (!e?.alive) return;
+    const first = !this.run.got.enemies[e.id];
+    this.spawnFx("boom", e.x, e.y - 12, 10, 0xffaa33);
+    this.enemies.defeat(e, e.baseY || e.y);
+    this.audio.destroy();
+    if (first && e.id) {
+      this.run.got.enemies[e.id] = true;
+      this.scores.add(e.kind?.points || SCORE.enemy);
+    }
+    if (bounce && pl && !pl.body.grounded) {
+      pl.body.vy = -280;
+      pl.body.mode = "air";
+    }
+  }
+
+  checkRings() {
+    const n = this.save.data.freshRingsLifetime;
+    if (n >= 100 && this.save.achieve("rings100")) this.toast("SUCCÈS  100 ANNEAUX");
+    if (n >= 1000 && this.save.achieve("rings1000")) this.toast("SUCCÈS  1000 ANNEAUX");
+  }
+
+  checkSecrets() {
+    const all = SECRETS.every((id) => this.save.data.secrets[id]);
+    if (all && this.save.achieve("secrets")) this.toast("SUCCÈS  SECRETS");
+  }
+
+  enterSpecial() {
+    if (this.isSpecial) return;
+    this.registry.set("resume", {
+      run: this.run,
+      levelId: this.levelId,
+      at: { x: this.player.body.x, y: this.player.body.y },
+      save: this.save,
+    });
+    const run = {
+      ...this.run,
+      rings: 0,
+      time: 0,
+      got: { rings: {}, monitors: {}, enemies: {}, secrets: {} },
+      checkpoint: null,
+    };
+    this.scene.start("game", { levelId: "special", run, save: this.save });
+  }
+
+  endSpecial(ok) {
+    const resume = this.registry.get("resume");
+    if (!resume) {
+      this.scene.start("menu", { save: this.save });
+      return;
+    }
+    if (ok && this.specialRings >= (this.level.ringsNeeded || 1)) {
+      const idx = this.save.grantEmerald();
+      if (idx >= 0) {
+        resume.run.score += SCORE.emerald;
+        this.audio.goal();
+      }
+      if (this.save.emeralds >= 7) this.save.achieve("emeralds");
+    }
+    this.registry.remove("resume");
+    this.scene.start("game", { levelId: resume.levelId, run: resume.run, save: this.save, at: resume.at });
+  }
+
+  beginClear() {
+    if (this.isSpecial) {
+      if (this.specialRings >= (this.level.ringsNeeded || 1)) this.endSpecial(true);
+      else this.toast(`${this.level.ringsNeeded} ANNEAUX`);
+      return;
+    }
+    this.mode = "clear";
+    this.clearT = 0;
+    this.audio.playJingle("clear");
+    for (const pl of this.players) {
+      pl.body.control = false;
+      pl.body.gsp = 0;
+      pl.body.vx = 0;
+      pl.setState("victory");
+    }
+    const secrets = (this.level.secrets || []).filter((s) => this.save.data.secrets[s.id]).length;
+    this.tally = this.scores.tally({
+      time: this.run.time,
+      secrets,
+      noDamage: this.run.noDamage,
+      timeBonus,
+      secretBonus: 500,
+      noDamageBonus: SCORE.noDamage,
+      ringValue: SCORE.ringEnd,
+    });
+    this.audio.goal();
+    this.save.recordClear({
+      levelId: this.levelId,
+      character: this.run.character,
+      score: this.run.score,
+      time: this.run.time,
+      noDamage: this.run.noDamage,
+      timeAttack: this.run.timeAttack,
+    });
+    if (!this.run.timeAttack) {
+      if (this.levelId === "ghz-1" && this.save.achieve("act1")) this.toast("SUCCÈS");
+      const map = { sonic: "asSonic", tails: "asTails", knuckles: "asKnuckles" };
+      this.save.achieve(map[this.run.character]);
+      if (this.run.noDamage) this.save.achieve("noDamage");
+      const playable = ZONES.filter((z) => z.playable);
+      const zonesReady = playable.length >= WORLD_COUNT_FOR_CLEAR && playable.every((z) => z.acts.every((a) => this.save.data.cleared[`${z.id}-${a}`]));
+      if (zonesReady) this.save.achieve("allWorlds");
+    }
+  }
+
+  afterDeath() {
+    if (this.isSpecial) {
+      this.endSpecial(false);
+      return;
+    }
+    this.run.lives -= 1;
+    this.run.rings = 0;
+    if (this.run.lives <= 0) {
+      this.scene.start("gameover", { run: this.run, levelId: this.levelId, save: this.save });
+      return;
+    }
+    this.scene.restart({ levelId: this.levelId, run: this.run, save: this.save });
+  }
+
+  nextAct() {
+    const order = ["ghz-1", "ghz-2", "ghz-3"];
+    const idx = order.indexOf(this.levelId);
+    if (idx >= 0 && idx < order.length - 1 && !this.run.timeAttack) {
+      const nextId = order[idx + 1];
+      const run = {
+        ...this.run,
+        rings: 0,
+        time: 0,
+        freshRings: 0,
+        noDamage: true,
+        checkpoint: null,
+        got: { rings: {}, monitors: {}, enemies: {}, secrets: {} },
+      };
+      this.scene.start("game", { levelId: nextId, run, save: this.save });
+      return;
+    }
+    this.scene.start("menu", { save: this.save });
+  }
+
+  toast(text) {
+    this.notice = text;
+    this.noticeT = 1.6;
+  }
+}
+
+class Hud {
+  constructor(scene) {
+    this.scene = scene;
+    this.g = scene.add.graphics().setScrollFactor(0).setDepth(20);
+    this.texts = scene.add.text(8, 4, "", {
+      fontFamily: "monospace", fontSize: "10px", color: "#ffe14a", stroke: "#041018", strokeThickness: 2,
+    }).setScrollFactor(0).setDepth(21);
+    this.toastBanner = scene.add.text(240, 12, "", {
+      fontFamily: "monospace", fontSize: "11px", color: "#ffe14a", backgroundColor: "#081c30",
+      padding: { x: 6, y: 2 },
+    }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(22).setVisible(false);
+    this.center = scene.add.text(240, 120, "", {
+      fontFamily: "monospace", fontSize: "12px", color: "#ffffff", align: "center",
+      stroke: "#041018", strokeThickness: 3,
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(22);
+    this.digits = [];
+    const face = { sonic: "3", tails: "4", knuckles: "5", super: "6" };
+    this.portrait = scene.add.image(10, 44, "hud", face[scene.run.character] || "3").setScrollFactor(0).setDepth(21).setScale(0.36).setOrigin(0, 0);
+    const formSheet = { tails: "darkTails", knuckles: "superKnuckles" }[scene.player.kind];
+    if (formSheet && scene.textures.exists(formSheet)) {
+      this.portrait.setTexture(formSheet, scene.player.formPortrait)
+        .setPosition(21, 64).setOrigin(0.5, 1).setScale(0.72);
+    }
+    this.godBadge = scene.add.text(472, 6, "★ INVINCIBLE", {
+      fontFamily: "monospace", fontSize: "10px", color: "#7dff8a", stroke: "#041018", strokeThickness: 2,
+    }).setOrigin(1, 0).setScrollFactor(0).setDepth(21).setVisible(false);
+    this.lives = scene.add.text(36, 52, "", {
+      fontFamily: "monospace", fontSize: "11px", color: "#ffffff", stroke: "#041018", strokeThickness: 2,
+    }).setScrollFactor(0).setDepth(21);
+    this.bossLabel = scene.add.text(240, 234, "", {
+      fontFamily: "monospace", fontSize: "10px", color: "#ffe14a", stroke: "#041018", strokeThickness: 2,
+    }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(21).setVisible(false);
+    this.makeButtons(scene);
+  }
+
+  makeButtons(scene) {
+    this.buttons = [];
+    const add = (x, y, label, fn) => {
+      const t = scene.add.text(x, y, label, {
+        fontFamily: "monospace", fontSize: "12px", color: "#ffe14a", backgroundColor: "#10283c",
+        padding: { x: 6, y: 3 },
+      }).setOrigin(0.5).setScrollFactor(0).setDepth(23).setInteractive({ useHandCursor: true });
+      t.on("pointerdown", fn);
+      t.setVisible(false);
+      this.buttons.push(t);
+    };
+    add(160, 200, "SUITE", () => scene.nextAct());
+    add(300, 200, "MENU", () => scene.scene.start("menu", { save: scene.save }));
+    add(240, 188, "REPRENDRE", () => { scene.mode = "play"; });
+    add(240, 214, "QUITTER", () => scene.scene.start("menu", { save: scene.save }));
+  }
+
+  draw(scene, paused) {
+    const run = scene.run;
+    const p = scene.player;
+    const t = run.time;
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60);
+    const timeLabel = scene.isSpecial
+      ? `TIME  ${Math.max(0, Math.ceil(scene.level.timeLimit - t))}`
+      : `TIME  ${m}:${String(s).padStart(2, "0")}`;
+    const lines = [
+      `SCORE ${String(run.score).padStart(6, "0")}`,
+      timeLabel,
+      `RINGS ${String(scene.isSpecial ? scene.specialRings : run.rings).padStart(3, "0")}`,
+    ];
+    if (scene.isSpecial) lines.push(`BUT ${scene.level.ringsNeeded}`);
+    this.texts.setText(lines.join("\n"));
+    this.godBadge.setVisible(!!scene.godMode);
+    this.lives.setText(`x${run.lives}`);
+    if (p?.kind === "sonic" && scene.textures.exists("hud")) this.portrait.setFrame(p.superOn ? "6" : "3");
+    if (p?.formPortrait && this.portrait.texture.key !== "hud") this.portrait.setFrame(p.formPortrait);
+
+    // Dedicated centered toast banner (never overlaps the lives portrait).
+    const statusParts = [];
+    if (scene.noticeT > 0 && scene.notice) statusParts.push(scene.notice);
+    else if (p?.shield) statusParts.push(p.shield.toUpperCase());
+    if (p?.invuln > 0) statusParts.push(`INV ${p.invuln.toFixed(0)}`);
+    if (p?.speedT > 0) statusParts.push(`SPD ${p.speedT.toFixed(0)}`);
+    if (p?.superOn) {
+      const form = p.formLabel || `SUPER ${p.kind.toUpperCase()}`;
+      if (!scene.noticeT || !scene.notice.startsWith(form)) statusParts.push(form);
+    }
+    if (statusParts.length) {
+      // Below the controls panel when it is shown, at the top otherwise.
+      const panel = document.getElementById("controls-bar");
+      this.toastBanner.setY(panel && !panel.hidden ? 86 : 12);
+      this.toastBanner.setText(statusParts.join(" · ")).setVisible(true);
+    } else {
+      this.toastBanner.setVisible(false);
+    }
+    if (this.controlsHint) {
+      this.controlsHint.setAlpha(Math.max(0.68, 0.9 - Math.max(0, run.time - 6) * 0.1));
+    }
+
+    this.g.clear();
+    if (run.character === "sonic" && p?.spinCharge > 0) {
+      this.g.fillStyle(0x24143c, 0.8);
+      this.g.fillRect(300, 8, 80, 8);
+      this.g.fillStyle(0xc060ff, 1);
+      this.g.fillRect(300, 8, 80 * p.spinCharge, 8);
+    }
+    if (run.character === "tails" && p) {
+      const ratio = p.flyEnergy / (p.body.flyTime || 8);
+      this.g.fillStyle(0x14301c, 0.8);
+      this.g.fillRect(300, 20, 80, 8);
+      this.g.fillStyle(ratio < 0.25 ? 0xff5555 : 0x55ee77, 1);
+      this.g.fillRect(300, 20, 80 * Math.max(0, ratio), 8);
+    }
+    if (p?.body.inWater && p.oxygen < 20) {
+      this.g.fillStyle(0x9ad7ff, 1);
+      this.center.setText(`AIR ${Math.ceil(p.oxygen)}`);
+    }
+    const showBoss = !!(scene.boss && !scene.isSpecial && (scene.bossLocked || (scene.boss.dead && scene.boss.dying < 1.3)));
+    this.bossLabel.setVisible(showBoss);
+    if (showBoss) {
+      // Dr. Eggman's lives: one red block per life left, grey once lost.
+      const b = scene.boss;
+      const n = b.max;
+      const w = 14;
+      const gap = 4;
+      const total = n * w + (n - 1) * gap;
+      const x0 = 240 - total / 2;
+      const y = 248;
+      this.bossLabel.setText(`DR. EGGMAN  ${Math.max(0, b.hp)}/${n}`);
+      this.g.fillStyle(0x041018, 0.75);
+      this.g.fillRect(x0 - 6, y - 16, total + 12, 30);
+      for (let i = 0; i < n; i++) {
+        const x = x0 + i * (w + gap);
+        const alive = i < b.hp;
+        const blink = alive && i === b.hp - 1 && b.hitT > 0 && Math.floor(b.hitT * 12) % 2;
+        this.g.fillStyle(0x000000, 1);
+        this.g.fillRect(x - 1, y - 1, w + 2, 10);
+        this.g.fillStyle(alive && !blink ? 0xe23b3b : 0x4a4a4a, 1);
+        this.g.fillRect(x, y, w, 8);
+        if (alive && !blink) {
+          this.g.fillStyle(0xff9a9a, 1);
+          this.g.fillRect(x + 1, y + 1, w - 2, 2);
+        }
+      }
+    }
+    const showClear = scene.mode === "clear" && scene.clearT > 0.7 && scene.tally;
+    const showPause = paused;
+    this.buttons[0].setVisible(showClear);
+    this.buttons[1].setVisible(showClear);
+    this.buttons[2].setVisible(showPause);
+    this.buttons[3].setVisible(showPause);
+    if (showPause) this.center.setText("PAUSE");
+    else if (showClear) {
+      const rows = scene.tally.parts.map((part) => `${part.label}  ${part.value}`).join("\n");
+      const title = scene.levelId === "ghz-3" ? "VICTOIRE ! DR. EGGMAN VAINCU !" : `NIVEAU ${scene.level.act || 1} TERMINÉ !`;
+      this.center.setText(`${title}\n${rows}\nTOTAL ${scene.tally.total}`);
+    } else if (!(p?.body.inWater && p.oxygen < 20)) this.center.setText("");
+  }
+}
+
+export { LEVEL_FILES };

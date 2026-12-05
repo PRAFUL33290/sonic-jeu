@@ -1,0 +1,10 @@
+{
+  "name": "sonic-retro-adventure",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "python3 tools/build_manifest.py && python3 tools/build_green_hill.py",
+    "start": "python3 tools/serve.py 4173",
+    "test": "node --test test/physics.test.mjs test/music.test.mjs"
+  }
+}
