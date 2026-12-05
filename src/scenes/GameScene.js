@@ -312,8 +312,9 @@ export class GameScene extends Phaser.Scene {
     el.hidden = !(this.save.data.settings.touch || (coarse && noHover));
   }
 
-  ctx(pl = this.player) {
+  ctx(pl = this.player, kameDt) {
     return {
+      kameDt,
       world: this.levelMgr.world,
       loops: this.levelMgr.loops,
       run: this.run,
@@ -625,7 +626,7 @@ export class GameScene extends Phaser.Scene {
   /** Radius shared by the charge animation and the released projectile. */
   kameRadius(charge) {
     // Cubic ease-out gives the charge its fastest growth right after it appears.
-    const growth = 1 - (1 - charge) ** 3;
+    const growth = 0.88 * (1 - (1 - charge) ** 3) + 0.12 * charge;
     return 5 + 67 * growth;
   }
 
@@ -675,6 +676,7 @@ export class GameScene extends Phaser.Scene {
       const g = pl.kameGfx;
       g.clear();
       this.drawKameBall(g, x, y, r, !!pl.superOn, 2 + Math.round(7 * c), 8 + r * 1.6);
+      if (c === 1) g.lineStyle(2, this.kameColors(pl.superOn).core, 0.85).strokeCircle(x, y, r);
       // Sparks drawn into the ball.
       if (Math.random() < 0.25 + 0.5 * c) {
         const a = Math.random() * Math.PI * 2;
@@ -867,7 +869,7 @@ export class GameScene extends Phaser.Scene {
       }
       if (!broken.length) {
         const { x, y } = shot.floorImpact || shot;
-        const ground = this.levelMgr.terrainBelow(x, y, shot.r);
+        const ground = this.levelMgr.terrainBelow(x, y, shot.r * 2);
         if (ground) {
           shot.floorImpact = ground;
           broken = this.levelMgr.craterAt(ground.x, ground.y, shot.r);
@@ -1466,6 +1468,8 @@ export class GameScene extends Phaser.Scene {
 
   update(_t, delta) {
     const dt = Math.min(0.033, delta / 1000);
+    // Keep hold timing independent of the physics clamp on slow frames.
+    const kameDt = Math.min(0.25, (this.game.loop.rawDelta ?? delta) / 1000);
     const inputs = this.inputs.map((im, index) => im.poll(this.players[index].kind));
     this.lastInputs = inputs;
     this.updateHotkeys();
@@ -1504,7 +1508,7 @@ export class GameScene extends Phaser.Scene {
         pl.body.inWater = this.levelMgr.inWater(pl.body);
         const wasWater = pl.wasWater;
         pl.wasWater = pl.body.inWater;
-        pl.update(dt, inp, this.ctx(pl));
+        pl.update(dt, inp, this.ctx(pl, kameDt));
         if (wasWater !== pl.body.inWater && pl.body.inWater) {
           this.audio.tone({ freq: 300, dur: 0.08, type: "sine", gain: 0.08 });
         }

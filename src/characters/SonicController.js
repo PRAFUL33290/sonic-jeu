@@ -118,7 +118,7 @@ export class SonicController extends CharacterController {
       this.shockT = 0;
     }
     // E in the air next to Tails (not while flying with R): team flight.
-    if (input.powerPressed && !this.dead && !b.grounded && !this.flying && ctx.tryPairFly?.(this)) {
+    if (input.powerPressed && !this.dead && !b.grounded && !this.flying && !input.fly && ctx.tryPairFly?.(this)) {
       return;
     }
     // E = lightning punch, in every situation: standing, running, jumping, flying (R), dashing (C).
@@ -187,8 +187,10 @@ export class SonicController extends CharacterController {
         return;
       }
       if (input.power) {
-        this.kame.t += dt;
-        this.kame.charge = Math.min(1, this.kame.t / KAME_FULL);
+        const wasFull = this.kame.charge === 1;
+        this.kame.t = Math.min(KAME_FULL, this.kame.t + (ctx.kameDt ?? dt));
+        this.kame.charge = this.kame.t / KAME_FULL;
+        if (!wasFull && this.kame.charge === 1) ctx.toast?.("KAMEHAMEHA MAX");
         this.punchT = Math.max(this.punchT, 0.05);
         if (input.right && !input.left) b.facing = 1;
         else if (input.left && !input.right) b.facing = -1;
