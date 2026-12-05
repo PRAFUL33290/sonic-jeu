@@ -11,7 +11,7 @@ function centreLayout(scene, imageKey) {
   return scene.add.image(240, 135, imageKey, "__BASE").setDisplaySize(480 * k, 270 * k).setTint(0x8090a8);
 }
 import { getAudio } from "../managers/AudioManager.js";
-import { formatKeyLabel, hookKeyboard } from "../managers/InputManager.js";
+import { formatKeyLabel, hookKeyboard, readGamepad } from "../managers/InputManager.js";
 import { SaveManager } from "../managers/SaveManager.js";
 import { drawCharacterSelect, drawHome, handleTitleMenuKey, initCharacterFocus } from "../ui/TitleMenus.js";
 
@@ -25,9 +25,10 @@ export class MenuScene extends Phaser.Scene {
     this.registry.set("save", this.save);
     this.audio = getAudio(this.save.data.settings.volume);
     this.audio.setMusicEnabled(this.save.data.settings.music !== false);
-    this.audio.startMusic("title");
+    this.session = data.session || null;
+    if (!this.session) this.audio.startMusic("title");
 
-    this.page = "main";
+    this.page = this.session ? "pause" : "main";
     this.rebind = null;
     this.rebindPlayer = 1;
     this.homeFocus = 0;
@@ -110,7 +111,19 @@ export class MenuScene extends Phaser.Scene {
     this.subBg.setVisible(!scenic);
     this.titleImg.setVisible(scenic);
 
-    if (this.page === "main") {
+    if (this.page === "pause") {
+      this.label(240, 40, "PAUSE", 18, "#ffe14a");
+      this.button(240, 85, "REPRENDRE", () => this.resumeGame());
+      this.button(240, 125, "CHANGER DE PERSONNAGE", () => this.goto("character"));
+      this.button(240, 165, "CHANGER DE NIVEAU", () => this.goto("stage"));
+      this.button(240, 215, "QUITTER", () => {
+        this.scene.stop("game");
+        this.registry.remove("resume");
+        this.session = null;
+        this.audio.startMusic("title");
+        this.goto("main");
+      });
+    } else if (this.page === "main") {
       drawHome(this);
     } else if (this.page === "character") {
       drawCharacterSelect(this);
@@ -155,6 +168,12 @@ export class MenuScene extends Phaser.Scene {
       this.button(240, 238, "RETOUR", () => this.goto("options"));
     } else if (this.page === "stage") {
       this.label(240, 32, "CHOISIR UN NIVEAU", 16, "#ffe14a");
+      this.label(240, 203, "Clique sur un acte ou appuie sur 1, 2 ou 3.", 10);
+      if (this.session) {
+        const current = LEVEL_CHOICES.find(({ id }) => id === this.session.levelId);
+        this.label(240, 52, `En cours · ${current?.title || "Niveau spécial"}`, 10, "#9ee6ff");
+        this.label(240, 219, "Le niveau choisi redémarre au début.", 10);
+      }
       LEVEL_CHOICES.forEach(({ id, title, detail }, index) => {
         this.button(240, 78 + index * 44, `${title} · ${detail}`, () => {
           this.audio.click();
@@ -231,6 +250,18 @@ export class MenuScene extends Phaser.Scene {
     }
   }
 
+  update() {
+    if (this.session && this.page === "pause" &&
+        this.session.players.some((_, index) => readGamepad(index).pausePressed)) this.resumeGame();
+  }
+
+  resumeGame() {
+    if (!this.session) return;
+    this.session.resumeWithCharacters();
+    this.scene.resume("game");
+    this.scene.stop();
+  }
+
   goto(page) {
     if (page === "stage") this.stageBack = this.page;
     this.page = page;
@@ -274,8 +305,16 @@ export class MenuScene extends Phaser.Scene {
       return;
     }
     if (ev.repeat) return;
+    if (this.page === "stage" && /^(Digit|Numpad)[1-3]$/.test(ev.code)) {
+      this.startLevel(LEVEL_CHOICES[Number(ev.code.slice(-1)) - 1].id, false);
+      return;
+    }
+    if (ev.code === "Escape" && this.page === "pause") {
+      this.resumeGame();
+      return;
+    }
     if (ev.code === "Escape" && this.page !== "main") {
-      const parents = { stage: this.stageBack, options: "character", keys: "options", difficulty: "options" };
+      const parents = { character: this.session ? "pause" : "main", stage: this.stageBack, options: "character", keys: "options", difficulty: "options" };
       this.goto(parents[this.page] || "main");
       return;
     }

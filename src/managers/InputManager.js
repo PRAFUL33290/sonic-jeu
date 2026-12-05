@@ -259,7 +259,7 @@ export class InputManager {
 
 const gpPrevMap = [{}, {}];
 
-function readGamepad(index = 0) {
+export function readGamepad(index = 0) {
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads() || []).filter(Boolean) : [];
   const pad = pads[index] || null;
   const gpPrev = gpPrevMap[index] || (gpPrevMap[index] = {});

@@ -101,10 +101,10 @@ export function drawCharacterSelect(scene) {
   scene.root.add(shade);
   text(scene, 31, 16, "CHOIX DES PERSONNAGES", { fontSize: "15px", color: "#ffdc75" }, 0);
   text(scene, 31, 36, "Attribuer à", { fontSize: "10px" }, 0);
-  text(scene, 308, 18, "Joueurs", { fontSize: "10px" }, 0);
+  if (!scene.session) text(scene, 308, 18, "Joueurs", { fontSize: "10px" }, 0);
 
   for (let i = 0; i < PLAYER_FIELDS.length; i++) {
-    control(scene, 364 + 34 * i, 18, 28, 18, String(i + 1), () => setPlayerCount(scene, i + 1), {
+    if (!scene.session) control(scene, 364 + 34 * i, 18, 28, 18, String(i + 1), () => setPlayerCount(scene, i + 1), {
       gold: nPlayers === i + 1,
     });
     if (i < nPlayers) {
@@ -116,6 +116,11 @@ export function drawCharacterSelect(scene) {
 
   CARD_ART.forEach((card, index) => drawCharacterCard(scene, card, index, nPlayers));
 
+  if (scene.session) {
+    control(scene, 96, 252, 93, 21, "PAUSE", () => scene.goto("pause"));
+    control(scene, 384, 252, 93, 21, "REPRENDRE", () => scene.resumeGame(), { gold: true });
+    return;
+  }
   control(scene, 96, 252, 93, 21, "RETOUR", () => scene.goto("main"));
   control(scene, 240, 252, 100, 21, "PARAMÈTRES", () => scene.goto("options"));
   control(scene, 384, 252, 93, 21, "JOUER", () => scene.goto("stage"), { gold: true });

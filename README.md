@@ -1,6 +1,6 @@
 # Sonic Retro Adventure
 
-Jeu de plateforme en Phaser 3, inspiré des Sonic Mega Drive. Green Hill Zone (actes 1 et 2, acte 3 avec Eggman, niveau spécial) est jouable avec Sonic, Tails et Knuckles. Depuis **Options · Joueurs**, choisissez le nombre de joueurs, puis sélectionnez une carte pour chaque joueur. **Jouer** ouvre la sélection des trois actes. En partie, **Échap → Changer de niveau** démarre une nouvelle partie avec les mêmes joueurs et personnages.
+Jeu de plateforme en Phaser 3, inspiré des Sonic Mega Drive. Green Hill Zone (actes 1 et 2, acte 3 avec Eggman, niveau spécial) est jouable avec Sonic, Tails et Knuckles. Depuis **Options · Joueurs**, choisissez le nombre de joueurs, puis sélectionnez une carte pour chaque joueur. **Jouer** ouvre la sélection des trois actes. En partie, **Échap → Changer de personnage** ouvre les mêmes cartes. Sélectionnez le joueur et sa carte, puis **Reprendre** pour continuer sur place. **Échap → Changer de niveau** démarre une nouvelle partie avec les mêmes joueurs et personnages.
 
 ## Lancer
 
