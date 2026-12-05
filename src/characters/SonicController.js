@@ -14,6 +14,11 @@ const STORM_TIME = 4;
 const STORM_HOP_MIN = 0.07;
 const STORM_HOP_MAX = 0.14;
 const STORM_COOLDOWN = 1.2;
+/**
+ * F pressed just before G (within this many seconds) belongs to the Super Sonic attack: if that F press
+ * had just turned him yellow, the transformation is undone, so normal Sonic attacks as normal Sonic.
+ */
+const STORM_F_WINDOW = 0.4;
 /** Lightning punch (E): time between two punches while E is held, and how long the punch pose lasts. */
 const PUNCH_COOLDOWN = 0.2;
 /** Tapping E: every new press punches, as long as this much time has passed since the last punch. */
@@ -54,9 +59,12 @@ export class SonicController extends CharacterController {
   before(dt, input, ctx) {
     const b = this.body;
     if (this.stormCd > 0) this.stormCd -= dt;
+    if (this.freshSuperT > 0) this.freshSuperT -= dt;
     // F + G (or Space) together: the Super Sonic attack. Either key can be pressed second.
     const combo = (input.superPressed && input.teleport) || (input.teleportPressed && input.super);
     if (combo && !this.storm && this.stormCd <= 0 && !this.dead && !this.carriedBy && b.mode !== "loop") {
+      // The attack never transforms him: if F (pressed a moment before G) just turned him yellow, undo it.
+      if (this.superOn && this.freshSuperT > 0) this.cancelFreshSuper();
       this.startStorm(input, ctx);
     }
     if (this.storm) {
@@ -68,7 +76,10 @@ export class SonicController extends CharacterController {
     if (input.superPressed && !this.dead) {
       this.superHoldT = 0;
       this.superTapOff = this.superOn; // decided on release: a short tap turns him back
-      if (!this.superOn) this.trySuper(ctx);
+      if (!this.superOn) {
+        this.trySuper(ctx);
+        this.freshSuperT = STORM_F_WINDOW;
+      }
     }
     if (input.super && !this.dead && this.superHoldT !== null) {
       this.superHoldT += dt;
@@ -559,7 +570,18 @@ export class SonicController extends CharacterController {
     if (on) ctx?.toast?.("PUISSANCE MAX !");
   }
 
-  endSuper() {
+  /** Undoes a transformation started a moment ago (F pressed just before G): back to plain Sonic, quietly. */
+  cancelFreshSuper() {
+    this.freshSuperT = 0;
+    this.endSuper();
+    this.auraCharge = 0;
+    if (this.transformFx) {
+      this.transformFx.destroy?.();
+      this.transformFx = null;
+    }
+  }
+
+    endSuper() {
     if (!this.superOn) return;
     this.setAuraBoost(false);
     if (this.flying) this.stopFlight();
