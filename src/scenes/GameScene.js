@@ -53,6 +53,7 @@ export class GameScene extends Phaser.Scene {
     this.particles = [];
     this.waves = [];
     this.punchBolts = [];
+    this.kameShots = [];
     this.fxGfx = this.add.graphics().setDepth(11);
 
     this.cameras.main.setBackgroundColor("#69c8ff");
@@ -343,6 +344,9 @@ export class GameScene extends Phaser.Scene {
         y: this.cameras.main.scrollY + VIEW_H / 2,
       }),
       lightningPunch: (who) => this.lightningPunch(who),
+      kameStart: (who) => this.kameStart(who),
+      kameFire: (who, charge) => this.kameFire(who, charge),
+      kameCancel: (who) => this.kameStop(who),
       bounds: {
         minX: this.bossLocked && this.level.cameraLock ? this.level.cameraLock.x + 28 : 16,
         maxX: this.bossLocked && this.level.cameraLock
@@ -511,6 +515,8 @@ export class GameScene extends Phaser.Scene {
     }
     for (const pl of this.players) {
       if (pl.dead) continue;
+      // A big Kamehameha being charged makes the screen tremble a little.
+      if (pl.kame && pl.kame.charge > 0.4) level = Math.max(level, (pl.kame.charge - 0.4) * 0.35);
       if (pl.storm) {
         level = Math.max(level, 0.22);
         this.stormBolts(pl, dt);
@@ -601,6 +607,200 @@ export class GameScene extends Phaser.Scene {
     });
     this.spawnFx("spark", x, y, 5, gold ? 0xfff27a : 0x66e8ff);
     this.audio.zap?.();
+  }
+
+  // ---------------------------------------------------------------- Kamehameha (Sonic, E held)
+
+  kameId(pl) { return `kame-${this.players.indexOf(pl)}`; }
+
+  /** Where the ball sits: in front of Sonic's hands. */
+  kameHands(pl) {
+    const b = pl.body;
+    return { x: b.x + (b.facing || 1) * 18, y: b.y - 16 };
+  }
+
+  kameColors(gold) {
+    // Blue Sonic: blue ball and blue lightning. Super Sonic: gold ball and gold lightning.
+    return gold
+      ? { glow: 0xffb32a, mid: 0xffe46a, core: 0xfff8d0 }
+      : { glow: 0x2f9dff, mid: 0x7fdcff, core: 0xe0f8ff };
+  }
+
+  kameStart(pl) {
+    this.audio.kameCharge?.(this.kameId(pl));
+    const { x, y } = this.kameHands(pl);
+    this.spawnFx("spark", x, y, 6, pl.superOn ? 0xfff27a : 0x66e8ff);
+  }
+
+  /** Charging stopped without firing (hit, death, Super Sonic attack). */
+  kameStop(pl) {
+    if (pl.kameGfx) {
+      pl.kameGfx.destroy();
+      pl.kameGfx = null;
+    }
+    this.audio.kameChargeStop?.(this.kameId(pl));
+  }
+
+  /** The ball being charged: grows with the charge, lightning of its own colour crackles around it. */
+  updateKameCharge() {
+    for (const pl of this.players) {
+      if (!pl.kame || pl.dead) {
+        if (pl.kameGfx) this.kameStop(pl);
+        continue;
+      }
+      this.audio.kameHold?.(this.kameId(pl));
+      if (!pl.kameGfx) pl.kameGfx = this.add.graphics().setDepth(9).setBlendMode(Phaser.BlendModes.ADD);
+      const c = pl.kame.charge;
+      const { x, y } = this.kameHands(pl);
+      const r = 3 + 13 * c;
+      const g = pl.kameGfx;
+      g.clear();
+      this.drawKameBall(g, x, y, r, !!pl.superOn, 2 + Math.round(7 * c), 8 + r * 1.6);
+      // Sparks drawn into the ball.
+      if (Math.random() < 0.25 + 0.5 * c) {
+        const a = Math.random() * Math.PI * 2;
+        const d = r * 2 + 10 + Math.random() * 20;
+        this.spawnFx("spark", x + Math.cos(a) * d, y + Math.sin(a) * d, 1, pl.superOn ? 0xfff27a : 0x9ff4ff);
+      }
+    }
+  }
+
+  drawKameBall(g, x, y, r, gold, arcs, arcLen) {
+    const col = this.kameColors(gold);
+    const flick = 0.85 + Math.random() * 0.3;
+    g.fillStyle(col.glow, 0.22).fillCircle(x, y, r * 1.9 * flick);
+    g.fillStyle(col.glow, 0.5).fillCircle(x, y, r * 1.35);
+    g.fillStyle(col.mid, 0.9).fillCircle(x, y, r);
+    g.fillStyle(col.core, 1).fillCircle(x, y, r * 0.55);
+    for (let i = 0; i < arcs; i++) {
+      this.drawArc(g, x, y, r * 0.7, Math.random() * Math.PI * 2, arcLen * (0.5 + Math.random() * 0.5), col);
+    }
+  }
+
+  /** A jagged lightning arc leaving a point in a direction (same colours as the ball). */
+  drawArc(g, x, y, start, angle, len, col) {
+    const pts = [];
+    const n = 5;
+    const cx = Math.cos(angle);
+    const cy = Math.sin(angle);
+    for (let i = 0; i <= n; i++) {
+      const d = start + (len * i) / n;
+      const j = i === 0 ? 0 : (Math.random() - 0.5) * len * 0.35;
+      pts.push({ x: x + cx * d - cy * j, y: y + cy * d + cx * j });
+    }
+    g.lineStyle(3, col.glow, 0.55).strokePoints(pts);
+    g.lineStyle(1, col.core, 1).strokePoints(pts);
+  }
+
+  /** E let go: the ball flies forward with its beam behind it. Bigger charge = bigger, faster, further, harder. */
+  kameFire(pl, charge) {
+    if (pl.kameGfx) {
+      pl.kameGfx.destroy();
+      pl.kameGfx = null;
+    }
+    const id = this.kameId(pl);
+    const { x, y } = this.kameHands(pl);
+    const dir = pl.body.facing || 1;
+    const gold = !!pl.superOn;
+    this.kameShots.push({
+      x, y, startX: x, dir, gold, charge, who: pl, id,
+      r: 6 + 16 * charge,
+      speed: 340 + 160 * charge,
+      max: 320 + 320 * charge,
+      travelled: 0,
+      hit: new Set(),
+      boom: 0,
+      gfx: this.add.graphics().setDepth(9).setBlendMode(Phaser.BlendModes.ADD),
+    });
+    this.audio.kameFire?.(id, charge);
+    this.spawnFx("spark", x, y, 10 + Math.round(14 * charge), gold ? 0xfff27a : 0x66e8ff);
+    this.cameras.main.shake(160, 0.004 + 0.008 * charge);
+    if (!pl.body.grounded) pl.body.vx -= dir * 80 * charge;
+  }
+
+  updateKameShots(dt) {
+    const world = this.levelMgr.world;
+    this.kameShots = this.kameShots.filter((shot) => {
+      const g = shot.gfx;
+      const col = this.kameColors(shot.gold);
+      if (shot.boom > 0) {
+        shot.boom -= dt;
+        if (shot.boom <= 0) {
+          g.destroy();
+          return false;
+        }
+        const k = 1 - shot.boom / 0.5;
+        const R = shot.r * (1.2 + 2.8 * k);
+        g.clear();
+        g.fillStyle(col.glow, 0.45 * (1 - k)).fillCircle(shot.x, shot.y, R * 1.3);
+        g.fillStyle(col.mid, 0.7 * (1 - k)).fillCircle(shot.x, shot.y, R);
+        g.fillStyle(col.core, 1 - k).fillCircle(shot.x, shot.y, R * 0.5);
+        for (let i = 0; i < 6 + Math.round(8 * shot.charge); i++) {
+          this.drawArc(g, shot.x, shot.y, R * 0.6, Math.random() * Math.PI * 2, R * (0.8 + Math.random()), col);
+        }
+        return true;
+      }
+      const step = shot.speed * dt;
+      shot.x += shot.dir * step;
+      shot.travelled += step;
+      let done = shot.travelled >= shot.max;
+      // Every robot touched by the ball is destroyed; the ball keeps going.
+      for (const e of this.enemies.enemies) {
+        if (e.alive && !shot.hit.has(e) && Math.abs(e.x - shot.x) < shot.r + 14 && Math.abs(e.y - 12 - shot.y) < shot.r + 16) {
+          shot.hit.add(e);
+          this.defeatEnemy(e, false, shot.who);
+          this.spawnFx("spark", e.x, e.y - 12, 14, shot.gold ? 0xfff27a : 0x9ff4ff);
+        }
+      }
+      // Dr. Eggman takes very heavy damage (up to 3 lives at full charge) and the ball blows up on him.
+      if (!done && this.bossInPlay() && Math.hypot(this.boss.x - shot.x, this.boss.y - shot.y) < shot.r + 30) {
+        this.kameBossHit(shot);
+        done = true;
+      }
+      if (!done && this.solidAt(world, shot.x + shot.dir * shot.r * 0.5, shot.y)) done = true;
+      if (done) {
+        this.kameExplode(shot);
+        return true;
+      }
+      // Beam from where it was fired to the ball, then the ball and its lightning.
+      g.clear();
+      const x0 = Math.min(shot.startX, shot.x);
+      const w = Math.abs(shot.x - shot.startX);
+      const h = shot.r * 1.2;
+      g.fillStyle(col.glow, 0.35).fillRect(x0, shot.y - h, w, h * 2);
+      g.fillStyle(col.mid, 0.6).fillRect(x0, shot.y - h * 0.6, w, h * 1.2);
+      g.fillStyle(col.core, 0.9).fillRect(x0, shot.y - h * 0.25, w, h * 0.5);
+      for (let i = 0; i < 2 + Math.round(3 * shot.charge); i++) {
+        const bx = shot.startX + (shot.x - shot.startX) * Math.random();
+        this.drawArc(g, bx, shot.y, h * 0.5, Math.random() * Math.PI * 2, h * 1.5 + 6, col);
+      }
+      this.drawKameBall(g, shot.x, shot.y, shot.r, shot.gold, 4 + Math.round(6 * shot.charge), 10 + shot.r * 1.4);
+      return true;
+    });
+  }
+
+  /** Several hits at once on Dr. Eggman: 1 for a small ball, 2 half charged, 3 fully charged. */
+  kameBossHit(shot) {
+    const boss = this.boss;
+    const hits = 1 + Math.round(2 * shot.charge);
+    let landed = 0;
+    for (let i = 0; i < hits && !boss.dead; i++) {
+      boss.hitT = 0;
+      if (boss.damage()) landed++;
+    }
+    if (landed) this.onBossHit(shot.who, { bounce: false });
+  }
+
+  kameExplode(shot) {
+    shot.boom = 0.5;
+    this.audio.kameBlast?.(shot.id, shot.charge);
+    this.cameras.main.shake(260 + 200 * shot.charge, 0.006 + 0.012 * shot.charge);
+    this.spawnFx("boom", shot.x, shot.y, 12 + Math.round(18 * shot.charge), shot.gold ? 0xffd24a : 0x66c8ff);
+    // The blast also destroys the robots around it.
+    const reach = shot.r * 3 + 20;
+    for (const e of this.enemies.enemies) {
+      if (e.alive && Math.hypot(e.x - shot.x, e.y - 12 - shot.y) < reach) this.defeatEnemy(e, false, shot.who);
+    }
   }
 
   updatePunchBolts(dt) {
@@ -1296,6 +1496,8 @@ export class GameScene extends Phaser.Scene {
     });
     this.updateQuakeFx(dt);
     this.updatePunchBolts(dt);
+    this.updateKameCharge();
+    this.updateKameShots(dt);
     this.updateFx(dt);
     if (this.noticeT > 0) this.noticeT -= dt;
     this.hud.draw(this, false);

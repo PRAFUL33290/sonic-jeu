@@ -24,6 +24,10 @@ const PUNCH_COOLDOWN = 0.2;
 /** Tapping E: every new press punches, as long as this much time has passed since the last punch. */
 const PUNCH_TAP_GAP = 0.05;
 const PUNCH_POSE = 0.18;
+/** E held this long (seconds) after a punch: Sonic starts charging a Kamehameha instead of punching again. */
+const KAME_HOLD = 0.3;
+/** Seconds of charging for the biggest ball. */
+const KAME_FULL = 2;
 
 export class SonicController extends CharacterController {
   constructor(body, sprite) {
@@ -54,6 +58,9 @@ export class SonicController extends CharacterController {
     this.punchT = 0;
     this.punchCd = 0;
     this.punchSide = 0;
+    /** Kamehameha (E held): null, or { t, charge 0..1 }. eHeldT counts how long E has been held. */
+    this.kame = null;
+    this.eHeldT = 0;
   }
 
   before(dt, input, ctx) {
@@ -115,7 +122,7 @@ export class SonicController extends CharacterController {
       return;
     }
     // E = lightning punch, in every situation: standing, running, jumping, flying (R), dashing (C).
-    this.tryPunch(input, ctx);
+    this.tryPunch(dt, input, ctx);
     // R held = flight (Super Sonic; turns him Super if he is not yet).
     if (this.updateFlight(dt, input, ctx)) return;
     // C = speed: spin on the spot / dash (updateTurbo).
@@ -166,21 +173,65 @@ export class SonicController extends CharacterController {
 
   /**
    * E: a lightning bolt flies from Sonic's fist and destroys the robots it meets.
-   * Holding E keeps punching, one fist then the other; tapping E punches on every tap, as fast as you tap.
+   * Tapping E punches on every tap, as fast as you tap.
+   * Holding E: after KAME_HOLD Sonic charges a Kamehameha; the ball grows (with lightning of its colour)
+   * until E is let go, then it is fired and hits very hard (see GameScene.kameFire).
    * Works whatever else he is doing (flying with R, dashing with C, jumping...).
    */
-  tryPunch(input, ctx) {
+  tryPunch(dt, input, ctx) {
     const b = this.body;
-    if (!(input.power || input.powerPressed) || this.dead || this.hurtLock > 0 || b.mode === "loop") return;
-    // Held E: one punch every PUNCH_COOLDOWN. A new tap punches at once (only PUNCH_TAP_GAP between two).
-    const ready = input.powerPressed ? this.punchCd <= PUNCH_COOLDOWN - PUNCH_TAP_GAP : this.punchCd <= 0;
-    if (!ready) return;
-    this.punchCd = PUNCH_COOLDOWN;
-    this.punchT = PUNCH_POSE;
-    this.punchSide = 1 - this.punchSide;
-    if (input.right && !input.left) b.facing = 1;
-    else if (input.left && !input.right) b.facing = -1;
-    ctx.lightningPunch?.(this);
+    const blocked = this.dead || this.hurtLock > 0 || b.mode === "loop";
+    if (this.kame) {
+      if (blocked) {
+        this.cancelKame(ctx);
+        return;
+      }
+      if (input.power) {
+        this.kame.t += dt;
+        this.kame.charge = Math.min(1, this.kame.t / KAME_FULL);
+        this.punchT = Math.max(this.punchT, 0.05);
+        if (input.right && !input.left) b.facing = 1;
+        else if (input.left && !input.right) b.facing = -1;
+        return;
+      }
+      // E let go: fire.
+      const charge = this.kame.charge;
+      this.kame = null;
+      this.eHeldT = 0;
+      this.punchT = PUNCH_POSE * 2;
+      this.punchCd = PUNCH_COOLDOWN;
+      ctx.kameFire?.(this, charge);
+      return;
+    }
+    if (!input.power) this.eHeldT = 0;
+    if (blocked || !(input.power || input.powerPressed)) return;
+    if (input.powerPressed) {
+      this.eHeldT = 0;
+      // A new tap punches at once (only PUNCH_TAP_GAP between two).
+      if (this.punchCd <= PUNCH_COOLDOWN - PUNCH_TAP_GAP) {
+        this.punchCd = PUNCH_COOLDOWN;
+        this.punchT = PUNCH_POSE;
+        this.punchSide = 1 - this.punchSide;
+        if (input.right && !input.left) b.facing = 1;
+        else if (input.left && !input.right) b.facing = -1;
+        ctx.lightningPunch?.(this);
+      }
+      return;
+    }
+    // Still held: start the Kamehameha.
+    this.eHeldT += dt;
+    if (this.eHeldT >= KAME_HOLD) {
+      this.kame = { t: 0, charge: 0 };
+      ctx.kameStart?.(this);
+    }
+  }
+
+  /** Drops a Kamehameha being charged (hit, death, Super Sonic attack...). */
+  cancelKame(ctx) {
+    if (!this.kame) return;
+    this.kame = null;
+    this.eHeldT = 0;
+    ctx.kameCancel?.(this);
   }
 
   /**
@@ -448,6 +499,7 @@ export class SonicController extends CharacterController {
     this.turbo = null;
     this.turboCharge = 0;
     this.shockT = 0;
+    this.cancelKame(ctx);
     // The F press belongs to the attack: no tap-to-turn-back, no aura charging.
     this.superHoldT = null;
     this.superTapOff = false;

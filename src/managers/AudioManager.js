@@ -58,6 +58,8 @@ let sharedAudio = null;
 const SAMPLES = [
   "aura_release", "aura_loop", "power_down", "homing", "air_dash", "shock",
   "tails_fly", "glide", "punch", "break", "grab", "enemy_hit", "boss_hit", "teleport",
+  // Kamehameha (DBZ folder: kame_charge.wav, kamehameha_fire.wav).
+  "kame_charge", "kame_fire",
   // Optional: drop a recorded scream in assets/sfx/scream.wav and it replaces the synthesized one.
   "scream", "power_roar",
 ];
@@ -663,7 +665,7 @@ export class AudioManager {
     crackHp.type = "highpass";
     crackHp.frequency.value = 2500;
     const crackG = ctx.createGain();
-    crackG.gain.setValueAtTime(0.32, t);
+    crackG.gain.setValueAtTime(0.6, t);
     crackG.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
     crack.connect(crackHp).connect(crackG).connect(out);
     crack.start(t, Math.random() * 0.5);
@@ -684,7 +686,7 @@ export class AudioManager {
     gate.gain.setValueAtTime(0, t);
     for (let k = 0.004; k < dur; k += 0.012 + Math.random() * 0.012) {
       const fade = 1 - k / dur;
-      gate.gain.setValueAtTime(Math.random() < 0.75 ? (0.12 + Math.random() * 0.1) * fade : 0, t + k);
+      gate.gain.setValueAtTime(Math.random() < 0.75 ? (0.24 + Math.random() * 0.16) * fade : 0, t + k);
     }
     gate.gain.setValueAtTime(0, t + dur);
     buzz.connect(bp);
@@ -703,13 +705,72 @@ export class AudioManager {
     const fizzG = ctx.createGain();
     fizzG.gain.setValueAtTime(0, t);
     for (let k = 0.01; k < 0.22; k += 0.008 + Math.random() * 0.02) {
-      fizzG.gain.setValueAtTime(Math.random() < 0.5 ? 0.14 * (1 - k / 0.22) : 0, t + k);
+      fizzG.gain.setValueAtTime(Math.random() < 0.5 ? 0.26 * (1 - k / 0.22) : 0, t + k);
     }
     fizzG.gain.setValueAtTime(0, t + 0.22);
     fizz.connect(fizzHp).connect(fizzG).connect(out);
     fizz.start(t, Math.random() * 0.5);
     fizz.stop(t + 0.24);
   }
+  /**
+   * Kamehameha charge (E held): the DBZ charge sound plays from its start once, then its steady
+   * middle part (2 s to 5 s) loops for as long as E stays held.
+   */
+  kameCharge(id) {
+    const ctx = this.ensure();
+    const buf = this.samples.kame_charge;
+    if (!ctx || this.loops[id]) return;
+    if (!buf) { this.tone({ freq: 200, dur: 0.5, slide: 300, type: "sawtooth", gain: 0.1 }); return; }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.loopStart = Math.min(2, buf.duration * 0.3);
+    src.loopEnd = Math.min(5, buf.duration * 0.85);
+    const g = ctx.createGain();
+    const t = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.75, t + 0.05);
+    src.connect(g).connect(this.sfxBus);
+    src.start(t);
+    this.loops[id] = { src, g };
+  }
+
+  /** Restarts the charge loop if something cut it (pause) while E is still held. */
+  kameHold(id) {
+    if (this.samples.kame_charge && !this.loops[id]) this.kameCharge(id);
+  }
+
+  kameChargeStop(id) { this.stopSampleLoop(id, 0.12); }
+
+  /** Kamehameha fired: the DBZ beam sound, louder for a bigger ball. Kept under an id to fade it at the impact. */
+  kameFire(id, charge = 1) {
+    const ctx = this.ensure();
+    const buf = this.samples.kame_fire;
+    if (!ctx) return;
+    if (!buf) {
+      this.noise(0.6, 0.25);
+      this.tone({ freq: 90, dur: 0.6, slide: -40, type: "sawtooth", gain: 0.2 });
+      return;
+    }
+    this.stopSampleLoop(id, 0.05);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = 0.6 + 0.35 * charge;
+    src.connect(g).connect(this.sfxBus);
+    src.start();
+    const entry = { src, g };
+    src.onended = () => { if (this.loops[id] === entry) delete this.loops[id]; };
+    this.loops[id] = entry;
+  }
+
+  /** The ball blows up: fades the beam sound and adds a deep blast. */
+  kameBlast(id, charge = 1) {
+    this.stopSampleLoop(id, 0.6);
+    this.tone({ freq: 70, dur: 0.5, slide: -40, type: "sawtooth", gain: 0.18 + 0.12 * charge });
+    this.noise(0.45, 0.2 + 0.15 * charge);
+  }
+
   /** Thunder clap during the Super Sonic attack. */
   thunder() {
     this.noise(0.22, 0.14);
