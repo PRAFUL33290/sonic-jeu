@@ -1,4 +1,4 @@
-import { BACKTICK_KEYS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, KEYS_VERSION } from "../gameConfig.js";
+import { BACKTICK_KEYS, DEFAULT_KEYS, U_GRAVE_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, KEYS_VERSION } from "../gameConfig.js";
 
 const KEY = "sonic-retro-adventure-v1";
 
@@ -66,6 +66,7 @@ export class SaveManager {
       if (k && (!k.fly || !k.fly.length)) k.fly = [...defaults.fly];
     }
     if (savedKeysVersion < 10) this.addBacktickSuper();
+    if (savedKeysVersion < 11) this.addPlayer2Key("transform", U_GRAVE_KEYS);
     if (savedKeysVersion < KEYS_VERSION) {
       this.reserveSpaceForTeleport();
       this.data.settings.keysVersion = KEYS_VERSION;
@@ -97,6 +98,17 @@ export class SaveManager {
     // Numpad0 was both J2 jump and J3 power.
     const p3 = this.data.settings.keysP3;
     if (p3.power && p3.power.length > 1) p3.power = p3.power.filter((code) => code !== "Numpad0");
+  }
+
+  /** Gives player 2's `action` the `codes` first (shown in the help), and takes them off every other action. */
+  addPlayer2Key(action, codes) {
+    const { keys, keysP2, keysP3 } = this.data.settings;
+    for (const bindings of [keys, keysP2, keysP3]) {
+      for (const [name, list] of Object.entries(bindings || {})) {
+        if (Array.isArray(list)) bindings[name] = list.filter((code) => !codes.includes(code));
+      }
+    }
+    keysP2[action] = [...codes, ...(keysP2[action] || [])];
   }
 
   /** v10: the ` key becomes player 2's transformation key (no numeric keypad on an iPad keyboard). */

@@ -35,7 +35,7 @@ Appuie sur la touche de saut en l’air pour te relancer, même si tu viens de t
 | Saut | Z | ↑ (ou Maj droite, Pavé 0) | I (ou U) | A | A |
 | Accroupi | S | ↓ | K | ▼ | Bas |
 | Pouvoir | E (ou X, Maj gauche) | Entrée | O (ou Pavé 7) | B | B |
-| Vitesse (Sonic) | C | Pavé 1 | P | C | Y |
+| Vitesse (Sonic) / Tornade (Tails) | C | ù (à gauche de `` ` ``, ou Pavé 1) | P | C | Y |
 | Transformation (Super / Dark) | F | `` ` `` (au-dessus de Maj droite, ou Pavé 2) | M | ★ | X |
 | Téléportation (Sonic et Dark Tails) | G ou Espace + direction | Pavé 3 + direction | N + direction | T + croix | RB + stick |
 | Pause | Échap | Échap | Échap | II | Start |
@@ -70,9 +70,9 @@ Pouvoirs : voir plus haut pour Sonic (C = vitesse, E = attaque). Tails vole apr�
 Comme Sonic, Tails et Knuckles ont chacun deux pouvoirs spéciaux, sur les mêmes touches (C = Vitesse, F = Super par défaut) :
 
 - **Tails**
-  - **C maintenu = Tornade.** Ses deux queues tournent comme une hélice : les anneaux autour de lui sont attirés, les robots trop proches sont détruits. Il avance moins vite pendant ce temps.
+  - **C maintenu = Tornade** (ù pour le joueur 2, juste à gauche de `` ` `` sur un clavier iPad AZERTY). Ses deux queues tournent comme une hélice : les anneaux autour de lui sont attirés, les robots trop proches sont détruits. Il avance moins vite pendant ce temps.
   - **F = Dark Tails** (`` ` `` pour le joueur 2, la touche juste au-dessus de Maj droite sur un clavier iPad AZERTY). Tails se transforme en cinq poses, devient plus rapide et invulnérable, et vole sans limite de temps. Un nouvel appui le ramène à la normale.
-  - **C + F en forme Dark = Super Dark Tails.** Refais la combinaison pour revenir à Dark Tails. En forme Dark, C déclenche une attaque sombre avec entaille et orbe. Maintiens G ou Espace et choisis une direction pour te téléporter.
+  - **C + F en forme Dark = Super Dark Tails** (ù + `` ` `` pour le joueur 2). Refais la combinaison pour revenir à Dark Tails. En forme Dark, C déclenche une attaque sombre avec entaille et orbe. Maintiens G ou Espace et choisis une direction pour te téléporter.
 - **Knuckles**
   - **C = Séisme.** Au sol, il frappe le sol : les robots autour sont détruits, les rochers proches cassent et les coéquipiers à côté sont soulevés. En l'air, il plonge tout droit puis déclenche le séisme en touchant le sol.
   - **F = Super Knuckles.** Knuckles se transforme en cinq poses, devient plus rapide et invulnérable, plane plus vite et déclenche un séisme plus large. Un nouvel appui le ramène à la normale.
