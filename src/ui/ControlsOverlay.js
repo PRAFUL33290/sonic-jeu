@@ -25,9 +25,9 @@ const FORMS = {
 const POWERS = {
   sonic: (k) => [
     [k.super, "Super Sonic", "jaune, aura, invulnérable (rappuyer = normal)"],
-    [`${k.fly} maintenu`, "Vol", "vole vite avec les touches de direction (flammes bleues, ou dorées en Super), relâcher = retomber"],
+    [`${k.fly} maintenu`, "Vol", "vole vite avec les touches de direction (flammes bleues, ou dorées en Super), tapoter = monter, relâcher = retomber"],
     [`${k.super} maintenu`, "Aura Super Saiyan", "l'aura monte ; chargée = +30 % de vitesse"],
-    [`${k.super} maintenu`, "Séisme", "garde-le longtemps (4 s) : la terre tremble par vagues, de plus en plus fort"],
+    [`${k.super} maintenu`, "Séisme", "l'écran tremble dès la transformation, de plus en plus fort tant que F reste appuyé"],
     [`${k.super}+${k.teleport}`, "Attaque Super Sonic", "4 s de téléportations sur tout l'écran, éclairs partout"],
     [k.transform, "Tourbillon", "maintenir au sol"],
     [`${k.transform}+${k.left}/${k.right}`, "Turbo", "fonce à fond"],

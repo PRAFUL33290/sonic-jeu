@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, DIFFICULTY, SCORE, SECRETS, TIME_MAX, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
+import { ACHIEVEMENTS, DIFFICULTY, SCORE, SECRETS, TIME_MAX, VIEW_EXTRA, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
 import { KnucklesController } from "../characters/KnucklesController.js";
 import { SonicController } from "../characters/SonicController.js";
 import { TailsController } from "../characters/TailsController.js";
@@ -269,20 +269,22 @@ export class GameScene extends Phaser.Scene {
     // Smooth full-height sky gradient + shimmering Green Hill sea at the bottom.
     const sky = this.add.graphics().setScrollFactor(0).setDepth(-2);
     sky.fillGradientStyle(0x1668df, 0x1668df, 0x76ccff, 0x76ccff, 1);
-    sky.fillRect(0, 0, 480, 212);
+    // A taller screen (iPad) gets more sky on top: everything else keeps its place from the bottom.
+    const E = VIEW_EXTRA;
+    sky.fillRect(0, 0, 480, 212 + E);
     sky.fillGradientStyle(0x1866d6, 0x1866d6, 0x0d3f9c, 0x0d3f9c, 1);
-    sky.fillRect(0, 212, 480, 58);
+    sky.fillRect(0, 212 + E, 480, 58);
     sky.fillStyle(0x5cc4ff, 0.35);
-    for (let y = 222; y < 268; y += 10) {
+    for (let y = 222 + E; y < 268 + E; y += 10) {
       sky.fillRect(0, y, 480, 2);
     }
 
     // Clouds high in the open sky; green hills, rocky mountains & waterfalls lowered down to the horizon!
     const layout = [
-      { i: 0, y: 10, factor: 0.04, depth: 0.0 },
-      { i: 1, y: 154, factor: 0.10, depth: 0.1 },
-      { i: 2, y: 146, factor: 0.18, depth: 0.2 },
-      { i: 3, y: 188, factor: 0.28, depth: 0.3 },
+      { i: 0, y: 10 + E * 0.5, factor: 0.04, depth: 0.0 },
+      { i: 1, y: 154 + E, factor: 0.10, depth: 0.1 },
+      { i: 2, y: 146 + E, factor: 0.18, depth: 0.2 },
+      { i: 3, y: 188 + E, factor: 0.28, depth: 0.3 },
     ];
     this.bgs = layout.map((layer) => {
       const f = bands[layer.i];
@@ -502,7 +504,7 @@ export class GameScene extends Phaser.Scene {
       const before = this.quakePhase || 0;
       this.quakePhase = before + dt / period;
       const wave = 0.5 - 0.5 * Math.cos(this.quakePhase * Math.PI * 2);
-      if (Math.floor(this.quakePhase - 0.5) > Math.floor(before - 0.5)) this.quakeThump(quake);
+      if (quake > 0.3 && Math.floor(this.quakePhase - 0.5) > Math.floor(before - 0.5)) this.quakeThump(quake);
       level = Math.max(level, (TRANSFORM_TREMOR + (1 - TRANSFORM_TREMOR) * quake) * (0.7 + 0.3 * wave));
     } else {
       this.quakePhase = 0;
@@ -519,8 +521,9 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const cam = this.cameras.main;
-    // Continuous and moderate: about 1 px while transforming, about 6 px at the strongest earthquake.
-    cam.shake(120, 0.0018 + 0.011 * level ** 1.3, true);
+    // Continuous: about 3 px while transforming (clearly visible, not too strong),
+    // growing with how long F is held, up to about 9 px at the strongest earthquake.
+    cam.shake(120, (2.5 + 6.5 * level ** 1.2) / VIEW_W, true);
     // Dust jumps off the ground across the screen; more and more of it as the quake grows.
     if (Math.random() < dt * (3 + 40 * level)) {
       const x = cam.scrollX + Math.random() * VIEW_W;
@@ -1523,7 +1526,7 @@ class Hud {
       fontFamily: "monospace", fontSize: "11px", color: "#ffe14a", backgroundColor: "#081c30",
       padding: { x: 6, y: 2 },
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(22).setVisible(false);
-    this.center = scene.add.text(240, 120, "", {
+    this.center = scene.add.text(240, 120 + VIEW_EXTRA / 2, "", {
       fontFamily: "monospace", fontSize: "12px", color: "#ffffff", align: "center",
       stroke: "#041018", strokeThickness: 3,
     }).setOrigin(0.5).setScrollFactor(0).setDepth(22);
@@ -1541,7 +1544,7 @@ class Hud {
     this.lives = scene.add.text(36, 52, "", {
       fontFamily: "monospace", fontSize: "11px", color: "#ffffff", stroke: "#041018", strokeThickness: 2,
     }).setScrollFactor(0).setDepth(21);
-    this.bossLabel = scene.add.text(240, 234, "", {
+    this.bossLabel = scene.add.text(240, 234 + VIEW_EXTRA, "", {
       fontFamily: "monospace", fontSize: "10px", color: "#ffe14a", stroke: "#041018", strokeThickness: 2,
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(21).setVisible(false);
     this.makeButtons(scene);
@@ -1558,10 +1561,11 @@ class Hud {
       t.setVisible(false);
       this.buttons.push(t);
     };
-    add(160, 200, "SUITE", () => scene.nextAct());
-    add(300, 200, "MENU", () => scene.scene.start("menu", { save: scene.save }));
-    add(240, 188, "REPRENDRE", () => { scene.mode = "play"; });
-    add(240, 214, "QUITTER", () => scene.scene.start("menu", { save: scene.save }));
+    const E = VIEW_EXTRA / 2;
+    add(160, 200 + E, "SUITE", () => scene.nextAct());
+    add(300, 200 + E, "MENU", () => scene.scene.start("menu", { save: scene.save }));
+    add(240, 188 + E, "REPRENDRE", () => { scene.mode = "play"; });
+    add(240, 214 + E, "QUITTER", () => scene.scene.start("menu", { save: scene.save }));
   }
 
   draw(scene, paused) {
@@ -1635,7 +1639,7 @@ class Hud {
       const gap = 4;
       const total = n * w + (n - 1) * gap;
       const x0 = 240 - total / 2;
-      const y = 248;
+      const y = 248 + VIEW_EXTRA;
       this.bossLabel.setText(`DR. EGGMAN  ${Math.max(0, b.hp)}/${n}`);
       this.g.fillStyle(0x041018, 0.75);
       this.g.fillRect(x0 - 6, y - 16, total + 12, 30);

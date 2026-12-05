@@ -1,7 +1,23 @@
 /** Gameplay numbers. Change these to retune the game without hunting through systems. */
 
 export const VIEW_W = 480;
-export const VIEW_H = 270;
+/** Height the menus and HUD were laid out for (16:9). */
+export const BASE_VIEW_H = 270;
+/**
+ * The game is always 480 wide; its height follows the screen when the page opens, so a 4:3 iPad
+ * (Pro included) is filled top to bottom instead of showing black bands: 270 (16:9) up to 360 (4:3).
+ */
+export const VIEW_H = screenViewHeight();
+/** Extra height compared with the 16:9 layout (0 on a wide screen). */
+export const VIEW_EXTRA = VIEW_H - BASE_VIEW_H;
+
+function screenViewHeight() {
+  if (typeof window === "undefined") return BASE_VIEW_H;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (!w || !h) return BASE_VIEW_H;
+  return Math.max(BASE_VIEW_H, Math.min(360, Math.round((480 * h) / w / 2) * 2));
+}
 
 export const SCORE = {
   enemy: 100,

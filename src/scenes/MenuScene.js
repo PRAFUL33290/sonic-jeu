@@ -1,4 +1,15 @@
-import { ACHIEVEMENTS, CHARACTERS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, DIFFICULTY, ZONES, newRun } from "../gameConfig.js";
+import { ACHIEVEMENTS, CHARACTERS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, DIFFICULTY, VIEW_EXTRA, VIEW_H, ZONES, newRun } from "../gameConfig.js";
+
+/**
+ * Menus are laid out on 480 x 270 (16:9). On a taller screen (iPad) they stay centred and the
+ * picture behind them is stretched over the whole screen, dimmed, so there are no black bands.
+ */
+function centreLayout(scene, imageKey) {
+  scene.cameras.main.setScroll(0, -VIEW_EXTRA / 2);
+  if (!VIEW_EXTRA || !imageKey || !scene.textures.exists(imageKey)) return null;
+  const k = VIEW_H / 270;
+  return scene.add.image(240, 135, imageKey, "__BASE").setDisplaySize(480 * k, 270 * k).setTint(0x8090a8);
+}
 import { getAudio } from "../managers/AudioManager.js";
 import { formatKeyLabel, hookKeyboard } from "../managers/InputManager.js";
 import { SaveManager } from "../managers/SaveManager.js";
@@ -19,6 +30,7 @@ export class MenuScene extends Phaser.Scene {
     this.rebind = null;
     this.rebindPlayer = 1;
     this.nodes = [];
+    this.titleBack = centreLayout(this, "title");
     if (this.textures.exists("title")) {
       this.titleImg = this.add.image(240, 135, "title", "__BASE").setDisplaySize(480, 270);
     }
@@ -36,8 +48,10 @@ export class MenuScene extends Phaser.Scene {
     const g = this.subBg;
     g.clear();
     // Retro Sonic sky gradient
+    const top = -VIEW_EXTRA / 2;
+    const bottom = 270 + VIEW_EXTRA / 2;
     g.fillGradientStyle(0x071b48, 0x071b48, 0x12479c, 0x12479c, 1);
-    g.fillRect(0, 0, 480, 270);
+    g.fillRect(0, top, 480, bottom - top);
     // Subtle retro pixel stars / rings in upper sky
     g.fillStyle(0x88ccff, 0.45);
     for (let i = 0; i < 28; i++) {
@@ -51,7 +65,7 @@ export class MenuScene extends Phaser.Scene {
     g.fillRect(0, groundY, 480, 5);
     g.fillStyle(0x52e048, 1);
     g.fillRect(0, groundY, 480, 2);
-    for (let y = groundY + 5; y < 270; y += 8) {
+    for (let y = groundY + 5; y < bottom; y += 8) {
       for (let x = 0; x < 480; x += 8) {
         const light = (((x / 8) | 0) + (((y - groundY - 5) / 8) | 0)) % 2 === 0;
         g.fillStyle(light ? 0xc46b20 : 0x7c370e, 1);
@@ -110,6 +124,7 @@ export class MenuScene extends Phaser.Scene {
     const isMain = this.page === "main";
     if (this.subBg) this.subBg.setVisible(!isMain);
     if (this.titleImg) this.titleImg.setVisible(isMain);
+    if (this.titleBack) this.titleBack.setVisible(isMain);
 
     if (isMain) {
       const nPlayers = s.settings.players || 2;
@@ -364,6 +379,7 @@ export class GameOverScene extends Phaser.Scene {
   }
 
   create(data) {
+    centreLayout(this, "gameover");
     this.add.image(240, 135, "gameover").setDisplaySize(480, 270);
     const again = this.add.text(150, 230, "RECOMMENCER", {
       fontFamily: "monospace", fontSize: "12px", color: "#ffe14a", backgroundColor: "#102033", padding: { x: 6, y: 4 },

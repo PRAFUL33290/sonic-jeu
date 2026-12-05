@@ -5,10 +5,10 @@ import { CharacterController } from "./CharacterController.js";
 const SUPER_HOLD = 0.22;
 /** Seconds of holding F to reach the full Super Saiyan aura. */
 const AURA_CHARGE_TIME = 1.1;
-/** F still held this long (seconds) after the aura is full: the ground starts to shake. */
-const QUAKE_DELAY = 3;
-/** Seconds of shaking to reach the strongest earthquake. */
-const QUAKE_RAMP = 6;
+/** Seconds of holding F (transformed) to go from a light tremor to the strongest earthquake. */
+const QUAKE_RAMP = 8;
+/** Each tap on R pushes Sonic up this fast (px/s): tapping R again and again climbs, no need for Z. */
+const FLAP_VY = 300;
 /** Super Sonic attack (F + G): length, time between two warps. */
 const STORM_TIME = 4;
 const STORM_HOP_MIN = 0.07;
@@ -345,6 +345,12 @@ export class SonicController extends CharacterController {
       ctx.fx?.("spark", b.x, b.y, 8, 0xffe14a);
       ctx.audio.airDash?.();
     }
+    // Every new press of R pushes him up: tap R again and again to climb (letting go = normal fall).
+    if (input.flyPressed) {
+      b.vy = Math.min(b.vy, -FLAP_VY);
+      this.flyLiftT = Math.max(this.flyLiftT || 0, 0.15);
+      this.hoverY = null;
+    }
     if (b.grounded) {
       // Down into the floor = land and run. Otherwise (e.g. the transformation pinned him) lift off again.
       if (input.down) {
@@ -404,16 +410,16 @@ export class SonicController extends CharacterController {
   }
 
   /**
-   * F held well past the full aura: the earth shakes, gently at first, then harder and harder
+   * F held (Sonic transformed): the earth shakes right away, gently at first, then harder and harder
    * the longer F stays down. Letting go calms it within about half a second.
    * GameScene reads quakeLevel (0..1) to shake the camera, raise dust and rumble.
    */
   updateQuake(dt, ctx) {
-    const charging = this.auraPowering && this.auraCharge >= 1;
+    const charging = this.auraPowering;
     this.quakeT = charging ? this.quakeT + dt : Math.max(0, this.quakeT - dt * QUAKE_RAMP * 2);
     const was = this.quakeLevel;
-    this.quakeLevel = Math.max(0, Math.min(1, (this.quakeT - QUAKE_DELAY) / QUAKE_RAMP));
-    if (charging && was === 0 && this.quakeLevel > 0) ctx.toast?.("LA TERRE TREMBLE !");
+    this.quakeLevel = Math.max(0, Math.min(1, this.quakeT / QUAKE_RAMP));
+    if (charging && was < 0.35 && this.quakeLevel >= 0.35) ctx.toast?.("LA TERRE TREMBLE !");
     if (charging && was < 1 && this.quakeLevel >= 1) ctx.toast?.("SÉISME MAXIMUM !");
   }
 
