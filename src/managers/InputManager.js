@@ -11,6 +11,8 @@ const edges = { jump: false, power: false, transform: false, super: false, telep
 const pressed = new Set();
 const codeToKey = new Map();
 let keyboardHooked = false;
+/** True right after a dead key (` on AZERTY): the next key may type an accented letter. */
+let afterDeadKey = false;
 
 export function hookKeyboard() {
   if (keyboardHooked || typeof window === "undefined") return;
@@ -19,8 +21,10 @@ export function hookKeyboard() {
     if (!e.code) return;
     if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
     pressed.add(e.code);
-    if (e.key && e.key.length === 1) {
-      const kt = `key:${e.key.toLowerCase()}`;
+    const typed = typedKey(e.key, afterDeadKey);
+    afterDeadKey = e.key === "Dead";
+    if (typed) {
+      const kt = `key:${typed}`;
       pressed.add(kt);
       codeToKey.set(e.code, kt);
     }
@@ -34,14 +38,27 @@ export function hookKeyboard() {
         codeToKey.delete(e.code);
       }
     }
-    if (e.key && e.key.length === 1) {
-      pressed.delete(`key:${e.key.toLowerCase()}`);
-    }
+    const typed = typedKey(e.key, false);
+    if (typed) pressed.delete(`key:${typed}`);
   });
   window.addEventListener("blur", () => {
     pressed.clear();
     codeToKey.clear();
   });
+}
+
+/**
+ * The letter a key types, without accents. On an AZERTY keyboard ` is a "dead key": the next key
+ * then types an accented letter (E gives è) or two characters ("`q"). Both count as the plain key,
+ * so pressing ` for Tails never swallows the next key of player 1.
+ */
+function typedKey(key, afterDead) {
+  if (!key || key === "Dead") return null;
+  let k = key;
+  if (afterDead && k.length === 2 && "`^¨´~".includes(k[0])) k = k.slice(1);
+  if (k.length !== 1) return null;
+  if (afterDead) k = k.normalize("NFD").replace(/[\u0300-\u036f]/g, "") || k;
+  return k.toLowerCase();
 }
 
 export function isCodeDown(code) {
@@ -61,6 +78,7 @@ export function formatKeyLabel(code) {
     Enter: "Entrée",
     ShiftLeft: "Shift G",
     ShiftRight: "Shift D",
+    Backslash: "`",
     ControlRight: "Ctrl D",
     Numpad0: "Pav. 0",
     Numpad1: "Pav. 1",

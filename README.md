@@ -36,7 +36,7 @@ Appuie sur la touche de saut en l’air pour te relancer, même si tu viens de t
 | Accroupi | S | ↓ | K | ▼ | Bas |
 | Pouvoir | E (ou X, Maj gauche) | Entrée | O (ou Pavé 7) | B | B |
 | Vitesse (Sonic) | C | Pavé 1 | P | C | Y |
-| Transformation (Super / Dark) | F | Pavé 2 | M | ★ | X |
+| Transformation (Super / Dark) | F | `` ` `` (au-dessus de Maj droite, ou Pavé 2) | M | ★ | X |
 | Téléportation (Sonic et Dark Tails) | G ou Espace + direction | Pavé 3 + direction | N + direction | T + croix | RB + stick |
 | Pause | Échap | Échap | Échap | II | Start |
 
@@ -46,6 +46,8 @@ Sonic a deux touches bien distinctes :
   - Maintenu au sol : Sonic se roule en boule et tourne sur place, de plus en plus vite.
   - C + gauche ou droite : il fonce à toute allure, tant que les deux touches sont tenues.
 - **Super (F par défaut) = Super Sonic.** Une touche à elle, réassignable dans Commandes. Sonic devient jaune, entouré d'une aura dorée, plus rapide et invulnérable. Sans condition ni coût en anneaux : un nouvel appui le ramène à la normale. **F maintenu** fait monter l'aura Super Saiyan (`assets/effects/aura_super_saiyan.png`) : elle sort du sol, grandit pendant environ 1 s puis reste à pleine puissance, avec un grondement d'énergie, des étincelles, des éclairs et une petite secousse. Elle grandit en hauteur (environ 4 fois la taille de Sonic). On entend le grondement « aura huge energy release » du dossier DragonBallZ (`assets/sfx/power_roar.wav`). Pour y ajouter un vrai cri, dépose `assets/sfx/scream.wav`. Une fois chargée, elle donne un bonus de vitesse en plus de Super (+30 % de vitesse max, +40 % d'accélération), qui s'arrête quand elle retombe. Elle retombe au relâchement, et Sonic reste Super.
+- **F maintenu encore plus longtemps = séisme.** Une fois l'aura chargée, si tu gardes F appuyé, la terre se met à trembler : doucement au début (après environ 0,8 s), puis de plus en plus fort, jusqu'au séisme maximum après environ 7 s de plus. L'écran tremble, de la poussière saute du sol et un grondement monte. Relâcher F calme tout en une demi-seconde.
+- **F + G (ou F + Espace) = attaque Super Sonic.** Appuie sur les deux ensemble (l'ordre ne compte pas). Sonic devient Super s'il ne l'est pas, puis se téléporte au hasard dans tous les sens pendant 4 secondes autour de l'endroit où il était, souvent droit sur les robots proches. Chaque robot sur son trajet est détruit (Eggman perd une vie s'il est traversé). La terre tremble un peu et des éclairs jaillissent partout sur l'écran. À la fin, il revient à son point de départ. Il faut attendre un peu plus d'une seconde avant de la relancer. Manette : X + RB. Tactile : ★ + T.
 - **Maintiens R (Vol) pour voler.** Réassignable dans Commandes (J2 : Num . / J3 : Y / manette : LB). Sonic ne se transforme pas : s'il est normal, il reste bleu et vole entouré de flammes bleues (408 px/s), qui montent plus haut quand il va vite. Il prend les poses de vol de Super Sonic, recolorées en bleu. En Super Sonic, il vole à 480 px/s, et à plus de 600 px/s quand l'aura F est chargée. Il décolle, puis vole librement dans les 8 directions avec les touches de déplacement. Sans direction, il plane sur place. Bas contre le sol le fait atterrir. Relâcher R le fait retomber normalement.
 - **Maintiens G ou Espace et choisis une direction pour te téléporter.** Sonic réapparaît jusqu’à 120 px plus loin, diagonales comprises. En Super Sonic, la portée passe à 280 px et des traits dorés persistent au point de départ. Change de direction ou relâche puis réappuie pour repartir immédiatement, même pendant l’animation d’arrivée. Le trajet s’arrête devant le sol, les murs et les plateformes abordées par le dessus.
 - **E = attaque.**
@@ -68,7 +70,7 @@ Comme Sonic, Tails et Knuckles ont chacun deux pouvoirs spéciaux, sur les même
 
 - **Tails**
   - **C maintenu = Tornade.** Ses deux queues tournent comme une hélice : les anneaux autour de lui sont attirés, les robots trop proches sont détruits. Il avance moins vite pendant ce temps.
-  - **F = Dark Tails.** Tails se transforme en cinq poses, devient plus rapide et invulnérable, et vole sans limite de temps. Un nouvel appui le ramène à la normale.
+  - **F = Dark Tails** (`` ` `` pour le joueur 2, la touche juste au-dessus de Maj droite sur un clavier iPad AZERTY). Tails se transforme en cinq poses, devient plus rapide et invulnérable, et vole sans limite de temps. Un nouvel appui le ramène à la normale.
   - **C + F en forme Dark = Super Dark Tails.** Refais la combinaison pour revenir à Dark Tails. En forme Dark, C déclenche une attaque sombre avec entaille et orbe. Maintiens G ou Espace et choisis une direction pour te téléporter.
 - **Knuckles**
   - **C = Séisme.** Au sol, il frappe le sol : les robots autour sont détruits, les rochers proches cassent et les coéquipiers à côté sont soulevés. En l'air, il plonge tout droit puis déclenche le séisme en touchant le sol.

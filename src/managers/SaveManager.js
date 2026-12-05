@@ -1,4 +1,4 @@
-import { DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, KEYS_VERSION } from "../gameConfig.js";
+import { BACKTICK_KEYS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, KEYS_VERSION } from "../gameConfig.js";
 
 const KEY = "sonic-retro-adventure-v1";
 
@@ -65,6 +65,7 @@ export class SaveManager {
       const k = this.data.settings[name];
       if (k && (!k.fly || !k.fly.length)) k.fly = [...defaults.fly];
     }
+    if (savedKeysVersion < 10) this.addBacktickSuper();
     if (savedKeysVersion < KEYS_VERSION) {
       this.reserveSpaceForTeleport();
       this.data.settings.keysVersion = KEYS_VERSION;
@@ -96,6 +97,19 @@ export class SaveManager {
     // Numpad0 was both J2 jump and J3 power.
     const p3 = this.data.settings.keysP3;
     if (p3.power && p3.power.length > 1) p3.power = p3.power.filter((code) => code !== "Numpad0");
+  }
+
+  /** v10: the ` key becomes player 2's transformation key (no numeric keypad on an iPad keyboard). */
+  addBacktickSuper() {
+    const { keys, keysP2, keysP3 } = this.data.settings;
+    for (const bindings of [keys, keysP2, keysP3]) {
+      for (const [action, codes] of Object.entries(bindings || {})) {
+        if (bindings === keysP2 && action === "super") continue;
+        if (Array.isArray(codes)) bindings[action] = codes.filter((code) => !BACKTICK_KEYS.includes(code));
+      }
+    }
+    const current = (keysP2.super || []).filter((code) => !BACKTICK_KEYS.includes(code));
+    keysP2.super = [...BACKTICK_KEYS, ...current];
   }
 
   reserveSpaceForTeleport() {

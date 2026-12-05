@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, DIFFICULTY, SCORE, SECRETS, TIME_MAX, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
+import { ACHIEVEMENTS, DIFFICULTY, SCORE, SECRETS, TIME_MAX, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
 import { KnucklesController } from "../characters/KnucklesController.js";
 import { SonicController } from "../characters/SonicController.js";
 import { TailsController } from "../characters/TailsController.js";
@@ -325,6 +325,9 @@ export class GameScene extends Phaser.Scene {
       quake: (who, radius, impact) => this.quake(who, radius, impact),
       knucklesFx: (who, action) => this.knucklesFx(who, action),
       teleportFx: (who, origin, destination) => this.teleportFx(who, origin, destination),
+      targetsNear: (x, y, r) => this.targetsNear(x, y, r),
+      stormStrike: (who, origin, destination) => this.stormStrike(who, origin, destination),
+      stormFx: (who, phase) => this.stormFx(who, phase),
       bounds: {
         minX: this.bossLocked && this.level.cameraLock ? this.level.cameraLock.x + 28 : 16,
         maxX: this.bossLocked && this.level.cameraLock
@@ -414,6 +417,113 @@ export class GameScene extends Phaser.Scene {
     if (d >= radius) return robot;
     if (robot && Math.hypot(robot.x - x, robot.y - 12 - y) < d) return robot;
     return t;
+  }
+
+  /** Every live robot within `radius`, plus Dr. Eggman when he is in play (Super Sonic attack). */
+  targetsNear(x, y, radius) {
+    const list = this.enemies.enemies.filter((e) => e.alive && Math.hypot(e.x - x, e.y - 12 - y) < radius);
+    if (this.bossInPlay()) {
+      const t = this.boss.target;
+      if (Math.hypot(t.x - x, t.y - 12 - y) < radius + 40) list.push(t);
+    }
+    return list;
+  }
+
+  /** Super Sonic attack: each warp destroys every robot close to its path. (Eggman: see teleportFx.) */
+  stormStrike(who, origin, destination) {
+    const ax = origin.x;
+    const ay = origin.y - 14;
+    const vx = destination.x - ax;
+    const vy = destination.y - 14 - ay;
+    const len2 = vx * vx + vy * vy || 1;
+    for (const e of this.enemies.enemies) {
+      if (!e.alive) continue;
+      const ex = e.x;
+      const ey = e.y - 12;
+      const t = Math.max(0, Math.min(1, ((ex - ax) * vx + (ey - ay) * vy) / len2));
+      if (Math.hypot(ax + vx * t - ex, ay + vy * t - ey) < 28) {
+        this.defeatEnemy(e, false, who);
+        this.spawnFx("spark", ex, ey, 10, 0xfff27a);
+      }
+    }
+  }
+
+  /** Super Sonic attack: a golden flash and a thunder clap when it starts, one more when it ends. */
+  stormFx(who, phase) {
+    const b = who.body;
+    if (phase === "start") {
+      this.cameras.main.flash(180, 255, 240, 150);
+      this.audio.shock();
+      this.spawnFx("spark", b.x, b.y - 16, 24, 0xfff27a);
+      who.stormBoltT = 0;
+      who.stormThunderT = 0.4;
+    } else {
+      this.cameras.main.flash(120, 255, 250, 200);
+      this.audio.shock();
+      this.spawnFx("spark", b.x, b.y - 16, 18, 0xffffff);
+    }
+  }
+
+  /**
+   * Every frame: the ground shakes (camera, dust, rumble) as much as the strongest source asks.
+   * - Sonic holding F long after a full aura: quakeLevel 0 -> 1, gentle at first, then harder.
+   * - The Super Sonic attack: a light shake, and lightning flashing all over the screen.
+   */
+  updateQuakeFx(dt) {
+    let level = 0;
+    for (const pl of this.players) {
+      if (pl.dead) continue;
+      if (pl.quakeLevel > 0) level = Math.max(level, 0.08 + 0.92 * pl.quakeLevel);
+      if (pl.storm) {
+        level = Math.max(level, 0.22);
+        this.stormBolts(pl, dt);
+      }
+    }
+    if (level <= 0) {
+      this.rumbleT = 0;
+      return;
+    }
+    const cam = this.cameras.main;
+    // Gentle at first (about 1 px), strongest about 11 px.
+    cam.shake(120, 0.002 + 0.021 * level ** 1.4, true);
+    // Dust jumps off the ground across the screen; more and more of it as the quake grows.
+    if (Math.random() < dt * (3 + 40 * level)) {
+      const x = cam.scrollX + Math.random() * VIEW_W;
+      const ground = this.levelMgr.world.ground(x, cam.scrollY + VIEW_H * 0.3, VIEW_H, 0);
+      if (ground) this.spawnFx("dust", x, ground.y, 1 + Math.round(3 * level));
+    }
+    // Low rumble, more often and louder as it grows.
+    this.rumbleT = (this.rumbleT || 0) - dt;
+    if (this.rumbleT <= 0) {
+      this.audio.rumble?.(level);
+      this.rumbleT = 0.42 - 0.24 * level;
+    }
+  }
+
+  /** Lightning everywhere on screen during the Super Sonic attack (gold arcs and long bolts, some blue). */
+  stormBolts(pl, dt) {
+    const cam = this.cameras.main;
+    pl.stormBoltT = (pl.stormBoltT || 0) - dt;
+    while (pl.stormBoltT <= 0) {
+      pl.stormBoltT += 0.035 + Math.random() * 0.05;
+      const spot = { x: cam.scrollX + Math.random() * VIEW_W, y: cam.scrollY + 10 + Math.random() * (VIEW_H - 20) };
+      const blue = Math.random() < 0.25;
+      if (Math.random() < 0.6) {
+        this.playEffectSprite(spot, blue ? "tpLightning:trail" : "superLightning:trail", 0.5)
+          ?.setRotation(Math.random() * Math.PI * 2).setScale(1.2 + Math.random() * 2.2, 1)
+          .setAlpha(0.9).setBlendMode(Phaser.BlendModes.ADD);
+      } else {
+        this.playEffectSprite(spot, "superLightning:arc", 0.5)
+          ?.setRotation(Math.random() * Math.PI * 2).setScale(0.6 + Math.random() * 0.7)
+          .setFlipX(Math.random() < 0.5).setBlendMode(Phaser.BlendModes.ADD);
+      }
+    }
+    pl.stormThunderT = (pl.stormThunderT || 0) - dt;
+    if (pl.stormThunderT <= 0) {
+      pl.stormThunderT = 0.55 + Math.random() * 0.4;
+      this.audio.thunder?.();
+      cam.flash(60, 255, 245, 190);
+    }
   }
 
   /** One hit on Dr. Eggman, whatever the attack. Returns true if it counted. */
@@ -1042,6 +1152,7 @@ export class GameScene extends Phaser.Scene {
     this.bgs.forEach((s) => {
       s.tilePositionX = this.cameras.main.scrollX * (s.parallax || 0.1);
     });
+    this.updateQuakeFx(dt);
     this.updateFx(dt);
     if (this.noticeT > 0) this.noticeT -= dt;
     this.hud.draw(this, false);
