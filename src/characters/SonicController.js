@@ -6,15 +6,17 @@ const SUPER_HOLD = 0.22;
 /** Seconds of holding F to reach the full Super Saiyan aura. */
 const AURA_CHARGE_TIME = 1.1;
 /** F still held this long (seconds) after the aura is full: the ground starts to shake. */
-const QUAKE_DELAY = 0.8;
+const QUAKE_DELAY = 3;
 /** Seconds of shaking to reach the strongest earthquake. */
-const QUAKE_RAMP = 7;
-/** Super Sonic attack (F + G): length, time between two warps, reach around the start point. */
+const QUAKE_RAMP = 6;
+/** Super Sonic attack (F + G): length, time between two warps. */
 const STORM_TIME = 4;
 const STORM_HOP_MIN = 0.07;
 const STORM_HOP_MAX = 0.14;
-const STORM_RANGE = 210;
 const STORM_COOLDOWN = 1.2;
+/** Lightning punch (E): time between two punches while E is held, and how long the punch pose lasts. */
+const PUNCH_COOLDOWN = 0.2;
+const PUNCH_POSE = 0.18;
 
 export class SonicController extends CharacterController {
   constructor(body, sprite) {
@@ -41,6 +43,10 @@ export class SonicController extends CharacterController {
     /** Super Sonic attack (F + G): null, or { t, hop, anchor, count }. */
     this.storm = null;
     this.stormCd = 0;
+    /** Lightning punch (E): pose timer, cooldown, and which fist (alternates). */
+    this.punchT = 0;
+    this.punchCd = 0;
+    this.punchSide = 0;
   }
 
   before(dt, input, ctx) {
@@ -83,6 +89,8 @@ export class SonicController extends CharacterController {
     this.updateQuake(dt, ctx);
     if (this.shockCd > 0) this.shockCd -= dt;
     if (this.shockT > 0) this.shockT -= dt;
+    if (this.punchT > 0) this.punchT -= dt;
+    if (this.punchCd > 0) this.punchCd -= dt;
     if (this.tryTeleport(input, ctx)) {
       if (this.homing) this.stopHoming();
       this.turbo = null;
@@ -94,38 +102,24 @@ export class SonicController extends CharacterController {
     // C = speed: spin on the spot / dash (updateTurbo).
     if (this.updateTurbo(dt, input, ctx)) return;
 
-    // E = attack. In the air next to Tails: team flight.
+    // E in the air next to Tails: team flight.
     if (input.powerPressed && !this.dead && !b.grounded && ctx.tryPairFly?.(this)) {
       return;
     }
 
-    if (b.grounded && input.powerPressed && !this.dead && this.shockCd <= 0) {
-      // Shock wave: a quick spin that blasts every robot close by and gives teammates a turbo.
-      this.shockCd = 0.7;
-      this.shockT = 0.35;
-      this.iframe = Math.max(this.iframe, 0.35);
-      ctx.shockwave?.(this, 72);
-      ctx.teamBoost?.(this);
+    // E = lightning punch: a bolt flies from Sonic's fist and destroys the robots it meets.
+    // Holding E keeps punching, one fist then the other.
+    if (input.power && !this.dead && this.hurtLock <= 0 && this.punchCd <= 0 && b.mode !== "loop") {
+      this.punchCd = PUNCH_COOLDOWN;
+      this.punchT = PUNCH_POSE;
+      this.punchSide = 1 - this.punchSide;
+      if (input.right && !input.left) b.facing = 1;
+      else if (input.left && !input.right) b.facing = -1;
+      b.rolling = false;
+      ctx.lightningPunch?.(this);
     }
     b.crouchLock = b.grounded && input.down && Math.abs(b.gsp) < 30 && !b.rolling;
     this.charging = false;
-
-    if (!b.grounded && input.powerPressed && !this.homing && b.mode !== "loop") {
-      b.rolling = true;
-      const target = ctx.nearestEnemy(b.x, b.y, 130);
-      if (target) {
-        this.homing = target;
-        this.homingT = 0;
-        ctx.audio.homing();
-        ctx.fx?.("spark", b.x, b.y - 12, 8, 0x66e8ff);
-      } else {
-        // Air Spin Burst forward if no enemy nearby!
-        const dir = input.right ? 1 : input.left ? -1 : b.facing || 1;
-        b.vx = dir * Math.max(Math.abs(b.vx), 280);
-        ctx.audio.airDash();
-        ctx.fx?.("spark", b.x, b.y - 12, 6, 0x66e8ff);
-      }
-    }
     if (this.homing && this.homing.alive) {
       this.homingT += dt;
       const dx = this.homing.x - b.x;
@@ -231,7 +225,7 @@ export class SonicController extends CharacterController {
 
   /** Homing attack and shock wave go straight to their own animation. */
   noTransition() {
-    return this.state === "tpIn" || !!this.homing || this.shockT > 0 || !!this.storm;
+    return this.state === "tpIn" || !!this.homing || this.shockT > 0 || !!this.storm || this.punchT > 0;
   }
 
   get teleportDistance() {
@@ -240,6 +234,8 @@ export class SonicController extends CharacterController {
 
   pickState(input) {
     if (this.storm && !this.dead) return this.actionPlaying("tpIn") ? "tpIn" : "fall";
+    // Lightning punch: the fist-forward pose (Super Sonic's dash pose, blue when he is not Super).
+    if (this.punchT > 0 && !this.dead && this.hurtLock <= 0 && !this.flying && this.turbo !== "spin") return "homing";
     if (!this.dead && this.hurtLock <= 0 && this.actionPlaying("tpIn")) return "tpIn";
     if (!this.dead && this.superOn && this.actionPlaying("transform")) return "transform";
     // Charging on the spot: the spin-dash ball, its glow growing (blue, not yellow, until he dashes).
@@ -385,7 +381,7 @@ export class SonicController extends CharacterController {
 
   /** Blue Sonic flying uses the recoloured Super Sonic poses (see CharacterController.setState). */
   bluePose() {
-    return !!this.flying && !this.superOn;
+    return (!!this.flying || !!this.storm || this.punchT > 0) && !this.superOn;
   }
 
   stopFlight() {
@@ -411,14 +407,14 @@ export class SonicController extends CharacterController {
   }
 
   /**
-   * F + G: the Super Sonic attack. Sonic turns Super (if he is not already) and warps at random in
-   * every direction around where he stood, for 4 seconds, striking every robot on his path.
-   * The ground shakes a little and lightning flashes all over the screen (GameScene.updateQuakeFx).
-   * The last warp brings him back where he started, so he never ends up above a pit.
+   * F + G: the Super Sonic attack. Sonic warps at random all over the screen for 4 seconds, always
+   * coming back through the middle of it, and strikes every robot on his path. He keeps his form:
+   * blue Sonic stays blue (blue lightning), Super Sonic stays gold.
+   * The camera holds still meanwhile, the ground shakes a little and lightning flashes everywhere
+   * (GameScene.updateQuakeFx). The last warp brings him back where he started.
    */
   startStorm(input, ctx) {
     const b = this.body;
-    if (!this.superOn) this.trySuper(ctx);
     if (this.flying) this.stopFlight();
     if (this.homing) this.stopHoming();
     this.turbo = null;
@@ -434,7 +430,10 @@ export class SonicController extends CharacterController {
       t: STORM_TIME,
       hop: 0.12,
       count: 0,
+      fails: 0,
       anchor: { x: b.x, y: b.y, grounded: b.grounded },
+      // Middle of the screen: every warp starts from it, so the attack stays centred.
+      center: ctx.screenCenter?.() || { x: b.x, y: b.y - 40 },
     };
     input.teleport = input.teleportPressed = false;
     ctx.toast?.("ATTAQUE SUPER SONIC !");
@@ -465,6 +464,7 @@ export class SonicController extends CharacterController {
     if (s.hop > 0) return;
     const spot = this.stormSpot(ctx);
     if (!spot) {
+      s.fails += 1;
       s.hop = 0.02;
       return;
     }
@@ -472,22 +472,33 @@ export class SonicController extends CharacterController {
     s.hop = STORM_HOP_MIN + Math.random() * (STORM_HOP_MAX - STORM_HOP_MIN);
   }
 
-  /** Next warp: often straight onto a robot (or Eggman) close by, otherwise anywhere around the start point. */
+  /**
+   * Next warp, always swept from the middle of the screen: about a third close to the middle,
+   * a third straight onto a robot (or Eggman) on screen, the rest anywhere on the screen.
+   * If the middle of the screen is inside a wall, the warps start from where Sonic stood instead.
+   */
   stormSpot(ctx) {
-    const { anchor } = this.storm;
-    const targets = ctx.targetsNear?.(anchor.x, anchor.y, STORM_RANGE + 60) || [];
-    const from = { x: anchor.x, y: anchor.y - 20, grounded: false };
-    if (targets.length && Math.random() < 0.55) {
+    const { anchor, center } = this.storm;
+    const from = this.storm.fails > 6
+      ? { x: anchor.x, y: anchor.y - 20, grounded: false }
+      : { x: center.x, y: center.y, grounded: false };
+    const roll = Math.random();
+    if (roll < 0.35) {
+      const angle = Math.random() * Math.PI * 2;
+      return this.sweepSpot(from, Math.cos(angle), Math.sin(angle), 8 + Math.random() * 50, ctx);
+    }
+    const targets = roll < 0.7 ? ctx.targetsNear?.(center.x, center.y, 260) || [] : [];
+    if (targets.length) {
       const t = targets[Math.floor(Math.random() * targets.length)];
       const dx = t.x - from.x;
       const dy = t.y - 6 - from.y;
       const d = Math.hypot(dx, dy);
-      if (d > 4) return this.sweepSpot(from, dx, dy, Math.min(d + 14, STORM_RANGE + 60), ctx);
+      if (d > 4) return this.sweepSpot(from, dx, dy, d + 14, ctx);
     }
-    const angle = Math.random() * Math.PI * 2;
-    const reach = 50 + Math.random() * (STORM_RANGE - 50);
-    // Vertical warps are flattened a little so Sonic stays on screen.
-    return this.sweepSpot(from, Math.cos(angle), Math.sin(angle) * 0.7, reach, ctx);
+    // Anywhere on the screen (480 x 270), keeping clear of its edges.
+    const dx = (Math.random() - 0.5) * 400;
+    const dy = (Math.random() - 0.5) * 200;
+    return this.sweepSpot(from, dx, dy, Math.hypot(dx, dy), ctx);
   }
 
   stormWarp(spot, ctx) {
