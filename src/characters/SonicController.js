@@ -65,6 +65,8 @@ export class SonicController extends CharacterController {
 
   before(dt, input, ctx) {
     const b = this.body;
+    // The flight charge responds to the held actions, including after a pause has consumed their press edges.
+    const flightCharge = input.fly && input.super && input.power && !this.dead;
     if (this.stormCd > 0) this.stormCd -= dt;
     if (this.freshSuperT > 0) this.freshSuperT -= dt;
     // F + G (or Space) together: the Super Sonic attack. Either key can be pressed second.
@@ -87,6 +89,11 @@ export class SonicController extends CharacterController {
         this.trySuper(ctx);
         this.freshSuperT = STORM_F_WINDOW;
       }
+    }
+    if (flightCharge) {
+      if (!this.superOn) this.trySuper(ctx);
+      this.superHoldT = Math.max(this.superHoldT ?? 0, SUPER_HOLD);
+      this.superTapOff = false;
     }
     if (input.super && !this.dead && this.superHoldT !== null) {
       this.superHoldT += dt;
@@ -122,9 +129,9 @@ export class SonicController extends CharacterController {
       return;
     }
     // E = lightning punch, in every situation: standing, running, jumping, flying (R), dashing (C).
-    this.tryPunch(dt, input, ctx);
-    // R held = flight (Super Sonic; turns him Super if he is not yet).
-    if (this.updateFlight(dt, input, ctx)) return;
+    this.tryPunch(dt, input, ctx, flightCharge);
+    // R held = flight. The combined charge can lift off even without a new R press.
+    if (this.updateFlight(dt, input, ctx, flightCharge)) return;
     // C = speed: spin on the spot / dash (updateTurbo).
     if (this.updateTurbo(dt, input, ctx)) return;
 
@@ -178,7 +185,7 @@ export class SonicController extends CharacterController {
    * until E is let go, then it is fired and hits very hard (see GameScene.kameFire).
    * Works whatever else he is doing (flying with R, dashing with C, jumping...).
    */
-  tryPunch(dt, input, ctx) {
+  tryPunch(dt, input, ctx, flightCharge) {
     const b = this.body;
     const blocked = this.dead || this.hurtLock > 0 || b.mode === "loop";
     if (this.kame) {
@@ -207,7 +214,7 @@ export class SonicController extends CharacterController {
     }
     if (!input.power) this.eHeldT = 0;
     if (blocked || !(input.power || input.powerPressed)) return;
-    if (input.powerPressed) {
+    if (input.powerPressed && !flightCharge) {
       this.eHeldT = 0;
       // A new tap punches at once (only PUNCH_TAP_GAP between two).
       if (this.punchCd <= PUNCH_COOLDOWN - PUNCH_TAP_GAP) {
@@ -222,7 +229,7 @@ export class SonicController extends CharacterController {
     }
     // Still held: start the Kamehameha.
     this.eHeldT += dt;
-    if (this.eHeldT >= KAME_HOLD) {
+    if (flightCharge || this.eHeldT >= KAME_HOLD) {
       this.kame = { t: 0, charge: 0 };
       ctx.kameStart?.(this);
     }
@@ -388,7 +395,7 @@ export class SonicController extends CharacterController {
    * From the ground he takes off on the press (or with Up). Down into the floor lands him; he then
    * runs until Up or a new press. Letting go drops him back to a normal fall.
    */
-  updateFlight(dt, input, ctx) {
+  updateFlight(dt, input, ctx, flightCharge) {
     const b = this.body;
     const wasFlying = this.flying;
     if (this.dead || !input.fly) {
@@ -396,7 +403,7 @@ export class SonicController extends CharacterController {
       return false;
     }
     if (!wasFlying) {
-      const takeOff = input.flyPressed || input.up || !b.grounded;
+      const takeOff = flightCharge || input.flyPressed || input.up || !b.grounded;
       if (!takeOff) return false;
       this.flying = true;
       this.turbo = null;
