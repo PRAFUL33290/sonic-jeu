@@ -357,6 +357,7 @@ export class GameScene extends Phaser.Scene {
       tryPairFly: (rider) => this.tryPairFly(rider),
       teamBoost: (sonic) => this.teamBoost(sonic),
       teamLaunch: (knuckles) => this.teamLaunch(knuckles),
+      tailsThrow: (tails, input) => this.tailsThrow(tails, input),
       riderInput: (tails) => {
         const idx = this.players.findIndex((p) => p.carriedBy === tails);
         return idx >= 0 ? this.lastInputs?.[idx] : null;
@@ -1313,6 +1314,41 @@ export class GameScene extends Phaser.Scene {
       this.cameras.main.shake(90, 0.007);
       this.toast("SUPER LANCER !");
     }
+  }
+
+  /**
+   * Tails flying with friends hanging below: the jump key throws them all, curled in a ball,
+   * forward (or the way left / right is held), or straight down with Down held.
+   * Thrown friends smash robots in their way and cannot be hurt for a moment.
+   */
+  tailsThrow(tails, input) {
+    const carried = this.players.filter((p) => p.carriedBy === tails && !p.dead);
+    if (!carried.length) return false;
+    const dir = input.right && !input.left ? 1 : input.left && !input.right ? -1 : tails.body.facing || 1;
+    const down = !!input.down;
+    for (const p of carried) {
+      const b = p.body;
+      p.carriedBy = null;
+      p.carryCooldown = 0.9;
+      p.dropSafeT = 1.5;
+      b.gravityScale = 1;
+      b.grounded = false;
+      b.mode = "air";
+      b.rolling = true;
+      b.facing = dir;
+      b.vx = down ? tails.body.vx * 0.5 : dir * 520 + tails.body.vx * 0.5;
+      b.vy = down ? 520 : -300;
+      b.gsp = b.vx;
+      p.invuln = Math.max(p.invuln || 0, 1.5);
+      p.iframe = Math.max(p.iframe || 0, 0.8);
+      this.spawnFx("spark", b.x, b.y - 12, 10, 0xffe14a);
+    }
+    // Throwing pushes Tails back a little.
+    if (!down) tails.body.vx -= dir * 60;
+    this.audio.tailsThrow?.();
+    this.cameras.main.shake(90, 0.005);
+    this.toast(carried.length > 1 ? "LANCER D'ÉQUIPE !" : "LANCER !");
+    return true;
   }
 
   respawnPartner(pl, anchor) {

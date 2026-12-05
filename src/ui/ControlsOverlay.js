@@ -44,6 +44,7 @@ const POWERS = {
     [`${k.power} maintenu`, "Monter", "8 s, recharge au sol"],
     [`${k.left}/${k.right}`, "Diriger", "relâcher Pouvoir = descendre"],
     [k.power, "Porter", "décoller près des alliés (2 max)"],
+    [k.jump, "Lancer", "en vol avec des alliés : les lance devant (ou ${k.left}/${k.right}), ${k.down} = vers le bas"],
     [`${k.power} maintenu`, "Nager", "dans l'eau"],
   ],
   knuckles: (k) => [
