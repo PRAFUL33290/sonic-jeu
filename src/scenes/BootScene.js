@@ -32,6 +32,7 @@ export class BootScene extends Phaser.Scene {
         this.load.image(key, `reference/sonic-pack-ia/${sheet.file}`);
       }
     }
+    this.load.image("characterCards", "Fiche de personnages Sonic rétro.png");
     this.load.image("auraSSsrc", "assets/effects/aura_super_saiyan.png");
     this.add.text(240, VIEW_H / 2 - 5, "CHARGEMENT", { fontFamily: "monospace", fontSize: "16px", color: "#ffe14a" }).setOrigin(0.5);
     this.load.once("complete", () => {
