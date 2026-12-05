@@ -847,6 +847,14 @@ export class GameScene extends Phaser.Scene {
       }
       break;
     }
+    if (shot.charge === 1 && shot.floorImpact) {
+      const { x, y } = shot.floorImpact;
+      const broken = this.levelMgr.craterAt(x, y, shot.r);
+      for (const tile of broken) {
+        this.spawnFx("boom", tile.x, tile.y, 8, 0xb67c48);
+        this.spawnFx("dust", tile.x, tile.y, 5, 0xe9bd88);
+      }
+    }
     this.audio.kameBlast?.(shot.id, shot.charge);
     this.cameras.main.shake(260 + 200 * shot.charge, 0.006 + 0.012 * shot.charge);
     this.spawnFx("boom", shot.x, shot.y, 12 + Math.round(18 * shot.charge), shot.gold ? 0xffd24a : 0x66c8ff);

@@ -8,6 +8,7 @@ export class LevelManager {
     this.level = level;
     this.difficulty = difficulty;
     this.world = new CollisionManager();
+    this.terrain = [];
     this.loops = level.loops || [];
     this.secretFired = new Set();
     this.cpFired = new Set();
@@ -68,7 +69,6 @@ export class LevelManager {
     this.ensureSoilTexture();
     const frames = manifest.sheets.ghz.frames;
     const cols = manifest.sheets.ghz.collision;
-    const solids = [];
     for (const t of this.level.tiles) {
       const frame = frames[t.i];
       const col = cols[t.i];
@@ -76,17 +76,19 @@ export class LevelManager {
       const img = this.scene.add.image(t.x, t.y, "ghz", String(t.i)).setOrigin(0, 0).setDepth(col.kind === "decor" ? 1 : 2);
       if (t.scale) img.setScale(t.scale);
       if (col.kind !== "decor") {
-        this.world.addTile(col, frame, t.x, t.y);
+        const collider = this.world.addTile(col, frame, t.x, t.y);
         if (col.kind === "solid" && !t.scale) {
-          solids.push({ x: t.x, y: t.y, w: frame.w, h: frame.h });
+          this.terrain.push({ collider, image: img, soil: null });
         }
       }
     }
     // Fill checkered Green Hill earth under every bottom-most ground/slope tile down to the bottom of the screen.
     const bottomY = this.level.height + 160;
-    for (const s of solids) {
+    for (const tile of this.terrain) {
+      const s = tile.collider;
       const cx = s.x + s.w * 0.5;
-      const hasLower = solids.some((o) => o !== s && cx >= o.x - 4 && cx <= o.x + o.w + 4 && o.y > s.y + 32);
+      const hasLower = this.terrain.some(({ collider: o }) =>
+        o !== s && cx >= o.x - 4 && cx <= o.x + o.w + 4 && o.y > s.y + 32);
       if (hasLower) continue;
       const fillTop = s.y + s.h - 4;
       const fillH = Math.max(0, bottomY - fillTop);
@@ -94,7 +96,33 @@ export class LevelManager {
       const fill = this.scene.add.tileSprite(s.x, fillTop, s.w + 2, fillH, "ghz-soil").setOrigin(0, 0).setDepth(1.5);
       fill.tilePositionX = s.x;
       fill.tilePositionY = fillTop;
+      tile.soil = fill;
     }
+  }
+
+  /** Remove earth and its collision together wherever the blast reaches solid pixels. */
+  craterAt(x, y, radius) {
+    const broken = [];
+    const radiusSquared = radius * radius;
+    for (const { collider, image, soil } of this.terrain) {
+      const { x: left, y: top, w, h } = collider;
+      if (!collider.alive || left >= x + radius || left + w <= x - radius ||
+          top >= y + radius || top + h <= y - radius) continue;
+      for (let col = 0; col < w; col++) {
+        if (collider.top[col] < 0) continue;
+        const surface = top + collider.top[col];
+        const bottom = top + collider.bot[col];
+        const dx = left + col - x;
+        const dy = Math.max(surface - y, y - bottom, 0);
+        if (dx * dx + dy * dy > radiusSquared) continue;
+        collider.alive = false;
+        image.destroy();
+        soil?.destroy();
+        broken.push({ x: left + col, y: surface });
+        break;
+      }
+    }
+    return broken;
   }
 
   image(x, y, sheet, frame, originY = 1) {
