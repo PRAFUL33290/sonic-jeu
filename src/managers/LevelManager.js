@@ -100,6 +100,27 @@ export class LevelManager {
     }
   }
 
+  /** Find destructible ground below the blast, even if a platform masks it. */
+  terrainBelow(x, y, reach) {
+    let nearest = null;
+    let distance = Infinity;
+    for (const { collider } of this.terrain) {
+      if (!collider.alive || collider.x > x + reach || collider.x + collider.w < x - reach ||
+          collider.y + collider.h < y) continue;
+      for (let col = 0; col < collider.w; col++) {
+        const px = collider.x + col;
+        const surface = collider.top[col];
+        const py = collider.y + surface;
+        if (surface < 0 || py < y || Math.abs(px - x) > reach) continue;
+        const delta = (px - x) ** 2 + (py - y) ** 2;
+        if (delta >= distance) continue;
+        distance = delta;
+        nearest = { x: px, y: py };
+      }
+    }
+    return nearest;
+  }
+
   /** Remove earth and its collision together wherever the blast reaches solid pixels. */
   craterAt(x, y, radius) {
     const broken = [];

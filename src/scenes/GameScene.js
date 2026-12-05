@@ -624,8 +624,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Radius shared by the charge animation and the released projectile. */
   kameRadius(charge) {
-    // Smoothstep: the sphere accelerates from rest and eases into its maximum size.
-    const growth = charge * charge * (3 - 2 * charge);
+    // Cubic ease-out gives the charge its fastest growth right after it appears.
+    const growth = 1 - (1 - charge) ** 3;
     return 5 + 67 * growth;
   }
 
@@ -844,9 +844,23 @@ export class GameScene extends Phaser.Scene {
         break;
       }
     }
+    let broken = [];
+    if (shot.charge === 1) {
+      if (shot.floorImpact) {
+        const { x, y } = shot.floorImpact;
+        broken = this.levelMgr.craterAt(x, y, shot.r);
+      }
+      if (!broken.length) {
+        const { x, y } = shot.floorImpact || shot;
+        const ground = this.levelMgr.terrainBelow(x, y, shot.r);
+        if (ground) {
+          shot.floorImpact = ground;
+          broken = this.levelMgr.craterAt(ground.x, ground.y, shot.r);
+        }
+      }
+    }
     if (shot.floorImpact) {
       const { x, y } = shot.floorImpact;
-      const broken = shot.charge === 1 ? this.levelMgr.craterAt(x, y, shot.r) : [];
       if (broken.length) {
         // Keep the burst bounded even when the blast hits several layers of earth.
         for (const tile of broken.slice(0, 6)) {
