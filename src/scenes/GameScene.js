@@ -623,9 +623,13 @@ export class GameScene extends Phaser.Scene {
   kameId(pl) { return `kame-${this.players.indexOf(pl)}`; }
 
   /** Where the ball sits: in front of Sonic's hands. */
-  kameHands(pl) {
+  kameRadius(charge) {
+    return 5 + 24 * charge + 43 * charge * charge;
+  }
+
+  kameHands(pl, radius = 5) {
     const b = pl.body;
-    return { x: b.x + (b.facing || 1) * 18, y: b.y - 16 };
+    return { x: b.x + (b.facing || 1) * (15 + radius * 0.8), y: b.y - 12 - radius };
   }
 
   kameColors(gold) {
@@ -660,8 +664,8 @@ export class GameScene extends Phaser.Scene {
       this.audio.kameHold?.(this.kameId(pl));
       if (!pl.kameGfx) pl.kameGfx = this.add.graphics().setDepth(9).setBlendMode(Phaser.BlendModes.ADD);
       const c = pl.kame.charge;
-      const { x, y } = this.kameHands(pl);
-      const r = 3 + 13 * c;
+      const r = this.kameRadius(c);
+      const { x, y } = this.kameHands(pl, r);
       const g = pl.kameGfx;
       g.clear();
       this.drawKameBall(g, x, y, r, !!pl.superOn, 2 + Math.round(7 * c), 8 + r * 1.6);
@@ -709,12 +713,13 @@ export class GameScene extends Phaser.Scene {
     }
     this.audio.kameChargeStop(this.kameId(pl));
     const id = `kame-shot-${++this.kameShotSerial}`;
-    const { x, y } = this.kameHands(pl);
+    const r = this.kameRadius(charge);
+    const { x, y } = this.kameHands(pl, r);
     const dir = pl.body.facing || 1;
     const gold = !!pl.superOn;
     this.kameShots.push({
       x, y, startX: x, dir, gold, charge, who: pl, id,
-      r: 6 + 16 * charge,
+      r,
       speed: 340 + 160 * charge,
       max: 320 + 320 * charge,
       travelled: 0,
@@ -739,12 +744,22 @@ export class GameScene extends Phaser.Scene {
           g.destroy();
           return false;
         }
-        const k = 1 - shot.boom / 0.5;
+        const k = 1 - shot.boom / shot.blastDuration;
         const R = shot.r * (1.2 + 2.8 * k);
         g.clear();
         g.fillStyle(col.glow, 0.45 * (1 - k)).fillCircle(shot.x, shot.y, R * 1.3);
         g.fillStyle(col.mid, 0.7 * (1 - k)).fillCircle(shot.x, shot.y, R);
         g.fillStyle(col.core, 1 - k).fillCircle(shot.x, shot.y, R * 0.5);
+        if (shot.floorImpact) {
+          const { x, y } = shot.floorImpact;
+          for (const delay of [0, 0.17, 0.34]) {
+            if (k < delay) continue;
+            const progress = (k - delay) / (1 - delay);
+            const width = (30 + shot.r * 4) * Math.sqrt(progress);
+            g.lineStyle(2, col.mid, (1 - progress) * 0.85)
+              .strokeEllipse(x, y, width, width * 0.16);
+          }
+        }
         for (let i = 0; i < 6 + Math.round(8 * shot.charge); i++) {
           this.drawArc(g, shot.x, shot.y, R * 0.6, Math.random() * Math.PI * 2, R * (0.8 + Math.random()), col);
         }
@@ -767,7 +782,11 @@ export class GameScene extends Phaser.Scene {
         this.kameBossHit(shot);
         done = true;
       }
-      if (!done && this.solidAt(world, shot.x + shot.dir * shot.r * 0.5, shot.y)) done = true;
+      const nose = shot.x + shot.dir * shot.r;
+      const lowerX = shot.x + shot.dir * shot.r * 0.6;
+      if (!done && (this.solidAt(world, nose, shot.y) ||
+          this.solidAt(world, lowerX, shot.y + shot.r * 0.8) ||
+          this.solidAt(world, shot.x, shot.y + shot.r))) done = true;
       if (done) {
         this.kameExplode(shot);
         return true;
@@ -802,7 +821,28 @@ export class GameScene extends Phaser.Scene {
   }
 
   kameExplode(shot) {
-    shot.boom = 0.5;
+    shot.blastDuration = 0.55 + 0.65 * shot.charge;
+    shot.boom = shot.blastDuration;
+    const world = this.levelMgr.world;
+    const reachFloor = shot.r + 26;
+    for (const x of [shot.x, shot.x + shot.dir * shot.r * 0.6, shot.x + shot.dir * shot.r]) {
+      const floor = world.ground(x, shot.y, reachFloor, 3);
+      if (!floor) continue;
+      shot.floorImpact = { x, y: floor.y };
+      const spread = 12 + shot.r * 1.5;
+      for (let i = -4; i <= 4; i++) {
+        const px = x + spread * i / 4;
+        const surface = world.ground(px, floor.y, 22, 22);
+        if (!surface) continue;
+        this.spawnFx("dust", px, surface.y - 2, 2 + Math.round(4 * shot.charge), 0xe9bd88);
+        this.particles.push({
+          x: px, y: surface.y - 2, vx: (i / 4) * (60 + 110 * shot.charge),
+          vy: -(55 + Math.random() * 90) * (0.65 + shot.charge),
+          r: 2 + shot.charge, col: 0xb67c48, life: 0, max: 0.45 + 0.4 * shot.charge,
+        });
+      }
+      break;
+    }
     this.audio.kameBlast?.(shot.id, shot.charge);
     this.cameras.main.shake(260 + 200 * shot.charge, 0.006 + 0.012 * shot.charge);
     this.spawnFx("boom", shot.x, shot.y, 12 + Math.round(18 * shot.charge), shot.gold ? 0xffd24a : 0x66c8ff);
