@@ -19,6 +19,17 @@ const STORM_COOLDOWN = 1.2;
  * had just turned him yellow, the transformation is undone, so normal Sonic attacks as normal Sonic.
  */
 const STORM_F_WINDOW = 0.4;
+/**
+ * Ultimate attack (G + E together): Sonic powers up in the dark, warps across the screen striking
+ * everything, then reappears high above the middle of the screen with a huge fireball and throws it down.
+ * Times in seconds.
+ */
+const ULT_CHARGE = 0.55;
+const ULT_WARPS = 8;
+const ULT_WARP_GAP = 0.13;
+const ULT_BALL = 1.1;
+const ULT_AFTER = 1.0;
+const ULT_COOLDOWN = 3;
 /** Lightning punch (E): time between two punches while E is held, and how long the punch pose lasts. */
 const PUNCH_COOLDOWN = 0.2;
 /** Tapping E: every new press punches, as long as this much time has passed since the last punch. */
@@ -55,6 +66,9 @@ export class SonicController extends CharacterController {
     /** Super Sonic attack (F + G): null, or { t, hop, anchor, count }. */
     this.storm = null;
     this.stormCd = 0;
+    /** Ultimate attack (G + E): null, or { phase, t, warps, anchor, center }. */
+    this.ultimate = null;
+    this.ultCd = 0;
     /** Lightning punch (E): pose timer, cooldown, and which fist (alternates). */
     this.punchT = 0;
     this.punchCd = 0;
@@ -79,6 +93,16 @@ export class SonicController extends CharacterController {
     }
     if (this.storm) {
       this.updateStorm(dt, input, ctx);
+      return;
+    }
+    // G + E (or Space + E) together: the ultimate attack. Either key can be pressed second.
+    if (this.ultCd > 0) this.ultCd -= dt;
+    const ultCombo = (input.powerPressed && input.teleport) || (input.teleportPressed && input.power);
+    if (ultCombo && !this.ultimate && this.ultCd <= 0 && !this.dead && !this.carriedBy && b.mode !== "loop") {
+      this.startUltimate(input, ctx);
+    }
+    if (this.ultimate) {
+      this.updateUltimate(dt, input, ctx);
       return;
     }
     // Super key (F by default): each press moves to the next form, in a loop:
@@ -311,7 +335,7 @@ export class SonicController extends CharacterController {
 
   /** Homing attack and shock wave go straight to their own animation. */
   noTransition() {
-    return this.state === "tpIn" || !!this.homing || this.shockT > 0 || !!this.storm || this.punchT > 0;
+    return this.state === "tpIn" || !!this.homing || this.shockT > 0 || !!this.storm || !!this.ultimate || this.punchT > 0;
   }
 
   get teleportDistance() {
@@ -320,6 +344,11 @@ export class SonicController extends CharacterController {
 
   pickState(input) {
     if (this.storm && !this.dead) return this.actionPlaying("tpIn") ? "tpIn" : "fall";
+    // Ultimate attack: warp poses, then the fist-forward pose when he throws the fireball.
+    if (this.ultimate && !this.dead) {
+      if (this.actionPlaying("tpIn")) return "tpIn";
+      return this.punchT > 0 ? "homing" : "fall";
+    }
     // Lightning punch: the fist-forward pose (Super Sonic's dash pose, blue when he is not Super).
     if (this.punchT > 0 && !this.dead && this.hurtLock <= 0 && !this.turbo) return "homing";
     if (!this.dead && this.hurtLock <= 0 && this.actionPlaying("tpIn")) return "tpIn";
@@ -520,7 +549,7 @@ export class SonicController extends CharacterController {
 
   /** Blue Sonic flying uses the recoloured Super Sonic poses (see CharacterController.setState). */
   bluePose() {
-    return (!!this.flying || !!this.storm || this.punchT > 0) && !this.superOn;
+    return (!!this.flying || !!this.storm || !!this.ultimate || this.punchT > 0) && !this.superOn;
   }
 
   stopFlight() {
@@ -669,6 +698,154 @@ export class SonicController extends CharacterController {
     if (this.hurtLock <= 0 && !this.dead) b.control = true;
     this.iframe = Math.max(this.iframe, 0.6);
     ctx.stormFx?.(this, "end");
+  }
+
+  /**
+   * G + E: the ultimate attack, in four steps.
+   * 1. "charge": the screen goes dark, Sonic floats and flames burst around him.
+   * 2. "warps": 8 lightning-fast warps across the screen (onto the robots when there are some),
+   *    each leaving a trail of fire and destroying everything on its path.
+   * 3. "ball": Sonic reappears high above the middle of the screen; a fireball grows above his head.
+   * 4. "after": he throws it down; it explodes (GameScene.ultimateBoom). He then warps back where he started.
+   */
+  startUltimate(input, ctx) {
+    const b = this.body;
+    if (this.flying) this.stopFlight();
+    if (this.homing) this.stopHoming();
+    this.turbo = null;
+    this.turboCharge = 0;
+    this.shockT = 0;
+    this.cancelKame(ctx);
+    this.superHoldT = null;
+    this.auraPowering = false;
+    this.quakeT = 0;
+    this.quakeLevel = 0;
+    this.ultimate = {
+      phase: "charge",
+      t: ULT_CHARGE,
+      warps: 0,
+      ball: 0,
+      anchor: { x: b.x, y: b.y, grounded: b.grounded },
+      center: ctx.screenCenter?.() || { x: b.x, y: b.y - 40 },
+    };
+    input.teleport = input.teleportPressed = input.power = input.powerPressed = false;
+    ctx.toast?.("ATTAQUE ULTIME !");
+    ctx.ultimateFx?.(this, "start");
+  }
+
+  updateUltimate(dt, input, ctx) {
+    const b = this.body;
+    const u = this.ultimate;
+    if (this.dead) {
+      this.endUltimate(ctx, false);
+      return;
+    }
+    input.left = input.right = input.up = input.down = false;
+    input.jump = input.jumpPressed = input.teleport = input.teleportPressed = false;
+    input.power = input.powerPressed = false;
+    this.iframe = Math.max(this.iframe, 0.3);
+    b.vx = b.vy = b.gsp = 0;
+    b.gravityScale = 0;
+    b.control = false;
+    b.rolling = b.crouchLock = false;
+    u.t -= dt;
+    if (u.phase === "charge") {
+      // Sonic rises a little while he powers up.
+      if (!b.grounded || u.t < ULT_CHARGE - 0.1) {
+        b.grounded = false;
+        b.mode = "air";
+        b.y -= 30 * dt;
+      }
+      if (u.t <= 0) {
+        u.phase = "warps";
+        u.t = 0;
+      }
+      return;
+    }
+    if (u.phase === "warps") {
+      if (u.t > 0) return;
+      if (u.warps >= ULT_WARPS) {
+        // Last warp: the middle of the screen, a little high, so the fireball above his head stays in view.
+        const top = this.sweepSpot({ x: u.center.x, y: u.center.y + 30, grounded: false }, 0, -1, 20, ctx) ||
+          { x: u.center.x, y: u.center.y, grounded: false };
+        this.ultWarp(top, ctx);
+        u.phase = "ball";
+        u.t = ULT_BALL;
+        ctx.ultimateFx?.(this, "ball");
+        return;
+      }
+      const spot = this.ultSpot(ctx);
+      if (spot) this.ultWarp(spot, ctx);
+      u.warps += 1;
+      u.t = ULT_WARP_GAP;
+      return;
+    }
+    if (u.phase === "ball") {
+      u.ball = Math.min(1, 1 - u.t / ULT_BALL);
+      if (u.t <= 0) {
+        u.phase = "after";
+        u.t = ULT_AFTER;
+        this.punchT = 0.4;
+        ctx.ultimateFx?.(this, "throw");
+      }
+      return;
+    }
+    if (u.t <= 0) this.endUltimate(ctx, true);
+  }
+
+  /** Each warp crosses the screen: left side, right side, left side... aiming at a robot when there is one. */
+  ultSpot(ctx) {
+    const u = this.ultimate;
+    const side = u.warps % 2 ? 1 : -1;
+    const from = { x: u.center.x, y: u.center.y, grounded: false };
+    const targets = (ctx.targetsNear?.(u.center.x, u.center.y, 260) || [])
+      .filter((t) => Math.sign(t.x - u.center.x || side) === side);
+    if (targets.length && Math.random() < 0.7) {
+      const t = targets[Math.floor(Math.random() * targets.length)];
+      const dx = t.x - from.x;
+      const dy = t.y - 6 - from.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 4) return this.sweepSpot(from, dx, dy, d + 14, ctx);
+    }
+    const dx = side * (130 + Math.random() * 70);
+    const dy = -70 + Math.random() * 120;
+    return this.sweepSpot(from, dx, dy, Math.hypot(dx, dy), ctx);
+  }
+
+  ultWarp(spot, ctx) {
+    const b = this.body;
+    const origin = { x: b.x, y: b.y };
+    b.x = spot.x;
+    b.y = spot.y;
+    b.angle = b.spriteAngle = 0;
+    b.grounded = !!spot.grounded;
+    b.mode = b.grounded ? "ground" : "air";
+    b.rider = null;
+    if (Math.abs(spot.x - origin.x) > 2) b.facing = Math.sign(spot.x - origin.x);
+    ctx.audio.teleport();
+    ctx.teleportFx?.(this, origin, spot);
+    ctx.stormStrike?.(this, origin, spot);
+    ctx.ultimateFx?.(this, "trail", { origin, spot });
+    this.playAction("tpIn");
+  }
+
+  endUltimate(ctx, warpBack) {
+    const b = this.body;
+    const { anchor } = this.ultimate;
+    if (warpBack && Math.hypot(b.x - anchor.x, b.y - anchor.y) > 2) {
+      // The explosion may have dug a hole where he stood: he then simply falls into it.
+      this.ultWarp({ x: anchor.x, y: anchor.y - 4, grounded: false }, ctx);
+    }
+    this.ultimate = null;
+    this.ultCd = ULT_COOLDOWN;
+    this.punchT = 0;
+    b.gravityScale = 1;
+    b.vx = b.vy = b.gsp = 0;
+    b.grounded = false;
+    b.mode = "air";
+    if (this.hurtLock <= 0 && !this.dead) b.control = true;
+    this.iframe = Math.max(this.iframe, 0.8);
+    ctx.ultimateFx?.(this, "end");
   }
 
   /** Turns the charged-aura speed boost on or off (stacks on top of Super's own bonus). */

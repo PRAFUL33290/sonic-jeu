@@ -55,6 +55,11 @@ export class GameScene extends Phaser.Scene {
     this.punchBolts = [];
     this.kameShots = [];
     this.kameShotSerial = 0;
+    // Ultimate attack (Sonic, G + E): dark screen, fire trails, thrown fireballs.
+    this.ultShade = null;
+    this.ultShadeTarget = 0;
+    this.ultTrails = [];
+    this.ultBalls = [];
     this.fxGfx = this.add.graphics().setDepth(11);
 
     this.cameras.main.setBackgroundColor("#69c8ff");
@@ -348,6 +353,7 @@ export class GameScene extends Phaser.Scene {
       targetsNear: (x, y, r) => this.targetsNear(x, y, r),
       stormStrike: (who, origin, destination) => this.stormStrike(who, origin, destination),
       stormFx: (who, phase) => this.stormFx(who, phase),
+      ultimateFx: (who, phase, data) => this.ultimateFx(who, phase, data),
       screenCenter: () => ({
         x: this.cameras.main.scrollX + VIEW_W / 2,
         y: this.cameras.main.scrollY + VIEW_H / 2,
@@ -528,6 +534,11 @@ export class GameScene extends Phaser.Scene {
       if (pl.dead) continue;
       // A big Kamehameha being charged makes the screen tremble a little.
       if (pl.kame && pl.kame.charge > 0.4) level = Math.max(level, (pl.kame.charge - 0.4) * 0.35);
+      // Ultimate attack: the ground trembles more and more while the fireball grows.
+      if (pl.ultimate) {
+        const u = pl.ultimate;
+        level = Math.max(level, u.phase === "ball" ? 0.25 + 0.6 * u.ball : u.phase === "after" ? 0.2 : 0.3);
+      }
       if (pl.storm) {
         level = Math.max(level, 0.22);
         this.stormBolts(pl, dt);
@@ -914,6 +925,265 @@ export class GameScene extends Phaser.Scene {
     const reach = shot.r * 3 + 20;
     for (const e of this.enemies.enemies) {
       if (e.alive && Math.hypot(e.x - shot.x, e.y - 12 - shot.y) < reach) this.defeatEnemy(e, false, shot.who);
+    }
+  }
+
+  // ---------------------------------------------------------------- Ultimate attack (Sonic, G + E)
+
+  /** Fire colours of the ultimate fireball (deeper red for Red Sonic). */
+  ultColors(red) {
+    return red
+      ? { glow: 0xb00808, mid: 0xff3a10, core: 0xffd890 }
+      : { glow: 0xff4a00, mid: 0xff9a1a, core: 0xfff2b0 };
+  }
+
+  /** Radius of the fireball above Sonic's head: grows from 6 to 46 px (64 px for Red Sonic). */
+  ultBallRadius(pl, k) {
+    return 6 + (pl.redOn ? 58 : 40) * (1 - (1 - k) ** 2);
+  }
+
+  /** Events sent by SonicController during the ultimate attack. */
+  ultimateFx(who, phase, data) {
+    const b = who.body;
+    const cam = this.cameras.main;
+    const red = !!who.redOn;
+    const col = this.ultColors(red);
+    if (phase === "start") {
+      // The screen goes dark around Sonic (the HUD stays on top) and flames burst out of him.
+      if (!this.ultShade) {
+        this.ultShade = this.add.rectangle(0, 0, VIEW_W, VIEW_H, 0x10000a, 1)
+          .setOrigin(0, 0).setScrollFactor(0).setDepth(7.4).setAlpha(0);
+      }
+      this.ultShadeTarget = 0.6;
+      cam.flash(220, 255, 150, 60);
+      cam.shake(250, 0.01);
+      this.audio.shock();
+      this.audio.thunder?.();
+      this.spawnFx("boom", b.x, b.y - 16, 26, col.mid);
+      this.spawnFx("spark", b.x, b.y - 16, 18, col.core);
+      this.waves.push({ x: b.x, y: b.y - 14, r: 6, max: 90, life: 0, color: col.mid });
+    } else if (phase === "trail") {
+      // A streak of fire along each warp.
+      const { origin, spot } = data;
+      const trail = this.add.graphics().setDepth(7.6).setBlendMode(Phaser.BlendModes.ADD);
+      this.ultTrails = this.ultTrails || [];
+      this.ultTrails.push({ gfx: trail, ax: origin.x, ay: origin.y - 14, bx: spot.x, by: spot.y - 14, life: 0.35, max: 0.35, col });
+      const n = 6;
+      for (let i = 1; i <= n; i++) {
+        const k = i / n;
+        this.spawnFx("spark", origin.x + (spot.x - origin.x) * k, origin.y - 14 + (spot.y - origin.y) * k, 2, i % 2 ? col.mid : col.core);
+      }
+      cam.shake(70, 0.006);
+    } else if (phase === "ball") {
+      this.audio.kameCharge?.(this.ultId(who));
+      this.spawnFx("boom", b.x, b.y - 40, 16, col.mid);
+    } else if (phase === "throw") {
+      this.ultThrow(who);
+    } else if (phase === "end") {
+      this.ultShadeTarget = 0;
+      if (who.ultGfx) {
+        who.ultGfx.destroy();
+        who.ultGfx = null;
+      }
+      this.audio.kameChargeStop?.(this.ultId(who));
+    }
+  }
+
+  ultId(pl) { return `ult-${this.players.indexOf(pl)}`; }
+
+  /** Where the fireball is held: above Sonic's head. */
+  ultHands(pl, r) {
+    const b = pl.body;
+    return { x: b.x, y: b.y - 34 - r };
+  }
+
+  /** Throws the fireball down onto the ground, towards a robot on screen if there is one, else ahead of Sonic. */
+  ultThrow(pl) {
+    if (pl.ultGfx) {
+      pl.ultGfx.destroy();
+      pl.ultGfx = null;
+    }
+    this.audio.kameChargeStop?.(this.ultId(pl));
+    const r = this.ultBallRadius(pl, 1);
+    const from = this.ultHands(pl, r);
+    const cam = this.cameras.main;
+    const targets = this.targetsNear(pl.body.x, pl.body.y + 60, 240);
+    let tx = targets.length ? targets[Math.floor(Math.random() * targets.length)].x : pl.body.x + (pl.body.facing || 1) * 90;
+    tx = Math.max(cam.scrollX + 40, Math.min(cam.scrollX + VIEW_W - 40, tx));
+    const ground = this.levelMgr.world.ground(tx, from.y, VIEW_H + 80, 0);
+    const ty = ground ? ground.y : cam.scrollY + VIEW_H - 20;
+    const d = Math.hypot(tx - from.x, ty - from.y) || 1;
+    const speed = 430;
+    const id = `${this.ultId(pl)}-shot-${++this.kameShotSerial}`;
+    this.ultBalls = this.ultBalls || [];
+    this.ultBalls.push({
+      x: from.x, y: from.y, vx: (tx - from.x) / d * speed, vy: (ty - from.y) / d * speed,
+      r, red: !!pl.redOn, who: pl, id, boom: 0, hit: new Set(),
+      gfx: this.add.graphics().setDepth(9).setBlendMode(Phaser.BlendModes.ADD),
+    });
+    this.audio.kameFire?.(id, 1);
+    this.cameras.main.shake(200, 0.012);
+    this.spawnFx("spark", from.x, from.y, 20, this.ultColors(!!pl.redOn).core);
+  }
+
+  /** Draws a flaming ball: glow, body, hot core and flames licking out of it. */
+  drawFireball(g, x, y, r, col) {
+    const flick = 0.88 + Math.random() * 0.24;
+    g.fillStyle(col.glow, 0.25).fillCircle(x, y, r * 1.9 * flick);
+    g.fillStyle(col.glow, 0.55).fillCircle(x, y, r * 1.35);
+    g.fillStyle(col.mid, 0.95).fillCircle(x, y, r);
+    g.fillStyle(col.core, 1).fillCircle(x, y, r * 0.55);
+    const flames = 8 + Math.round(r / 4);
+    for (let i = 0; i < flames; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const fx = x + Math.cos(a) * r * (0.8 + Math.random() * 0.5);
+      const fy = y + Math.sin(a) * r * (0.8 + Math.random() * 0.5) - Math.random() * r * 0.3;
+      g.fillStyle(i % 2 ? col.mid : col.glow, 0.7).fillCircle(fx, fy, r * (0.15 + Math.random() * 0.2));
+    }
+  }
+
+  /** Every frame: the dark screen, the fire trails, the ball being made and the ball thrown. */
+  updateUltimate(dt) {
+    if (this.ultShade) {
+      const target = this.ultShadeTarget || 0;
+      const a = this.ultShade.alpha;
+      this.ultShade.setAlpha(a + Math.sign(target - a) * Math.min(Math.abs(target - a), dt * 2.5));
+      this.ultShade.setVisible(this.ultShade.alpha > 0.01);
+    }
+    if (this.ultTrails) {
+      this.ultTrails = this.ultTrails.filter((t) => {
+        t.life -= dt;
+        if (t.life <= 0) {
+          t.gfx.destroy();
+          return false;
+        }
+        const k = t.life / t.max;
+        t.gfx.clear();
+        t.gfx.lineStyle(14 * k + 2, t.col.glow, 0.5 * k).lineBetween(t.ax, t.ay, t.bx, t.by);
+        t.gfx.lineStyle(6 * k + 1, t.col.mid, 0.9 * k).lineBetween(t.ax, t.ay, t.bx, t.by);
+        t.gfx.lineStyle(2, t.col.core, k).lineBetween(t.ax, t.ay, t.bx, t.by);
+        return true;
+      });
+    }
+    for (const pl of this.players) {
+      const u = pl.ultimate;
+      if (!u || pl.dead) continue;
+      const b = pl.body;
+      const col = this.ultColors(!!pl.redOn);
+      if (u.phase === "charge") {
+        // Flames rise all around him while he powers up.
+        for (let i = 0; i < 3; i++) this.spawnFx("spark", b.x + (Math.random() - 0.5) * 30, b.y - 4 - Math.random() * 30, 1, i ? col.mid : col.core);
+      }
+      if (u.phase !== "ball") continue;
+      this.audio.kameHold?.(this.ultId(pl));
+      if (!pl.ultGfx) pl.ultGfx = this.add.graphics().setDepth(7.8).setBlendMode(Phaser.BlendModes.ADD);
+      const r = this.ultBallRadius(pl, u.ball);
+      const { x, y } = this.ultHands(pl, r);
+      pl.ultGfx.clear();
+      this.drawFireball(pl.ultGfx, x, y, r, col);
+      // Fire drawn into the ball from all around.
+      if (Math.random() < 0.8) {
+        const a = Math.random() * Math.PI * 2;
+        const d = r * 2 + 16 + Math.random() * 30;
+        this.spawnFx("spark", x + Math.cos(a) * d, y + Math.sin(a) * d, 1, col.mid);
+      }
+    }
+    if (!this.ultBalls) return;
+    const world = this.levelMgr.world;
+    this.ultBalls = this.ultBalls.filter((ball) => {
+      const g = ball.gfx;
+      const col = this.ultColors(ball.red);
+      if (ball.boom > 0) {
+        ball.boom -= dt;
+        if (ball.boom <= 0) {
+          g.destroy();
+          return false;
+        }
+        const k = 1 - ball.boom / ball.boomMax;
+        const R = ball.r * (1.3 + 3.2 * Math.sqrt(k));
+        g.clear();
+        g.fillStyle(col.glow, 0.5 * (1 - k)).fillCircle(ball.x, ball.y, R * 1.35);
+        g.fillStyle(col.mid, 0.75 * (1 - k)).fillCircle(ball.x, ball.y, R);
+        g.fillStyle(col.core, 1 - k).fillCircle(ball.x, ball.y, R * 0.5);
+        for (const delay of [0, 0.15, 0.3]) {
+          if (k <= delay) continue;
+          const p = (k - delay) / (1 - delay);
+          const w = (60 + ball.r * 6) * Math.sqrt(p);
+          g.lineStyle(3, col.mid, (1 - p) * 0.9).strokeEllipse(ball.x, ball.y, w, w * 0.2, 28);
+        }
+        return true;
+      }
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      for (const e of this.enemies.enemies) {
+        if (e.alive && !ball.hit.has(e) && Math.hypot(e.x - ball.x, e.y - 12 - ball.y) < ball.r + 16) {
+          ball.hit.add(e);
+          this.defeatEnemy(e, false, ball.who);
+        }
+      }
+      const below = ball.y + ball.r * 0.6;
+      const cam = this.cameras.main;
+      const hitBoss = this.bossInPlay() && Math.hypot(this.boss.x - ball.x, this.boss.y - ball.y) < ball.r + 30;
+      if (hitBoss || this.solidAt(world, ball.x, below) || ball.y > cam.scrollY + VIEW_H + 40) {
+        this.ultimateBoom(ball);
+        return true;
+      }
+      g.clear();
+      // Fiery tail behind the ball.
+      for (let i = 1; i <= 5; i++) {
+        const tx = ball.x - ball.vx * 0.022 * i;
+        const ty = ball.y - ball.vy * 0.022 * i;
+        g.fillStyle(i % 2 ? col.mid : col.glow, 0.5 - i * 0.08).fillCircle(tx, ty, ball.r * (1 - i * 0.13));
+      }
+      this.drawFireball(g, ball.x, ball.y, ball.r, col);
+      return true;
+    });
+  }
+
+  /**
+   * The fireball lands: a white flash, a huge blast, a deep crater, every robot on screen destroyed,
+   * and heavy damage on Dr. Eggman (3 hits, 4 for Red Sonic).
+   */
+  ultimateBoom(ball) {
+    const cam = this.cameras.main;
+    const col = this.ultColors(ball.red);
+    ball.boomMax = 1.4;
+    ball.boom = ball.boomMax;
+    cam.flash(300, 255, 255, 235);
+    cam.shake(700, 0.03);
+    this.audio.kameBlast?.(ball.id, 1);
+    this.audio.thunder?.();
+    this.spawnFx("boom", ball.x, ball.y, 40, col.mid);
+    this.spawnFx("boom", ball.x, ball.y, 20, col.core);
+    this.waves.push({ x: ball.x, y: ball.y, r: 10, max: 220, life: 0, color: col.mid });
+    // Crater where it lands (Red Sonic digs much wider).
+    const floor = this.levelMgr.terrainBelow(ball.x, ball.y - ball.r, ball.r * 2.5);
+    if (floor) {
+      const craterR = 34 * (ball.red ? SUPER.redCraterMul : 1);
+      const broken = this.levelMgr.craterAt(floor.x, floor.y, craterR);
+      for (const tile of broken.slice(0, ball.red ? 14 : 8)) {
+        this.spawnFx("boom", tile.x, tile.y, 3, 0xb67c48);
+        this.spawnFx("dust", tile.x, tile.y, 3, 0xe9bd88);
+      }
+      const rocks = this.levelMgr.breakNear?.(floor.x, floor.y, craterR + 30) || [];
+      if (broken.length || rocks.length) this.audio.breakBlock?.();
+    }
+    // Every robot on screen is destroyed.
+    for (const e of this.enemies.enemies) {
+      if (!e.alive) continue;
+      if (e.x > cam.scrollX - 20 && e.x < cam.scrollX + VIEW_W + 20 && e.y > cam.scrollY - 20 && e.y < cam.scrollY + VIEW_H + 40) {
+        this.defeatEnemy(e, false, ball.who);
+        this.spawnFx("spark", e.x, e.y - 12, 10, col.core);
+      }
+    }
+    if (this.bossInPlay()) {
+      const boss = this.boss;
+      let landed = 0;
+      for (let i = 0; i < (ball.red ? 4 : 3) && !boss.dead; i++) {
+        boss.hitT = 0;
+        if (boss.damage()) landed++;
+      }
+      if (landed) this.onBossHit(ball.who, { bounce: false });
     }
   }
 
@@ -1652,7 +1922,7 @@ export class GameScene extends Phaser.Scene {
       this.audio.startMusic("boss");
     }
     // The camera holds still during the Super Sonic attack, so it stays centred on the screen.
-    if (!this.players.some((p) => p.storm)) {
+    if (!this.players.some((p) => p.storm || p.ultimate)) {
       this.cam.update(dt, aliveBodies.length ? aliveBodies : [leadBody], inputs[0]);
     }
     this.bgs.forEach((s) => {
@@ -1662,6 +1932,7 @@ export class GameScene extends Phaser.Scene {
     this.updatePunchBolts(dt);
     this.updateKameCharge();
     this.updateKameShots(dt);
+    this.updateUltimate(dt);
     this.updateFx(dt);
     if (this.noticeT > 0) this.noticeT -= dt;
     this.hud.draw(this);

@@ -28,6 +28,7 @@ const POWERS = {
     [`${k.fly} maintenu`, "Vol", "vole vite avec les touches de direction (flammes bleues, ou dorées en Super), tapoter = monter, relâcher = retomber"],
     [`${k.aura} maintenu`, "Aura Super Saiyan", "l'aura grandit (rouge en Sonic rouge, et Sonic normal passe en Super) ; chargée = +30 % de vitesse, la terre tremble de plus en plus"],
     [`${k.super}+${k.teleport}`, "Attaque Super Sonic", "4 s de téléportations sur tout l'écran, éclairs partout"],
+    [`${k.teleport}+${k.power}`, "Attaque ultime", "l'écran s'assombrit, 8 téléportations de feu, puis une énorme boule de feu lancée d'en haut : cratère, tous les robots à l'écran détruits, 3 coups sur Eggman (4 en Sonic rouge)"],
     [k.transform, "Tourbillon", "maintenir au sol"],
     [`${k.transform}+${k.left}/${k.right}`, "Turbo", "fonce à fond"],
     [`${k.teleport}+${k.left}/${k.right}/${k.up}/${k.down}`, "Téléportation", "maintenir, saute dans la direction"],
