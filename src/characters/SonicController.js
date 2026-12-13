@@ -15,8 +15,8 @@ const STORM_HOP_MIN = 0.07;
 const STORM_HOP_MAX = 0.14;
 const STORM_COOLDOWN = 1.2;
 /**
- * F pressed just before G (within this many seconds) belongs to the Super Sonic attack: if that F press
- * had just turned him yellow, the transformation is undone, so normal Sonic attacks as normal Sonic.
+ * F pressed just before G (within this many seconds) belongs to the Super Sonic attack: the form change
+ * that F press made is undone, so Sonic attacks in the form he had (plain stays plain, red stays red).
  */
 const STORM_F_WINDOW = 0.4;
 /** Lightning punch (E): time between two punches while E is held, and how long the punch pose lasts. */
@@ -69,12 +69,12 @@ export class SonicController extends CharacterController {
     // The flight charge responds to the held actions, including after a pause has consumed their press edges.
     const flightCharge = input.fly && input.super && input.power && !this.dead;
     if (this.stormCd > 0) this.stormCd -= dt;
-    if (this.freshSuperT > 0) this.freshSuperT -= dt;
+    if (this.freshFormT > 0) this.freshFormT -= dt;
     // F + G (or Space) together: the Super Sonic attack. Either key can be pressed second.
     const combo = (input.superPressed && input.teleport) || (input.teleportPressed && input.super);
     if (combo && !this.storm && this.stormCd <= 0 && !this.dead && !this.carriedBy && b.mode !== "loop") {
-      // The attack never transforms him: if F (pressed a moment before G) just turned him yellow, undo it.
-      if (this.superOn && this.freshSuperT > 0) this.cancelFreshSuper();
+      // The attack never changes his form: if F (pressed a moment before G) just changed it, undo that.
+      if (this.freshFormT > 0) this.restoreFormBeforeF(ctx);
       this.startStorm(input, ctx);
     }
     if (this.storm) {
@@ -85,9 +85,11 @@ export class SonicController extends CharacterController {
     // plain Sonic -> Super Sonic (yellow) -> Red Sonic -> plain Sonic...
     if (input.superPressed && !this.dead) {
       this.superHoldT = 0;
+      // Remembered for a moment: if G follows, the attack keeps this form (see restoreFormBeforeF).
+      this.formBeforeF = this.currentForm();
+      this.freshFormT = STORM_F_WINDOW;
       if (!this.superOn) {
         this.trySuper(ctx);
-        this.freshSuperT = STORM_F_WINDOW;
       } else if (!this.redOn) {
         this.tryRed(ctx);
       } else {
@@ -380,12 +382,7 @@ export class SonicController extends CharacterController {
   /** Super key: yellow Super Sonic, on and off at will (no ring cost). */
   trySuper(ctx) {
     if (this.superOn) return;
-    this.superOn = true;
-    this.animPrefix = "super";
-    const mul = SUPER;
-    this.body.max *= mul.maxMul;
-    this.body.accel *= mul.accelMul;
-    this.body.jumpV *= mul.jumpMul;
+    this.applySuperStats();
     this.playAction("transform");
     // The aura sound (release + fluxing loop) starts in GameScene as soon as Sonic turns yellow.
     ctx.fx?.("spark", this.body.x, this.body.y - 14, 18, 0xffe14a);
@@ -399,14 +396,28 @@ export class SonicController extends CharacterController {
    */
   tryRed(ctx) {
     if (!this.superOn || this.redOn) return;
-    this.redOn = true;
-    this.body.max *= SUPER.redMaxMul;
-    this.body.accel *= SUPER.redAccelMul;
+    this.applyRedStats();
     this.playAction("transform");
     ctx.fx?.("spark", this.body.x, this.body.y - 14, 24, 0xff3b30);
     ctx.audio.transform?.();
     ctx.toast?.("SONIC ROUGE !");
     ctx.onSuper(this);
+  }
+
+  /** Super Sonic's look and speed, without the show (trySuper adds the pose, sparks and toast). */
+  applySuperStats() {
+    this.superOn = true;
+    this.animPrefix = "super";
+    this.body.max *= SUPER.maxMul;
+    this.body.accel *= SUPER.accelMul;
+    this.body.jumpV *= SUPER.jumpMul;
+  }
+
+  /** Red Sonic's speed on top of Super Sonic's, without the show (tryRed adds it). */
+  applyRedStats() {
+    this.redOn = true;
+    this.body.max *= SUPER.redMaxMul;
+    this.body.accel *= SUPER.redAccelMul;
   }
 
   /** Red Sonic back to Super Sonic's stats (endSuper calls it). */
@@ -681,15 +692,38 @@ export class SonicController extends CharacterController {
     if (on) ctx?.toast?.("PUISSANCE MAX !");
   }
 
-  /** Undoes a transformation started a moment ago (F pressed just before G): back to plain Sonic, quietly. */
-  cancelFreshSuper() {
-    this.freshSuperT = 0;
-    this.endSuper();
-    this.auraCharge = 0;
+  /** "plain" (blue Sonic), "super" (yellow) or "red". */
+  currentForm() {
+    if (!this.superOn) return "plain";
+    return this.redOn ? "red" : "super";
+  }
+
+  /**
+   * F pressed just before G: that press is part of the attack, not a form change.
+   * Sonic quietly goes back to the form he had before it (no toast, no transformation flash).
+   *   plain -> super : back to plain
+   *   super -> red   : back to yellow
+   *   red   -> plain : back to red (Red Sonic keeps his red when he attacks)
+   */
+  restoreFormBeforeF(ctx) {
+    const before = this.formBeforeF;
+    this.freshFormT = 0;
+    this.formBeforeF = null;
+    if (!before || before === this.currentForm()) return;
     if (this.transformFx) {
       this.transformFx.destroy?.();
       this.transformFx = null;
     }
+    if (before === "plain") {
+      this.endSuper();
+      this.auraCharge = 0;
+      return;
+    }
+    if (!this.superOn) this.applySuperStats();
+    if (before === "red" && !this.redOn) this.applyRedStats();
+    if (before === "super") this.endRed();
+    // The transformation pose is skipped: the attack starts at once.
+    if (this.state === "transform") this.state = "idle";
   }
 
   endSuper() {

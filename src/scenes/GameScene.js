@@ -19,6 +19,8 @@ const LEVEL_FILES = { "ghz-1": "ghz1", "ghz-2": "ghz2", "ghz-3": "ghz3", special
 
 /** Light, continuous tremor while a character transforms (0..1 on the earthquake scale). */
 const TRANSFORM_TREMOR = 0.12;
+/** Red Sonic's warps: the golden teleport effects (ring, lightning) are tinted with this red. */
+const RED_WARP_TINT = 0xff4030;
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -473,7 +475,7 @@ export class GameScene extends Phaser.Scene {
       const t = Math.max(0, Math.min(1, ((ex - ax) * vx + (ey - ay) * vy) / len2));
       if (Math.hypot(ax + vx * t - ex, ay + vy * t - ey) < 28) {
         this.defeatEnemy(e, false, who);
-        this.spawnFx("spark", ex, ey, 10, 0xfff27a);
+        this.spawnFx("spark", ex, ey, 10, who.redOn ? 0xff5a40 : 0xfff27a);
       }
     }
   }
@@ -481,13 +483,14 @@ export class GameScene extends Phaser.Scene {
   /** Super Sonic attack: a golden flash and a thunder clap when it starts, one more when it ends. */
   stormFx(who, phase) {
     const b = who.body;
-    // Gold for Super Sonic, blue for plain Sonic.
+    // Gold for Super Sonic, red for Red Sonic, blue for plain Sonic.
     const gold = !!who.superOn;
-    const [r, g, bl] = gold ? [255, 240, 150] : [150, 220, 255];
+    const red = gold && !!who.redOn;
+    const [r, g, bl] = red ? [255, 110, 90] : gold ? [255, 240, 150] : [150, 220, 255];
     if (phase === "start") {
       this.cameras.main.flash(180, r, g, bl);
       this.audio.shock();
-      this.spawnFx("spark", b.x, b.y - 16, 24, gold ? 0xfff27a : 0x66e8ff);
+      this.spawnFx("spark", b.x, b.y - 16, 24, red ? 0xff5a40 : gold ? 0xfff27a : 0x66e8ff);
       who.stormBoltT = 0;
       who.stormThunderT = 0.4;
     } else {
@@ -574,6 +577,7 @@ export class GameScene extends Phaser.Scene {
   stormBolts(pl, dt) {
     const cam = this.cameras.main;
     const gold = !!pl.superOn;
+    const red = gold && !!pl.redOn;
     pl.stormBoltT = (pl.stormBoltT || 0) - dt;
     while (pl.stormBoltT <= 0) {
       pl.stormBoltT += 0.035 + Math.random() * 0.05;
@@ -582,23 +586,27 @@ export class GameScene extends Phaser.Scene {
       const spot = middle
         ? { x: cam.scrollX + VIEW_W / 2 + (Math.random() - 0.5) * 160, y: cam.scrollY + VIEW_H / 2 + (Math.random() - 0.5) * 100 }
         : { x: cam.scrollX + Math.random() * VIEW_W, y: cam.scrollY + 10 + Math.random() * (VIEW_H - 20) };
-      const blue = !gold || Math.random() < 0.25;
+      // Red Sonic: only red bolts (no blue ones mixed in).
+      const blue = !gold || (!red && Math.random() < 0.25);
+      let bolt;
       if (Math.random() < 0.6 || !gold) {
         const kind = blue ? (Math.random() < 0.7 ? "tpLightning:trail" : "tpLightning:departure") : "superLightning:trail";
-        this.playEffectSprite(spot, kind, 0.5)
+        bolt = this.playEffectSprite(spot, kind, 0.5)
           ?.setRotation(Math.random() * Math.PI * 2).setScale(1.2 + Math.random() * 2.2, 1)
           .setAlpha(0.9).setBlendMode(Phaser.BlendModes.ADD);
       } else {
-        this.playEffectSprite(spot, "superLightning:arc", 0.5)
+        bolt = this.playEffectSprite(spot, "superLightning:arc", 0.5)
           ?.setRotation(Math.random() * Math.PI * 2).setScale(0.6 + Math.random() * 0.7)
           .setFlipX(Math.random() < 0.5).setBlendMode(Phaser.BlendModes.ADD);
       }
+      if (red) bolt?.setTint(RED_WARP_TINT);
     }
     pl.stormThunderT = (pl.stormThunderT || 0) - dt;
     if (pl.stormThunderT <= 0) {
       pl.stormThunderT = 0.55 + Math.random() * 0.4;
       this.audio.thunder?.();
-      if (gold) cam.flash(60, 255, 245, 190);
+      if (red) cam.flash(60, 255, 130, 110);
+      else if (gold) cam.flash(60, 255, 245, 190);
       else cam.flash(60, 170, 225, 255);
     }
   }
@@ -1121,26 +1129,29 @@ export class GameScene extends Phaser.Scene {
     const dy = destination.y - origin.y;
     const distance = Math.hypot(dx, dy);
     const angle = Math.atan2(dy, dx);
+    // Red Sonic stays red when he warps: the golden streaks, ring and lightning are tinted red.
+    const red = !!who.superOn && !!who.redOn;
+    const tint = (sprite) => (red ? sprite?.setTint(RED_WARP_TINT) : sprite);
     if (who.superOn) {
-      this.superTeleportStreaks(origin, angle);
+      this.superTeleportStreaks(origin, angle, red);
     } else {
       this.playEffectSprite(origin, "sonic:tpOut", 1, 2)?.setFlipX(who.body.facing < 0);
     }
-    this.playEffectSprite(destination, `tpFx:ring${who.superOn ? "G" : "B"}`, 0.75)
+    tint(this.playEffectSprite(destination, `tpFx:ring${who.superOn ? "G" : "B"}`, 0.75))
       ?.setBlendMode(Phaser.BlendModes.ADD);
 
     const lightning = who.superOn ? "superLightning" : "tpLightning";
-    this.playEffectSprite({ x: origin.x, y: origin.y - 15 }, `${lightning}:departure`, 0.5)
+    tint(this.playEffectSprite({ x: origin.x, y: origin.y - 15 }, `${lightning}:departure`, 0.5))
       ?.setFlipX(dx < 0);
     if (distance >= 28) {
       const middle = { x: origin.x + dx / 2, y: origin.y + dy / 2 - 15 };
-      this.playEffectSprite(middle, `${lightning}:trail`, 0.5)
+      tint(this.playEffectSprite(middle, `${lightning}:trail`, 0.5))
         ?.setRotation(angle).setScale(distance / 64, 1).setAlpha(0.85);
     }
-    this.playEffectSprite({ x: destination.x, y: destination.y - 15 }, `${lightning}:arrival`, 0.5);
+    tint(this.playEffectSprite({ x: destination.x, y: destination.y - 15 }, `${lightning}:arrival`, 0.5));
   }
 
-  superTeleportStreaks(origin, angle) {
+  superTeleportStreaks(origin, angle, red = false) {
     const streaks = this.add.graphics({ x: Math.round(origin.x), y: Math.round(origin.y - 15) })
       .setDepth(9).setRotation(angle);
     // Each streak tapers opposite the direction of travel.
@@ -1149,8 +1160,8 @@ export class GameScene extends Phaser.Scene {
       [-28, 25, 5], [-35, 12, 10], [-18, 15, 15],
     ];
     for (const [start, end, y] of lines) {
-      streaks.fillStyle(0xffb52e, 0.72).fillTriangle(start, y, end, y - 2, end, y + 2);
-      streaks.fillStyle(0xfff4ad, 1).fillTriangle(start + 9, y, end - 2, y - 1, end - 2, y + 1);
+      streaks.fillStyle(red ? 0xff3b30 : 0xffb52e, 0.72).fillTriangle(start, y, end, y - 2, end, y + 2);
+      streaks.fillStyle(red ? 0xffb0a0 : 0xfff4ad, 1).fillTriangle(start + 9, y, end - 2, y - 1, end - 2, y + 1);
     }
     this.tweens.add({
       targets: streaks,
