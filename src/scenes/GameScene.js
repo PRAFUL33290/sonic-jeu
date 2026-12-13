@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, DIFFICULTY, SCORE, SECRETS, TIME_MAX, VIEW_EXTRA, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
+import { ACHIEVEMENTS, DIFFICULTY, SCORE, SECRETS, SUPER, TIME_MAX, VIEW_EXTRA, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
 import { KnucklesController } from "../characters/KnucklesController.js";
 import { SonicController } from "../characters/SonicController.js";
 import { TailsController } from "../characters/TailsController.js";
@@ -677,10 +677,18 @@ export class GameScene extends Phaser.Scene {
       const { x, y } = this.kameHands(pl, r);
       const g = pl.kameGfx;
       g.clear();
-      this.drawKameBall(g, x, y, r, !!pl.superOn, 2 + Math.round(7 * c), 8 + r * 1.6, !!pl.redOn);
+      // Red Sonic: same ball, twice the lightning, plus long bolts lashing out around it.
+      const red = !!pl.redOn;
+      this.drawKameBall(g, x, y, r, !!pl.superOn, (2 + Math.round(7 * c)) * (red ? 2 : 1), 8 + r * 1.6, red);
+      if (red) {
+        const col = this.kameColors(true, true);
+        for (let i = 0; i < 3 + Math.round(4 * c); i++) {
+          this.drawArc(g, x, y, r * 0.9, Math.random() * Math.PI * 2, 24 + r * 2.4 * Math.random(), col);
+        }
+      }
       if (c === 1) g.lineStyle(2, this.kameColors(pl.superOn, pl.redOn).core, 0.85).strokeCircle(x, y, r);
       // Sparks drawn into the ball.
-      if (Math.random() < 0.25 + 0.5 * c) {
+      if (Math.random() < (0.25 + 0.5 * c) * (pl.redOn ? 2 : 1)) {
         const a = Math.random() * Math.PI * 2;
         const d = r * 2 + 10 + Math.random() * 20;
         this.spawnFx("spark", x + Math.cos(a) * d, y + Math.sin(a) * d, 1, pl.redOn ? 0xff6a4a : pl.superOn ? 0xfff27a : 0x9ff4ff);
@@ -788,7 +796,7 @@ export class GameScene extends Phaser.Scene {
               .strokeEllipse(x, y, width, width * 0.16, 24);
           }
         }
-        for (let i = 0; i < 3 + Math.round(4 * shot.charge); i++) {
+        for (let i = 0; i < (3 + Math.round(4 * shot.charge)) * (shot.red ? 2 : 1); i++) {
           this.drawArc(g, shot.x, shot.y, R * 0.6, Math.random() * Math.PI * 2, R * (0.8 + Math.random()), col);
         }
         return true;
@@ -829,11 +837,11 @@ export class GameScene extends Phaser.Scene {
       g.fillStyle(col.glow, 0.35).fillRect(x0, shot.y - h, w, h * 2);
       g.fillStyle(col.mid, 0.6).fillRect(x0, shot.y - h * 0.6, w, h * 1.2);
       g.fillStyle(col.core, 0.9).fillRect(x0, shot.y - h * 0.25, w, h * 0.5);
-      for (let i = 0; i < 2 + Math.round(3 * shot.charge); i++) {
+      for (let i = 0; i < (2 + Math.round(3 * shot.charge)) * (shot.red ? 2 : 1); i++) {
         const bx = shot.startX + (shot.x - shot.startX) * Math.random();
         this.drawArc(g, bx, shot.y, h * 0.5, Math.random() * Math.PI * 2, h * 1.5 + 6, col);
       }
-      this.drawKameBall(g, shot.x, shot.y, shot.r, shot.gold, 4 + Math.round(6 * shot.charge), 10 + shot.r * 1.4, shot.red);
+      this.drawKameBall(g, shot.x, shot.y, shot.r, shot.gold, (4 + Math.round(6 * shot.charge)) * (shot.red ? 2 : 1), 10 + shot.r * 1.4, shot.red);
       return true;
     });
   }
@@ -864,26 +872,30 @@ export class GameScene extends Phaser.Scene {
         break;
       }
     }
+    // Every blast that reaches the ground breaks it and leaves a hole, whatever the charge
+    // (at least 16 px wide). Red Sonic's blast digs a much wider crater.
+    const craterR = Math.max(16, shot.r) * (shot.red ? SUPER.redCraterMul : 1);
     let broken = [];
-    if (shot.charge === 1) {
-      if (shot.floorImpact) {
-        const { x, y } = shot.floorImpact;
-        broken = this.levelMgr.craterAt(x, y, shot.r);
-      }
-      if (!broken.length) {
-        const { x, y } = shot.floorImpact || shot;
-        const ground = this.levelMgr.terrainBelow(x, y, shot.r * 2);
-        if (ground) {
-          shot.floorImpact = ground;
-          broken = this.levelMgr.craterAt(ground.x, ground.y, shot.r);
-        }
+    if (shot.floorImpact) {
+      const { x, y } = shot.floorImpact;
+      broken = this.levelMgr.craterAt(x, y, craterR);
+    }
+    if (!broken.length && (shot.charge === 1 || shot.red)) {
+      const { x, y } = shot.floorImpact || shot;
+      const ground = this.levelMgr.terrainBelow(x, y, shot.r * 2);
+      if (ground) {
+        shot.floorImpact = ground;
+        broken = this.levelMgr.craterAt(ground.x, ground.y, craterR);
       }
     }
+    // Breakable rocks caught in the blast shatter too.
+    const rocks = this.levelMgr.breakNear?.(shot.x, shot.y, craterR + 20) || [];
+    if (broken.length || rocks.length) this.audio.breakBlock?.();
     if (shot.floorImpact) {
       const { x, y } = shot.floorImpact;
       if (broken.length) {
         // Keep the burst bounded even when the blast hits several layers of earth.
-        for (const tile of broken.slice(0, 6)) {
+        for (const tile of broken.slice(0, shot.red ? 12 : 6)) {
           this.spawnFx("boom", tile.x, tile.y, 3, 0xb67c48);
           this.spawnFx("dust", tile.x, tile.y, 3, 0xe9bd88);
         }

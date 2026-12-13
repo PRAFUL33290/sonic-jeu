@@ -64,6 +64,8 @@ export class SaveManager {
     for (const [name, defaults] of [["keys", DEFAULT_KEYS], ["keysP2", DEFAULT_KEYS_P2], ["keysP3", DEFAULT_KEYS_P3]]) {
       const k = this.data.settings[name];
       if (k && (!k.fly || !k.fly.length)) k.fly = [...defaults.fly];
+      // Aura key (T for J1): saves made before it existed get the default.
+      if (k && !Array.isArray(k.aura)) k.aura = [...defaults.aura];
     }
     if (savedKeysVersion < 10) this.addBacktickSuper();
     if (savedKeysVersion < 11) this.addPlayer2Key("transform", U_GRAVE_KEYS);

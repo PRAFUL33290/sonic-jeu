@@ -1,7 +1,7 @@
 import { SUPER } from "../gameConfig.js";
 import { CharacterController } from "./CharacterController.js";
 
-/** Holding F (or G alone) longer than this (seconds) powers the aura up. */
+/** Holding F longer than this (seconds) powers the aura up (the aura key T does it at once). */
 const SUPER_HOLD = 0.22;
 /** Seconds of holding F to reach the full Super Saiyan aura. */
 const AURA_CHARGE_TIME = 1.1;
@@ -48,8 +48,6 @@ export class SonicController extends CharacterController {
     this.auraBoost = false;
     /** Red Sonic: the form after Super Sonic (F pressed twice). */
     this.redOn = false;
-    /** How long G (teleport key) has been held alone: past SUPER_HOLD it charges the aura. */
-    this.gHoldT = 0;
     this.flying = false;
     /** Earthquake while F stays held: quakeT grows, quakeLevel goes 0 (calm) -> 1 (strongest). */
     this.quakeT = 0;
@@ -72,9 +70,8 @@ export class SonicController extends CharacterController {
     const flightCharge = input.fly && input.super && input.power && !this.dead;
     if (this.stormCd > 0) this.stormCd -= dt;
     if (this.freshSuperT > 0) this.freshSuperT -= dt;
-    // F held, then G (or Space) pressed: the Super Sonic attack. (G held first, then F, only changes
-    // the transformation: G alone charges the aura, so F may be tapped meanwhile.)
-    const combo = input.teleportPressed && input.super;
+    // F + G (or Space) together: the Super Sonic attack. Either key can be pressed second.
+    const combo = (input.superPressed && input.teleport) || (input.teleportPressed && input.super);
     if (combo && !this.storm && this.stormCd <= 0 && !this.dead && !this.carriedBy && b.mode !== "loop") {
       // The attack never transforms him: if F (pressed a moment before G) just turned him yellow, undo it.
       if (this.superOn && this.freshSuperT > 0) this.cancelFreshSuper();
@@ -106,12 +103,11 @@ export class SonicController extends CharacterController {
     }
     if (input.super && !this.dead && this.superHoldT !== null) this.superHoldT += dt;
     else this.superHoldT = null;
-    // G (teleport key) held alone, without an arrow: the aura grows too (an arrow with G still warps).
-    const gAlone = input.teleport && !input.left && !input.right && !input.up && !input.down && !this.dead;
-    this.gHoldT = gAlone ? (this.gHoldT || 0) + dt : 0;
+    // Aura key (T) held: the aura grows at once. Plain Sonic turns Super first.
+    const auraKey = !!input.aura && !this.dead;
+    if (auraKey && !this.superOn) this.trySuper(ctx);
     const holdF = this.superHoldT !== null && this.superHoldT > SUPER_HOLD;
-    const holdG = this.gHoldT > SUPER_HOLD;
-    this.auraPowering = this.superOn && !this.dead && (holdF || holdG);
+    this.auraPowering = this.superOn && !this.dead && (holdF || auraKey);
     const rate = this.auraPowering ? 1 / AURA_CHARGE_TIME : -2.5;
     this.auraCharge = Math.max(0, Math.min(1, (this.auraCharge || 0) + rate * dt));
     // Fully charged aura = speed boost; it lasts while the aura falls back (about 0.4 s after letting go).
@@ -201,7 +197,9 @@ export class SonicController extends CharacterController {
       const holding = input.power || (this.kame.combo && input.fly && input.super);
       if (holding) {
         const wasFull = this.kame.charge === 1;
-        this.kame.t = Math.min(KAME_FULL, this.kame.t + (ctx.kameDt ?? dt));
+        // Red Sonic is overpowered: his ball charges several times faster.
+        const speed = this.redOn ? SUPER.redKameSpeed : 1;
+        this.kame.t = Math.min(KAME_FULL, this.kame.t + (ctx.kameDt ?? dt) * speed);
         this.kame.charge = this.kame.t / KAME_FULL;
         if (!wasFull && this.kame.charge === 1) ctx.toast?.("KAMEHAMEHA MAX");
         this.punchT = Math.max(this.punchT, 0.05);
@@ -564,7 +562,6 @@ export class SonicController extends CharacterController {
     this.cancelKame(ctx);
     // The F press belongs to the attack: no tap-to-turn-back, no aura charging.
     this.superHoldT = null;
-    this.gHoldT = 0;
     this.auraPowering = false;
     this.quakeT = 0;
     this.quakeLevel = 0;

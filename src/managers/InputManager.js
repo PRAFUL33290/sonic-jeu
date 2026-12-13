@@ -204,7 +204,7 @@ export class InputManager {
       left: false, right: false, up: false, down: false,
       jump: false, power: false, transform: false, super: false, fly: false, teleport: false, pause: false,
       jumpPressed: false, powerPressed: false, transformPressed: false, superPressed: false, flyPressed: false, teleportPressed: false, pausePressed: false,
-      throwPressed: false, hasThrowKey: false,
+      throwPressed: false, hasThrowKey: false, aura: false,
     };
   }
 
@@ -235,6 +235,7 @@ export class InputManager {
     const teleport = this.just(k.teleport, "teleport");
     const pause = this.just(k.pause, "pause");
     const throwKey = this.just(k.throw, "throw");
+    const auraKey = this.just(k.aura, "aura");
     const gp = readGamepad(this.playerIndex);
     const useTouch = this.playerIndex === 0;
     const touchEdge = useTouch ? consumeTouchEdges() : { jump: false, power: false, transform: false, super: false, fly: false, teleport: false, pause: false };
@@ -267,6 +268,8 @@ export class InputManager {
       // Tails throws the friends he carries ($ for J2). A player with no throw key uses the jump key in flight.
       throwPressed: throwKey.pressed,
       hasThrowKey: (k.throw || []).length > 0,
+      // Sonic: aura key held (T for J1).
+      aura: auraKey.down || !!gp.aura,
     };
     this.seenSeq = pressSeq;
     return this.snap;
@@ -291,7 +294,7 @@ export function readGamepad(index = 0) {
   out.right = ax > 0.4 || pad.buttons[15]?.pressed;
   out.up = ay < -0.45 || pad.buttons[12]?.pressed;
   out.down = ay > 0.45 || pad.buttons[13]?.pressed;
-  const map = { jump: 0, power: 1, super: 2, transform: 3, fly: 4, teleport: 5, pause: 9 };
+  const map = { jump: 0, power: 1, super: 2, transform: 3, fly: 4, teleport: 5, aura: 6, pause: 9 };
   for (const name of Object.keys(map)) {
     const isPressed = !!pad.buttons[map[name]]?.pressed;
     out[name] = isPressed;
