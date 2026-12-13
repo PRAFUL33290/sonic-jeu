@@ -97,9 +97,12 @@ export const SUPER = {
   /** Extra boost on top of Super while the Super Saiyan aura is fully charged (F held). */
   auraMaxMul: 1.3,
   auraAccelMul: 1.4,
-  /** Red Sonic (F pressed again after a full aura): extra boost on top of Super. */
+  /** Red Sonic (second press on F): extra boost on top of Super. */
   redMaxMul: 1.15,
   redAccelMul: 1.2,
+  /** Red Sonic's Kamehameha: charges this many times faster, and blows a crater this many times wider. */
+  redKameSpeed: 3,
+  redCraterMul: 2.2,
   /** Flight (fly key held): top speed in px/s, multiplied by auraMaxMul when the aura is charged. */
   flySpeed: 480,
   flyAccel: 2400,
@@ -174,6 +177,8 @@ export const DEFAULT_KEYS = {
   super: ["key:f"],
   fly: ["key:r"],
   teleport: ["key:g", "Space"],
+  /** Sonic: held, the Super Saiyan aura grows (turns him Super first if he is plain Sonic). */
+  aura: ["key:t"],
   /** Tails: throw the friends he carries. No key by default for J1: the jump key does it while flying. */
   throw: [],
   pause: ["Escape"],
@@ -190,6 +195,7 @@ export const DEFAULT_KEYS_P2 = {
   super: ["Backslash", "key:`", "Numpad2"],
   fly: ["NumpadDecimal"],
   teleport: ["Numpad3"],
+  aura: ["NumpadAdd"],
   throw: ["BracketRight", "key:$"],
   pause: ["Escape"],
 };
@@ -205,6 +211,7 @@ export const DEFAULT_KEYS_P3 = {
   super: ["key:m"],
   fly: ["key:y"],
   teleport: ["key:n"],
+  aura: [],
   throw: [],
   pause: ["Escape"],
 };

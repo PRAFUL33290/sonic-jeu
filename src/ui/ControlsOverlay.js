@@ -26,13 +26,13 @@ const POWERS = {
   sonic: (k) => [
     [k.super, "Transformations", "chaque appui change : 1 = Super Sonic jaune, 2 = Sonic rouge, 3 = Sonic normal"],
     [`${k.fly} maintenu`, "Vol", "vole vite avec les touches de direction (flammes bleues, ou dorées en Super), tapoter = monter, relâcher = retomber"],
-    [`${k.teleport} maintenu`, "Aura Super Saiyan", "seul, sans flèche (ou F maintenu), une fois transformé : l'aura grandit (rouge en Sonic rouge) ; chargée = +30 % de vitesse, la terre tremble de plus en plus"],
-    [`${k.super}+${k.teleport}`, "Attaque Super Sonic", "maintenir F puis appuyer sur G : 4 s de téléportations sur tout l'écran, éclairs partout"],
+    [`${k.aura} maintenu`, "Aura Super Saiyan", "l'aura grandit (rouge en Sonic rouge, et Sonic normal passe en Super) ; chargée = +30 % de vitesse, la terre tremble de plus en plus"],
+    [`${k.super}+${k.teleport}`, "Attaque Super Sonic", "4 s de téléportations sur tout l'écran, éclairs partout"],
     [k.transform, "Tourbillon", "maintenir au sol"],
     [`${k.transform}+${k.left}/${k.right}`, "Turbo", "fonce à fond"],
     [`${k.teleport}+${k.left}/${k.right}/${k.up}/${k.down}`, "Téléportation", "maintenir, saute dans la direction"],
     [k.power, "Coup de poing éclair", "un éclair part du poing à chaque appui"],
-    [`${k.power} maintenu`, "Kamehameha", "la boule grossit (éclairs bleus, ou dorés en Super) ; relâcher = tir, très gros dégâts"],
+    [`${k.power} maintenu`, "Kamehameha", "la boule grossit (éclairs bleus, dorés en Super, rouges en Sonic rouge : charge 3 fois plus vite) ; relâcher = tir, troue le sol"],
     [`${k.up} puis ${k.power}`, "Vol duo", "près de Tails"],
     RIDER(k),
   ],
@@ -97,8 +97,9 @@ function card(index, charId, keys) {
   const teleport = (keys.teleport || []).map(formatKeyLabel).join("/") || "?";
   if (charId === "sonic") rows.push(["Vol", `<kbd>${esc(key(keys.fly))}</kbd>`]);
   if (charId === "sonic" || charId === "tails") rows.push(["Téléport", comboHtml(teleport)]);
+  if (charId === "sonic" && (keys.aura || []).length) rows.push(["Aura", `<kbd>${esc(key(keys.aura))}</kbd>`]);
   const labels = {};
-  for (const action of ["left", "right", "up", "down", "power", "transform", "super", "fly"]) {
+  for (const action of ["left", "right", "up", "down", "power", "transform", "super", "fly", "aura"]) {
     labels[action] = key(keys[action]);
   }
   labels.teleport = teleport;

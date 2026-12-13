@@ -438,7 +438,7 @@ test("Kamehameha turns to the last arrow pressed, even while Sonic still slides 
   assert.equal(ctx.fired[0].dir, 1, "fired to the right");
 });
 
-test("F cycles plain -> Super -> Red -> plain, and G held alone charges the aura", () => {
+test("F cycles plain -> Super -> Red -> plain, and T held charges the aura", () => {
   const body = createBody(stats(), 400, 200);
   const sonic = new SonicController(body, null);
   const ctx = sonicCtx();
@@ -453,13 +453,37 @@ test("F cycles plain -> Super -> Red -> plain, and G held alone charges the aura
   assert.ok(sonic.superOn && sonic.redOn, "2nd press: Red Sonic");
   assert.ok(body.max > baseMax);
 
-  tick({ teleport: true }, 90); // G alone: aura grows, no warp
-  assert.equal(sonic.auraCharge, 1, "G held alone fills the aura");
-  assert.ok(Math.abs(body.x - 400) < 1, "G without an arrow does not warp");
-  tick({ teleport: true, super: true, superPressed: true }); // F tapped while G is held: no storm
-  assert.equal(sonic.storm, null);
-  tick({}, 60);
+  tick({ aura: true }, 90); // T held: the aura grows
+  assert.equal(sonic.auraCharge, 1, "T held fills the aura");
+  tick({}, 60); // T let go: the aura falls back
+  tick({ super: true, superPressed: true });
+  tick({}, 5);
   assert.ok(!sonic.superOn && !sonic.redOn, "3rd press: plain Sonic");
   assert.ok(Math.abs(body.max - baseMax) < 1e-6, "speed back to normal");
   assert.equal(sonic.auraCharge, 0);
+});
+
+test("T held on plain Sonic turns him Super and grows the aura", () => {
+  const sonic = new SonicController(createBody(stats(), 400, 200), null);
+  const ctx = sonicCtx();
+  for (let i = 0; i < 30; i++) sonic.update(1 / 60, { aura: true }, ctx);
+  assert.ok(sonic.superOn && !sonic.redOn);
+  assert.ok(sonic.auraPowering && sonic.auraCharge > 0.3);
+});
+
+test("Red Sonic charges his Kamehameha three times faster", () => {
+  const charge = (red) => {
+    const sonic = new SonicController(createBody(stats(), 400, 200), null);
+    const ctx = sonicCtx();
+    const tick = (input, n = 1) => { for (let i = 0; i < n; i++) sonic.update(1 / 60, input, ctx); };
+    tick({ super: true, superPressed: true }); tick({}, 2);
+    if (red) { tick({ super: true, superPressed: true }); tick({}, 2); }
+    assert.equal(sonic.redOn, red);
+    tick({ power: true, powerPressed: true });
+    tick({ power: true }, 120); // 2 s held
+    return sonic.kame.t;
+  };
+  const normal = charge(false);
+  const red = charge(true);
+  assert.ok(Math.abs(red - normal * 3) < 0.2, `red ${red} vs super ${normal}`);
 });

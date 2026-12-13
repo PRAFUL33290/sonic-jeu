@@ -214,9 +214,9 @@ export class MenuScene extends Phaser.Scene {
       this.label(96, 62, "J1 SONIC (QZSD)", 9, "#ffe14a");
       this.label(240, 62, "J2 TAILS (←↑↓→)", 9, "#66f0ff");
       this.label(384, 62, "J3 KNUCKLES (IJKL)", 9, "#ff7766");
-      const rows = [["left", "G"], ["right", "D"], ["up", "Saut"], ["down", "Accroupi"], ["power", "Pouvoir"], ["transform", "Vitesse"], ["super", "Super"], ["fly", "Vol"], ["teleport", "Téléport"], ["throw", "Lancer"]];
+      const rows = [["left", "G"], ["right", "D"], ["up", "Saut"], ["down", "Accroupi"], ["power", "Pouvoir"], ["transform", "Vitesse"], ["super", "Super"], ["fly", "Vol"], ["teleport", "Téléport"], ["aura", "Aura"], ["throw", "Lancer"]];
       rows.forEach((row, i) => {
-        const y = 76 + i * 16;
+        const y = 76 + i * 14;
         const keys = s.settings.keys[row[0]] || DEFAULT_KEYS[row[0]];
         // No throw key: Tails throws with the jump key while flying.
         const label = (list) => (row[0] === "throw" && !list.length ? "Saut" : formatKeyLabel(list[0]));
