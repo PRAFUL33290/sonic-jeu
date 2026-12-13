@@ -97,6 +97,9 @@ export const SUPER = {
   /** Extra boost on top of Super while the Super Saiyan aura is fully charged (F held). */
   auraMaxMul: 1.3,
   auraAccelMul: 1.4,
+  /** Red Sonic (F pressed again after a full aura): extra boost on top of Super. */
+  redMaxMul: 1.15,
+  redAccelMul: 1.2,
   /** Flight (fly key held): top speed in px/s, multiplied by auraMaxMul when the aura is charged. */
   flySpeed: 480,
   flyAccel: 2400,

@@ -47,6 +47,10 @@ export class SonicController extends CharacterController {
     this.auraCharge = 0;
     this.auraPowering = false;
     this.auraBoost = false;
+    /** Red Sonic: Super Sonic whose aura was fully charged, then F pressed once more. */
+    this.redOn = false;
+    /** The Super Saiyan aura reached full power: the next F press turns Sonic red. */
+    this.redReady = false;
     this.flying = false;
     /** Earthquake while F stays held: quakeT grows, quakeLevel goes 0 (calm) -> 1 (strongest). */
     this.quakeT = 0;
@@ -85,7 +89,11 @@ export class SonicController extends CharacterController {
     if (input.superPressed && !this.dead) {
       this.superHoldT = 0;
       this.superTapOff = this.superOn; // decided on release: a short tap turns him back
-      if (!this.superOn) {
+      if (this.superOn && this.redReady && !this.redOn) {
+        // Aura fully charged, then F once more: Red Sonic (holding F again charges a red aura).
+        this.tryRed(ctx);
+        this.superTapOff = false;
+      } else if (!this.superOn) {
         this.trySuper(ctx);
         this.freshSuperT = STORM_F_WINDOW;
       }
@@ -111,6 +119,7 @@ export class SonicController extends CharacterController {
     this.auraPowering = this.superOn && !this.dead && this.superHoldT !== null && this.superHoldT > SUPER_HOLD;
     const rate = this.auraPowering ? 1 / AURA_CHARGE_TIME : -2.5;
     this.auraCharge = Math.max(0, Math.min(1, (this.auraCharge || 0) + rate * dt));
+    if (this.superOn && !this.redOn && this.auraCharge >= 1) this.redReady = true;
     // Fully charged aura = speed boost; it lasts while the aura falls back (about 0.4 s after letting go).
     this.setAuraBoost(this.superOn && (this.auraCharge >= 1 || (this.auraBoost && this.auraCharge > 0)), ctx);
     this.updateQuake(dt, ctx);
@@ -344,6 +353,7 @@ export class SonicController extends CharacterController {
   /** The spin-dash ball sits in a 32 px cell with ~5 px of air under it: rest it on the ground. */
   syncSprite() {
     super.syncSprite();
+    this.syncRedTint();
     if (this.sprite && (this.state === "tpIn" || this.state === "transform")) {
       this.sprite.setOrigin(0.5, 1).setAlpha(1);
       this.sprite.rotation = 0;
@@ -389,6 +399,54 @@ export class SonicController extends CharacterController {
     ctx.fx?.("spark", this.body.x, this.body.y - 14, 18, 0xffe14a);
     ctx.toast?.("SUPER SONIC !");
     ctx.onSuper(this);
+  }
+
+  /**
+   * Red Sonic: only from Super Sonic, after his aura was fully charged (F held until "PUISSANCE MAX"),
+   * by pressing F once more. Faster than Super Sonic, red aura and red Kamehameha.
+   * A tap on F turns him back into plain Sonic.
+   */
+  tryRed(ctx) {
+    if (!this.superOn || this.redOn) return;
+    this.redOn = true;
+    this.redReady = false;
+    this.body.max *= SUPER.redMaxMul;
+    this.body.accel *= SUPER.redAccelMul;
+    this.playAction("transform");
+    ctx.fx?.("spark", this.body.x, this.body.y - 14, 24, 0xff3b30);
+    ctx.audio.transform?.();
+    ctx.toast?.("SONIC ROUGE !");
+    ctx.onSuper(this);
+  }
+
+  /** Red Sonic back to Super Sonic's stats (endSuper calls it). */
+  endRed() {
+    if (!this.redOn) return;
+    this.redOn = false;
+    this.body.max /= SUPER.redMaxMul;
+    this.body.accel /= SUPER.redAccelMul;
+  }
+
+  /**
+   * While a Kamehameha is charging, the arrow keys alone choose where it faces, even if Sonic is still
+   * sliding the other way (otherwise his speed would turn him back and the ball would fire backwards).
+   */
+  face(input) {
+    if (this.kame && !this.dead) {
+      const b = this.body;
+      if (input.right && !input.left) b.facing = 1;
+      else if (input.left && !input.right) b.facing = -1;
+      return;
+    }
+    super.face(input);
+  }
+
+  /** Red Sonic: Super Sonic's frames tinted red. */
+  syncRedTint() {
+    if (!this.sprite) return;
+    const red = this.redOn && this.superOn && !this.dead;
+    if (red) this.sprite.setTint(0xff4a3a);
+    else if (this.sprite.isTinted) this.sprite.clearTint();
   }
 
   /**
@@ -645,9 +703,11 @@ export class SonicController extends CharacterController {
     }
   }
 
-    endSuper() {
+  endSuper() {
     if (!this.superOn) return;
     this.setAuraBoost(false);
+    this.endRed();
+    this.redReady = false;
     if (this.flying) this.stopFlight();
     this.superOn = false;
     this.animPrefix = "sonic";

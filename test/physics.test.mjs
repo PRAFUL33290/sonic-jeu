@@ -402,3 +402,67 @@ test("descending a climb wall stops at the solid floor", () => {
   assert.equal(body.mode, "ground");
   assert.equal(body.gravityScale, 1);
 });
+
+function sonicCtx() {
+  const noop = () => {};
+  return {
+    world: flatWorld(),
+    audio: new Proxy({}, { get: () => noop }),
+    toast: noop,
+    fx: noop,
+    onSuper: noop,
+    kameStart: noop,
+    kameCancel: noop,
+    fired: [],
+    kameFire(who, charge) { this.fired.push({ dir: who.body.facing, charge }); },
+  };
+}
+
+test("Kamehameha turns to the last arrow pressed, even while Sonic still slides the other way", () => {
+  const body = createBody(stats(), 400, 200);
+  const sonic = new SonicController(body, null);
+  const ctx = sonicCtx();
+  const tick = (input, n = 1) => { for (let i = 0; i < n; i++) sonic.update(1 / 60, input, ctx); };
+
+  tick({ power: true, powerPressed: true });
+  tick({ power: true }, 30); // charging
+  assert.ok(sonic.kame, "holding E charges a Kamehameha");
+  tick({ power: true, left: true }, 40); // runs left while charging
+  assert.ok(body.gsp < -10, "Sonic is moving left");
+  assert.equal(body.facing, -1);
+  tick({ power: true, right: true }, 2); // right pressed: he still slides left
+  assert.ok(body.gsp < 0, "still sliding left");
+  assert.equal(body.facing, 1, "the ball must face right at once");
+  tick({ right: true }); // E let go
+  assert.equal(ctx.fired.length, 1);
+  assert.equal(ctx.fired[0].dir, 1, "fired to the right");
+});
+
+test("F held to a full aura, then F again: Red Sonic; another tap: plain Sonic", () => {
+  const body = createBody(stats(), 400, 200);
+  const sonic = new SonicController(body, null);
+  const ctx = sonicCtx();
+  const tick = (input, n = 1) => { for (let i = 0; i < n; i++) sonic.update(1 / 60, input, ctx); };
+  const baseMax = body.max;
+
+  tick({ super: true, superPressed: true });
+  assert.ok(sonic.superOn && !sonic.redOn);
+  tick({ super: true }, 90); // ~1.5 s: aura fully charged
+  assert.equal(sonic.redReady, true);
+  tick({}, 30); // let go: still Super
+  assert.ok(sonic.superOn && !sonic.redOn);
+  tick({ super: true, superPressed: true });
+  tick({}, 5);
+  assert.ok(sonic.superOn && sonic.redOn, "pressing F again turns him red");
+  tick({ super: true, superPressed: true });
+  tick({}, 5);
+  assert.ok(!sonic.superOn && !sonic.redOn, "a tap turns him back to plain Sonic");
+  assert.ok(Math.abs(body.max - baseMax) < 1e-6, "speed back to normal");
+
+  // Without a full aura, a tap simply turns Super Sonic back.
+  tick({ super: true, superPressed: true });
+  tick({}, 5);
+  tick({ super: true, superPressed: true });
+  tick({}, 5);
+  assert.ok(!sonic.superOn && !sonic.redOn);
+});

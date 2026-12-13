@@ -387,6 +387,7 @@ export class GameScene extends Phaser.Scene {
         who.transformFx = this.playEffectSprite(
           { x: who.body.x, y: who.body.y - 18 }, "superLightning:transform", 0.5,
         );
+        if (who.redOn) who.transformFx?.setTint(0xff4030);
         who.nextTransformArc = 0;
         who.transformT = 0;
         if (this.save.achieve("super")) this.toast("SUCCÈS  SUPER");
@@ -639,8 +640,9 @@ export class GameScene extends Phaser.Scene {
     };
   }
 
-  kameColors(gold) {
-    // Blue Sonic: blue ball and blue lightning. Super Sonic: gold ball and gold lightning.
+  kameColors(gold, red = false) {
+    // Blue Sonic: blue ball and blue lightning. Super Sonic: gold. Red Sonic: red.
+    if (red) return { glow: 0xc80c0c, mid: 0xff2a1a, core: 0xff9a80 };
     return gold
       ? { glow: 0xffb32a, mid: 0xffe46a, core: 0xfff8d0 }
       : { glow: 0x2f9dff, mid: 0x7fdcff, core: 0xe0f8ff };
@@ -649,7 +651,7 @@ export class GameScene extends Phaser.Scene {
   kameStart(pl) {
     this.audio.kameCharge?.(this.kameId(pl));
     const { x, y } = this.kameHands(pl);
-    this.spawnFx("spark", x, y, 6, pl.superOn ? 0xfff27a : 0x66e8ff);
+    this.spawnFx("spark", x, y, 6, pl.redOn ? 0xff5a40 : pl.superOn ? 0xfff27a : 0x66e8ff);
   }
 
   /** Charging stopped without firing (hit, death, Super Sonic attack). */
@@ -675,13 +677,13 @@ export class GameScene extends Phaser.Scene {
       const { x, y } = this.kameHands(pl, r);
       const g = pl.kameGfx;
       g.clear();
-      this.drawKameBall(g, x, y, r, !!pl.superOn, 2 + Math.round(7 * c), 8 + r * 1.6);
-      if (c === 1) g.lineStyle(2, this.kameColors(pl.superOn).core, 0.85).strokeCircle(x, y, r);
+      this.drawKameBall(g, x, y, r, !!pl.superOn, 2 + Math.round(7 * c), 8 + r * 1.6, !!pl.redOn);
+      if (c === 1) g.lineStyle(2, this.kameColors(pl.superOn, pl.redOn).core, 0.85).strokeCircle(x, y, r);
       // Sparks drawn into the ball.
       if (Math.random() < 0.25 + 0.5 * c) {
         const a = Math.random() * Math.PI * 2;
         const d = r * 2 + 10 + Math.random() * 20;
-        this.spawnFx("spark", x + Math.cos(a) * d, y + Math.sin(a) * d, 1, pl.superOn ? 0xfff27a : 0x9ff4ff);
+        this.spawnFx("spark", x + Math.cos(a) * d, y + Math.sin(a) * d, 1, pl.redOn ? 0xff6a4a : pl.superOn ? 0xfff27a : 0x9ff4ff);
       }
     }
   }
@@ -701,8 +703,8 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  drawKameBall(g, x, y, r, gold, arcs, arcLen) {
-    const col = this.kameColors(gold);
+  drawKameBall(g, x, y, r, gold, arcs, arcLen, red = false) {
+    const col = this.kameColors(gold, red);
     const flick = 0.85 + Math.random() * 0.3;
     g.fillStyle(col.glow, 0.22).fillCircle(x, y, r * 1.9 * flick);
     g.fillStyle(col.glow, 0.5).fillCircle(x, y, r * 1.35);
@@ -740,8 +742,9 @@ export class GameScene extends Phaser.Scene {
     const { x, y } = this.kameHands(pl, r);
     const dir = pl.body.facing || 1;
     const gold = !!pl.superOn;
+    const red = !!pl.redOn;
     this.kameShots.push({
-      x, y, startX: x, dir, gold, charge, who: pl, id,
+      x, y, startX: x, dir, gold, red, charge, who: pl, id,
       r,
       // The visible sphere can overlap the launch floor. Collide with rising terrain above it.
       collisionBottom: pl.body.y - 3,
@@ -753,7 +756,7 @@ export class GameScene extends Phaser.Scene {
       gfx: this.add.graphics().setDepth(9).setBlendMode(Phaser.BlendModes.ADD),
     });
     this.audio.kameFire?.(id, charge);
-    this.spawnFx("spark", x, y, 10 + Math.round(14 * charge), gold ? 0xfff27a : 0x66e8ff);
+    this.spawnFx("spark", x, y, 10 + Math.round(14 * charge), red ? 0xff5a40 : gold ? 0xfff27a : 0x66e8ff);
     this.cameras.main.shake(160, 0.004 + 0.008 * charge);
     if (!pl.body.grounded) pl.body.vx -= dir * 80 * charge;
   }
@@ -762,7 +765,7 @@ export class GameScene extends Phaser.Scene {
     const world = this.levelMgr.world;
     this.kameShots = this.kameShots.filter((shot) => {
       const g = shot.gfx;
-      const col = this.kameColors(shot.gold);
+      const col = this.kameColors(shot.gold, shot.red);
       if (shot.boom > 0) {
         shot.boom -= dt;
         if (shot.boom <= 0) {
@@ -799,7 +802,7 @@ export class GameScene extends Phaser.Scene {
         if (e.alive && !shot.hit.has(e) && Math.abs(e.x - shot.x) < shot.r + 14 && Math.abs(e.y - 12 - shot.y) < shot.r + 16) {
           shot.hit.add(e);
           this.defeatEnemy(e, false, shot.who);
-          this.spawnFx("spark", e.x, e.y - 12, 14, shot.gold ? 0xfff27a : 0x9ff4ff);
+          this.spawnFx("spark", e.x, e.y - 12, 14, shot.red ? 0xff6a4a : shot.gold ? 0xfff27a : 0x9ff4ff);
         }
       }
       // Dr. Eggman takes very heavy damage (up to 3 lives at full charge) and the ball blows up on him.
@@ -830,7 +833,7 @@ export class GameScene extends Phaser.Scene {
         const bx = shot.startX + (shot.x - shot.startX) * Math.random();
         this.drawArc(g, bx, shot.y, h * 0.5, Math.random() * Math.PI * 2, h * 1.5 + 6, col);
       }
-      this.drawKameBall(g, shot.x, shot.y, shot.r, shot.gold, 4 + Math.round(6 * shot.charge), 10 + shot.r * 1.4);
+      this.drawKameBall(g, shot.x, shot.y, shot.r, shot.gold, 4 + Math.round(6 * shot.charge), 10 + shot.r * 1.4, shot.red);
       return true;
     });
   }
@@ -894,7 +897,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.audio.kameBlast?.(shot.id, shot.charge);
     this.cameras.main.shake(260 + 200 * shot.charge, 0.006 + 0.012 * shot.charge);
-    this.spawnFx("boom", shot.x, shot.y, 12 + Math.round(18 * shot.charge), shot.gold ? 0xffd24a : 0x66c8ff);
+    this.spawnFx("boom", shot.x, shot.y, 12 + Math.round(18 * shot.charge), shot.red ? 0xff4a30 : shot.gold ? 0xffd24a : 0x66c8ff);
     // The blast also destroys the robots around it.
     const reach = shot.r * 3 + 20;
     for (const e of this.enemies.enemies) {
@@ -1022,13 +1025,13 @@ export class GameScene extends Phaser.Scene {
         }
       }
       if (!pl.superOn || pl.dead || pl.formLabel) continue;
-      const col = pl.auraColor || 0xffe14a;
+      const col = pl.redOn ? 0xff3b30 : pl.auraColor || 0xffe14a;
       const pulse = 0.5 + 0.5 * Math.sin(this.time.now / 110);
       const cx = pl.body.x;
       const cy = pl.body.y - (pl.auraLift || 16) + 1;
       this.fxGfx.fillStyle(col, 0.10 + pulse * 0.06);
       this.fxGfx.fillCircle(cx, cy, 24 + pulse * 3);
-      this.fxGfx.fillStyle(0xfff7b0, 0.12 + pulse * 0.08);
+      this.fxGfx.fillStyle(pl.redOn ? 0xffb0a0 : 0xfff7b0, 0.12 + pulse * 0.08);
       this.fxGfx.fillCircle(cx, cy, 16 + pulse * 2);
       this.fxGfx.lineStyle(1, col, 0.5 + pulse * 0.3);
       this.fxGfx.strokeCircle(cx, cy, 25 + pulse * 3);
@@ -1175,6 +1178,10 @@ export class GameScene extends Phaser.Scene {
       this.audio.screamStop?.(`scream-${id}`);
     }
     const blue = (a.anims.currentAnim?.key || "").startsWith("auraSSb");
+    // Red Sonic charges a red Super Saiyan aura (the gold one, tinted).
+    const red = !!pl.redOn && !blue;
+    if (red) a.setTint(0xff3020);
+    else if (a.isTinted) a.clearTint();
     if (pl.dead) { a.setVisible(false); return; }
     if (!a.visible) return;
     a.setPosition(Math.round(pl.body.x), Math.round(pl.body.y + 2));
@@ -1185,13 +1192,13 @@ export class GameScene extends Phaser.Scene {
     if (pl.aura?.visible) pl.aura.setAlpha(0.85 * (1 - charge * 0.8));
     if (Math.random() < dt * (6 + 30 * charge)) {
       this.spawnFx("spark", pl.body.x + (Math.random() - 0.5) * (20 + 30 * charge),
-        pl.body.y - Math.random() * (24 + 80 * charge), 1, Math.random() < 0.3 ? 0xffffff : blue ? 0x5fc8ff : 0xffe14a);
+        pl.body.y - Math.random() * (24 + 80 * charge), 1, Math.random() < 0.3 ? 0xffffff : blue ? 0x5fc8ff : red ? 0xff4a30 : 0xffe14a);
     }
     if (charge >= 1 && !blue) {
       if (!pl.ssShook) {
         pl.ssShook = true;
         this.cameras.main.shake(180, 0.006);
-        this.spawnFx("spark", pl.body.x, pl.body.y - 20, 16, 0xfff27a);
+        this.spawnFx("spark", pl.body.x, pl.body.y - 20, 16, red ? 0xff5a40 : 0xfff27a);
       }
       pl.ssArcT = (pl.ssArcT || 0) - dt;
       if (pl.ssArcT <= 0) {
@@ -1201,7 +1208,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  superTransformArcs({ body }) {
+  superTransformArcs({ body, redOn }) {
     const side = Math.random() < 0.5 ? -1 : 1;
     for (const [direction, minDistance, spread, opacity] of [
       [side, 24, 17, 0.92],
@@ -1215,7 +1222,8 @@ export class GameScene extends Phaser.Scene {
       };
       this.playEffectSprite(spot, "superLightning:arc", 0.5)
         ?.setFlipX(direction < 0).setRotation((Math.random() - 0.5) * 1.1)
-        .setScale(0.48 + Math.random() * 0.24).setAlpha(opacity);
+        .setScale(0.48 + Math.random() * 0.24).setAlpha(opacity)
+        .setTint(redOn ? 0xff4030 : 0xffffff);
     }
   }
 
@@ -1574,9 +1582,12 @@ export class GameScene extends Phaser.Scene {
           pl.aura.setBlendMode(custom ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD);
           const pulse = 1 + 0.12 * Math.sin(this.time.now / 90);
           pl.aura.setScale((custom ? 1 : 1.25) * pulse).setAlpha(custom ? 0.68 : 0.85);
+          // Red Sonic: the same aura, tinted red.
+          if (pl.redOn) pl.aura.setTint(0xff3a2a);
+          else if (pl.aura.isTinted) pl.aura.clearTint();
           if (Math.random() < dt * 14) {
             this.spawnFx("spark", pl.body.x + (Math.random() - 0.5) * 26,
-              pl.body.y - pl.auraLift + 10 - Math.random() * 30, 1, custom ? pl.auraColor : 0xfff27a);
+              pl.body.y - pl.auraLift + 10 - Math.random() * 30, 1, custom ? pl.auraColor : pl.redOn ? 0xff5a40 : 0xfff27a);
           }
         }
       }
@@ -1984,7 +1995,7 @@ class Hud {
     if (p?.invuln > 0) statusParts.push(`INV ${p.invuln.toFixed(0)}`);
     if (p?.speedT > 0) statusParts.push(`SPD ${p.speedT.toFixed(0)}`);
     if (p?.superOn) {
-      const form = p.formLabel || `SUPER ${p.kind.toUpperCase()}`;
+      const form = p.formLabel || (p.redOn ? "SONIC ROUGE" : `SUPER ${p.kind.toUpperCase()}`);
       if (!scene.noticeT || !scene.notice.startsWith(form)) statusParts.push(form);
     }
     if (statusParts.length) {
