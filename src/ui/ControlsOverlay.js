@@ -27,6 +27,7 @@ const POWERS = {
     [k.super, "Super Sonic", "jaune, aura, invulnérable (rappuyer = normal)"],
     [`${k.fly} maintenu`, "Vol", "vole vite avec les touches de direction (flammes bleues, ou dorées en Super), tapoter = monter, relâcher = retomber"],
     [`${k.super} maintenu`, "Aura Super Saiyan", "l'aura monte ; chargée = +30 % de vitesse"],
+    [`${k.super} encore`, "Sonic rouge", "après une aura chargée au max, rappuyer = Sonic rouge, aura rouge, encore plus rapide (rappuyer = normal)"],
     [`${k.super} maintenu`, "Séisme", "l'écran tremble dès la transformation, de plus en plus fort tant que F reste appuyé"],
     [`${k.super}+${k.teleport}`, "Attaque Super Sonic", "4 s de téléportations sur tout l'écran, éclairs partout"],
     [k.transform, "Tourbillon", "maintenir au sol"],
