@@ -10,6 +10,8 @@ html, body {
 #game {
   width: 100vw;
   height: 100vh;
+  /* Phones: the height that is really visible (100vh can count the hidden browser bar). */
+  height: 100dvh;
 }
 
 /* Controls panel drawn over the game at 70 % opacity (filled by src/ui/ControlsOverlay.js). */
@@ -126,6 +128,10 @@ html, body {
   justify-content: space-between;
   align-items: flex-end;
   padding: 0 16px;
+  /* The game now runs under the camera notch: keep the buttons out of it. */
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
   pointer-events: none;
   z-index: 5;
 }

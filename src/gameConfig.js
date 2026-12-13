@@ -1,22 +1,48 @@
 /** Gameplay numbers. Change these to retune the game without hunting through systems. */
 
-export const VIEW_W = 480;
-/** Height the menus and HUD were laid out for (16:9). */
+/** Size the menus and HUD were laid out for (16:9). */
+export const BASE_VIEW_W = 480;
 export const BASE_VIEW_H = 270;
 /**
- * The game is always 480 wide; its height follows the screen when the page opens, so a 4:3 iPad
- * (Pro included) is filled top to bottom instead of showing black bands: 270 (16:9) up to 360 (4:3).
+ * The visible area follows the shape of the screen, so it is filled edge to edge without black
+ * bands and without stretching the picture: the game simply shows a little more of the level.
+ * - Taller screen (4:3 iPad): 480 wide, 270 up to 360 high.
+ * - Wider screen (phone held sideways, about 19.5:9): 270 high, 480 up to 640 wide.
+ * The shape is read once when the page opens. On a phone or tablet it is the whole screen held
+ * sideways (that is how the game is played, in full screen), whichever way it is held then.
  */
-export const VIEW_H = screenViewHeight();
+const VIEW = screenView();
+export const VIEW_W = VIEW.w;
+export const VIEW_H = VIEW.h;
 /** Extra height compared with the 16:9 layout (0 on a wide screen). */
 export const VIEW_EXTRA = VIEW_H - BASE_VIEW_H;
+/** Extra width compared with the 16:9 layout (0 on a 16:9 or taller screen). */
+export const VIEW_EXTRA_W = VIEW_W - BASE_VIEW_W;
 
-function screenViewHeight() {
-  if (typeof window === "undefined") return BASE_VIEW_H;
+/** Width / height of the screen the game will be played on (always the landscape shape). */
+function screenRatio() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  if (!w || !h) return BASE_VIEW_H;
-  return Math.max(BASE_VIEW_H, Math.min(360, Math.round((480 * h) / w / 2) * 2));
+  if (!w || !h) return 16 / 9;
+  const touch = window.matchMedia?.("(pointer: coarse)").matches;
+  const sw = window.screen?.width;
+  const sh = window.screen?.height;
+  // Touch screen: the whole screen turned sideways (the browser bars go away in full screen).
+  if (touch && sw && sh) return Math.max(sw, sh) / Math.min(sw, sh);
+  return w / h;
+}
+
+export function viewForRatio(ratio) {
+  const even = (v) => Math.round(v / 2) * 2;
+  if (ratio >= BASE_VIEW_W / BASE_VIEW_H) {
+    return { w: Math.min(640, even(BASE_VIEW_H * ratio)), h: BASE_VIEW_H };
+  }
+  return { w: BASE_VIEW_W, h: Math.min(360, even(BASE_VIEW_W / ratio)) };
+}
+
+function screenView() {
+  if (typeof window === "undefined") return { w: BASE_VIEW_W, h: BASE_VIEW_H };
+  return viewForRatio(screenRatio());
 }
 
 export const SCORE = {
