@@ -1,4 +1,4 @@
-import { CHARACTERS, VIEW_EXTRA, VIEW_H } from "../gameConfig.js";
+import { CHARACTERS, VIEW_EXTRA, VIEW_EXTRA_W, VIEW_H, VIEW_W } from "../gameConfig.js";
 
 const HOME_ITEMS = [
   ["JOUER", "stage"],
@@ -54,7 +54,7 @@ function control(scene, x, y, width, height, label, select, { gold = false, focu
 export function drawHome(scene) {
   const shade = scene.add.graphics();
   shade.fillGradientStyle(0x05162d, 0x05162d, 0x05162d, 0x05162d, 0.78, 0, 0.6, 0);
-  shade.fillRect(0, -VIEW_EXTRA / 2, 286, VIEW_H);
+  shade.fillRect(-VIEW_EXTRA_W / 2, -VIEW_EXTRA / 2, 286 + VIEW_EXTRA_W / 2, VIEW_H);
   scene.root.add(shade);
 
   text(scene, 30, 66, "SONIC", {
@@ -97,7 +97,7 @@ function selectCharacter(scene, index) {
 export function drawCharacterSelect(scene) {
   const settings = scene.save.data.settings;
   const nPlayers = settings.players;
-  const shade = scene.add.rectangle(240, 135, 480, VIEW_H, 0x041735, 0.6);
+  const shade = scene.add.rectangle(240, 135, VIEW_W, VIEW_H, 0x041735, 0.6);
   scene.root.add(shade);
   text(scene, 31, 16, "CHOIX DES PERSONNAGES", { fontSize: "15px", color: "#ffdc75" }, 0);
   text(scene, 31, 36, "Attribuer à", { fontSize: "10px" }, 0);

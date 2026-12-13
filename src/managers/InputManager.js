@@ -159,6 +159,8 @@ export function bindTouchControls(root = document) {
   };
   pad.querySelectorAll("[data-act]").forEach((el) => {
     const act = el.dataset.act;
+    // data-also: a second action held by the same button (the Up arrow also jumps, like Z).
+    const acts = [act, ...(el.dataset.also ? el.dataset.also.split(" ") : [])];
     if (HOTKEY_BUTTONS[act]) {
       el.addEventListener("pointerdown", (e) => {
         e.preventDefault();
@@ -168,13 +170,13 @@ export function bindTouchControls(root = document) {
     }
     const down = (e) => {
       e.preventDefault();
-      active.set(e.pointerId ?? "m", act);
-      set(act, true);
+      active.set(e.pointerId ?? "m", acts);
+      acts.forEach((a) => set(a, true));
     };
     const up = (e) => {
-      const a = active.get(e.pointerId ?? "m");
+      const held = active.get(e.pointerId ?? "m");
       active.delete(e.pointerId ?? "m");
-      if (a) set(a, false);
+      if (held) held.forEach((a) => set(a, false));
     };
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointerup", up);

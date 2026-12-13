@@ -1,13 +1,14 @@
-import { ACHIEVEMENTS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, DIFFICULTY, LEVEL_CHOICES, VIEW_EXTRA, VIEW_H, ZONES, newRun } from "../gameConfig.js";
+import { ACHIEVEMENTS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, DIFFICULTY, LEVEL_CHOICES, VIEW_EXTRA, VIEW_EXTRA_W, VIEW_H, VIEW_W, ZONES, newRun } from "../gameConfig.js";
 
 /**
- * Menus are laid out on 480 x 270 (16:9). On a taller screen (iPad) they stay centred and the
- * picture behind them is stretched over the whole screen, dimmed, so there are no black bands.
+ * Menus are laid out on 480 x 270 (16:9). On a taller (iPad) or wider (phone) screen they stay
+ * centred and the picture behind them is enlarged over the whole screen, dimmed, so there are no
+ * black bands. Enlarged the same way across and down, so it is never squashed.
  */
 function centreLayout(scene, imageKey) {
-  scene.cameras.main.setScroll(0, -VIEW_EXTRA / 2);
-  if (!VIEW_EXTRA || !imageKey || !scene.textures.exists(imageKey)) return null;
-  const k = VIEW_H / 270;
+  scene.cameras.main.setScroll(-VIEW_EXTRA_W / 2, -VIEW_EXTRA / 2);
+  if ((!VIEW_EXTRA && !VIEW_EXTRA_W) || !imageKey || !scene.textures.exists(imageKey)) return null;
+  const k = Math.max(VIEW_H / 270, VIEW_W / 480);
   return scene.add.image(240, 135, imageKey, "__BASE").setDisplaySize(480 * k, 270 * k).setTint(0x8090a8);
 }
 import { getAudio } from "../managers/AudioManager.js";
@@ -35,8 +36,8 @@ export class MenuScene extends Phaser.Scene {
     this.stageBack = "main";
     initCharacterFocus(this);
     centreLayout(this);
-    const cover = VIEW_H / 270;
-    this.titleImg = this.add.image(240, 135, "title").setDisplaySize(480 * cover, VIEW_H);
+    const cover = Math.max(VIEW_H / 270, VIEW_W / 480);
+    this.titleImg = this.add.image(240, 135, "title").setDisplaySize(480 * cover, 270 * cover);
     this.subBg = this.add.graphics().setVisible(false);
     this.drawSubmenuBg();
     this.root = this.add.container(0, 0);
@@ -54,7 +55,8 @@ export class MenuScene extends Phaser.Scene {
     const top = -VIEW_EXTRA / 2;
     const bottom = 270 + VIEW_EXTRA / 2;
     g.fillGradientStyle(0x071b48, 0x071b48, 0x12479c, 0x12479c, 1);
-    g.fillRect(0, top, 480, bottom - top);
+    const left = -VIEW_EXTRA_W / 2;
+    g.fillRect(left, top, VIEW_W, bottom - top);
     // Subtle retro pixel stars / rings in upper sky
     g.fillStyle(0x88ccff, 0.45);
     for (let i = 0; i < 28; i++) {
@@ -65,11 +67,11 @@ export class MenuScene extends Phaser.Scene {
     // Checkered Green Hill border strip along the bottom
     const groundY = 236;
     g.fillStyle(0x28b832, 1);
-    g.fillRect(0, groundY, 480, 5);
+    g.fillRect(left, groundY, VIEW_W, 5);
     g.fillStyle(0x52e048, 1);
-    g.fillRect(0, groundY, 480, 2);
+    g.fillRect(left, groundY, VIEW_W, 2);
     for (let y = groundY + 5; y < bottom; y += 8) {
-      for (let x = 0; x < 480; x += 8) {
+      for (let x = left - (left % 8 + 8) % 8; x < left + VIEW_W; x += 8) {
         const light = (((x / 8) | 0) + (((y - groundY - 5) / 8) | 0)) % 2 === 0;
         g.fillStyle(light ? 0xc46b20 : 0x7c370e, 1);
         g.fillRect(x, y, 8, 8);
