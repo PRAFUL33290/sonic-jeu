@@ -438,7 +438,7 @@ test("Kamehameha turns to the last arrow pressed, even while Sonic still slides 
   assert.equal(ctx.fired[0].dir, 1, "fired to the right");
 });
 
-test("F held to a full aura, then F again: Red Sonic; another tap: plain Sonic", () => {
+test("F cycles plain -> Super -> Red -> plain, and G held alone charges the aura", () => {
   const body = createBody(stats(), 400, 200);
   const sonic = new SonicController(body, null);
   const ctx = sonicCtx();
@@ -446,23 +446,20 @@ test("F held to a full aura, then F again: Red Sonic; another tap: plain Sonic",
   const baseMax = body.max;
 
   tick({ super: true, superPressed: true });
-  assert.ok(sonic.superOn && !sonic.redOn);
-  tick({ super: true }, 90); // ~1.5 s: aura fully charged
-  assert.equal(sonic.redReady, true);
-  tick({}, 30); // let go: still Super
-  assert.ok(sonic.superOn && !sonic.redOn);
+  tick({}, 5);
+  assert.ok(sonic.superOn && !sonic.redOn, "1st press: Super Sonic");
   tick({ super: true, superPressed: true });
   tick({}, 5);
-  assert.ok(sonic.superOn && sonic.redOn, "pressing F again turns him red");
-  tick({ super: true, superPressed: true });
-  tick({}, 5);
-  assert.ok(!sonic.superOn && !sonic.redOn, "a tap turns him back to plain Sonic");
-  assert.ok(Math.abs(body.max - baseMax) < 1e-6, "speed back to normal");
+  assert.ok(sonic.superOn && sonic.redOn, "2nd press: Red Sonic");
+  assert.ok(body.max > baseMax);
 
-  // Without a full aura, a tap simply turns Super Sonic back.
-  tick({ super: true, superPressed: true });
-  tick({}, 5);
-  tick({ super: true, superPressed: true });
-  tick({}, 5);
-  assert.ok(!sonic.superOn && !sonic.redOn);
+  tick({ teleport: true }, 90); // G alone: aura grows, no warp
+  assert.equal(sonic.auraCharge, 1, "G held alone fills the aura");
+  assert.ok(Math.abs(body.x - 400) < 1, "G without an arrow does not warp");
+  tick({ teleport: true, super: true, superPressed: true }); // F tapped while G is held: no storm
+  assert.equal(sonic.storm, null);
+  tick({}, 60);
+  assert.ok(!sonic.superOn && !sonic.redOn, "3rd press: plain Sonic");
+  assert.ok(Math.abs(body.max - baseMax) < 1e-6, "speed back to normal");
+  assert.equal(sonic.auraCharge, 0);
 });

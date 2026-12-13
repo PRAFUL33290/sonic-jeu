@@ -1,7 +1,7 @@
 import { SUPER } from "../gameConfig.js";
 import { CharacterController } from "./CharacterController.js";
 
-/** Holding F longer than this (seconds) powers the aura up instead of counting as a tap. */
+/** Holding F (or G alone) longer than this (seconds) powers the aura up. */
 const SUPER_HOLD = 0.22;
 /** Seconds of holding F to reach the full Super Saiyan aura. */
 const AURA_CHARGE_TIME = 1.1;
@@ -43,14 +43,13 @@ export class SonicController extends CharacterController {
     this.shockCd = 0;
     this.shockT = 0;
     this.superHoldT = null;
-    this.superTapOff = false;
     this.auraCharge = 0;
     this.auraPowering = false;
     this.auraBoost = false;
-    /** Red Sonic: Super Sonic whose aura was fully charged, then F pressed once more. */
+    /** Red Sonic: the form after Super Sonic (F pressed twice). */
     this.redOn = false;
-    /** The Super Saiyan aura reached full power: the next F press turns Sonic red. */
-    this.redReady = false;
+    /** How long G (teleport key) has been held alone: past SUPER_HOLD it charges the aura. */
+    this.gHoldT = 0;
     this.flying = false;
     /** Earthquake while F stays held: quakeT grows, quakeLevel goes 0 (calm) -> 1 (strongest). */
     this.quakeT = 0;
@@ -73,8 +72,9 @@ export class SonicController extends CharacterController {
     const flightCharge = input.fly && input.super && input.power && !this.dead;
     if (this.stormCd > 0) this.stormCd -= dt;
     if (this.freshSuperT > 0) this.freshSuperT -= dt;
-    // F + G (or Space) together: the Super Sonic attack. Either key can be pressed second.
-    const combo = (input.superPressed && input.teleport) || (input.teleportPressed && input.super);
+    // F held, then G (or Space) pressed: the Super Sonic attack. (G held first, then F, only changes
+    // the transformation: G alone charges the aura, so F may be tapped meanwhile.)
+    const combo = input.teleportPressed && input.super;
     if (combo && !this.storm && this.stormCd <= 0 && !this.dead && !this.carriedBy && b.mode !== "loop") {
       // The attack never transforms him: if F (pressed a moment before G) just turned him yellow, undo it.
       if (this.superOn && this.freshSuperT > 0) this.cancelFreshSuper();
@@ -84,42 +84,36 @@ export class SonicController extends CharacterController {
       this.updateStorm(dt, input, ctx);
       return;
     }
-    // Super key (F by default): a tap turns yellow Super Sonic on, another tap turns him back.
-    // Holding it powers up: the Super Saiyan aura grows (auraCharge 0 -> 1) until it is let go.
+    // Super key (F by default): each press moves to the next form, in a loop:
+    // plain Sonic -> Super Sonic (yellow) -> Red Sonic -> plain Sonic...
     if (input.superPressed && !this.dead) {
       this.superHoldT = 0;
-      this.superTapOff = this.superOn; // decided on release: a short tap turns him back
-      if (this.superOn && this.redReady && !this.redOn) {
-        // Aura fully charged, then F once more: Red Sonic (holding F again charges a red aura).
-        this.tryRed(ctx);
-        this.superTapOff = false;
-      } else if (!this.superOn) {
+      if (!this.superOn) {
         this.trySuper(ctx);
         this.freshSuperT = STORM_F_WINDOW;
-      }
-    }
-    if (flightCharge) {
-      if (!this.superOn) this.trySuper(ctx);
-      this.superHoldT = Math.max(this.superHoldT ?? 0, SUPER_HOLD);
-      this.superTapOff = false;
-    }
-    if (input.super && !this.dead && this.superHoldT !== null) {
-      this.superHoldT += dt;
-      if (this.superHoldT > SUPER_HOLD) this.superTapOff = false;
-    } else if (this.superHoldT !== null) {
-      if (this.superTapOff && this.superOn && !this.dead) {
+      } else if (!this.redOn) {
+        this.tryRed(ctx);
+      } else {
         this.endSuper();
         ctx.audio.superOff();
         ctx.fx?.("spark", b.x, b.y - 14, 10, 0x66e8ff);
         ctx.toast?.("SONIC NORMAL");
       }
-      this.superHoldT = null;
-      this.superTapOff = false;
     }
-    this.auraPowering = this.superOn && !this.dead && this.superHoldT !== null && this.superHoldT > SUPER_HOLD;
+    if (flightCharge) {
+      if (!this.superOn) this.trySuper(ctx);
+      this.superHoldT = Math.max(this.superHoldT ?? 0, SUPER_HOLD);
+    }
+    if (input.super && !this.dead && this.superHoldT !== null) this.superHoldT += dt;
+    else this.superHoldT = null;
+    // G (teleport key) held alone, without an arrow: the aura grows too (an arrow with G still warps).
+    const gAlone = input.teleport && !input.left && !input.right && !input.up && !input.down && !this.dead;
+    this.gHoldT = gAlone ? (this.gHoldT || 0) + dt : 0;
+    const holdF = this.superHoldT !== null && this.superHoldT > SUPER_HOLD;
+    const holdG = this.gHoldT > SUPER_HOLD;
+    this.auraPowering = this.superOn && !this.dead && (holdF || holdG);
     const rate = this.auraPowering ? 1 / AURA_CHARGE_TIME : -2.5;
     this.auraCharge = Math.max(0, Math.min(1, (this.auraCharge || 0) + rate * dt));
-    if (this.superOn && !this.redOn && this.auraCharge >= 1) this.redReady = true;
     // Fully charged aura = speed boost; it lasts while the aura falls back (about 0.4 s after letting go).
     this.setAuraBoost(this.superOn && (this.auraCharge >= 1 || (this.auraBoost && this.auraCharge > 0)), ctx);
     this.updateQuake(dt, ctx);
@@ -402,14 +396,12 @@ export class SonicController extends CharacterController {
   }
 
   /**
-   * Red Sonic: only from Super Sonic, after his aura was fully charged (F held until "PUISSANCE MAX"),
-   * by pressing F once more. Faster than Super Sonic, red aura and red Kamehameha.
-   * A tap on F turns him back into plain Sonic.
+   * Red Sonic: the form after Super Sonic (second press on F). Faster than Super Sonic,
+   * red aura and red Kamehameha. The next press on F turns him back into plain Sonic.
    */
   tryRed(ctx) {
     if (!this.superOn || this.redOn) return;
     this.redOn = true;
-    this.redReady = false;
     this.body.max *= SUPER.redMaxMul;
     this.body.accel *= SUPER.redAccelMul;
     this.playAction("transform");
@@ -572,7 +564,7 @@ export class SonicController extends CharacterController {
     this.cancelKame(ctx);
     // The F press belongs to the attack: no tap-to-turn-back, no aura charging.
     this.superHoldT = null;
-    this.superTapOff = false;
+    this.gHoldT = 0;
     this.auraPowering = false;
     this.quakeT = 0;
     this.quakeLevel = 0;
@@ -707,7 +699,6 @@ export class SonicController extends CharacterController {
     if (!this.superOn) return;
     this.setAuraBoost(false);
     this.endRed();
-    this.redReady = false;
     if (this.flying) this.stopFlight();
     this.superOn = false;
     this.animPrefix = "sonic";
