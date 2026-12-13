@@ -24,12 +24,10 @@ const FORMS = {
 };
 const POWERS = {
   sonic: (k) => [
-    [k.super, "Super Sonic", "jaune, aura, invulnérable (rappuyer = normal)"],
+    [k.super, "Transformations", "chaque appui change : 1 = Super Sonic jaune, 2 = Sonic rouge, 3 = Sonic normal"],
     [`${k.fly} maintenu`, "Vol", "vole vite avec les touches de direction (flammes bleues, ou dorées en Super), tapoter = monter, relâcher = retomber"],
-    [`${k.super} maintenu`, "Aura Super Saiyan", "l'aura monte ; chargée = +30 % de vitesse"],
-    [`${k.super} encore`, "Sonic rouge", "après une aura chargée au max, rappuyer = Sonic rouge, aura rouge, encore plus rapide (rappuyer = normal)"],
-    [`${k.super} maintenu`, "Séisme", "l'écran tremble dès la transformation, de plus en plus fort tant que F reste appuyé"],
-    [`${k.super}+${k.teleport}`, "Attaque Super Sonic", "4 s de téléportations sur tout l'écran, éclairs partout"],
+    [`${k.teleport} maintenu`, "Aura Super Saiyan", "seul, sans flèche (ou F maintenu), une fois transformé : l'aura grandit (rouge en Sonic rouge) ; chargée = +30 % de vitesse, la terre tremble de plus en plus"],
+    [`${k.super}+${k.teleport}`, "Attaque Super Sonic", "maintenir F puis appuyer sur G : 4 s de téléportations sur tout l'écran, éclairs partout"],
     [k.transform, "Tourbillon", "maintenir au sol"],
     [`${k.transform}+${k.left}/${k.right}`, "Turbo", "fonce à fond"],
     [`${k.teleport}+${k.left}/${k.right}/${k.up}/${k.down}`, "Téléportation", "maintenir, saute dans la direction"],
