@@ -1,6 +1,6 @@
 # Sonic Retro Adventure
 
-Jeu de plateforme en Phaser 3, inspiré des Sonic Mega Drive. Green Hill Zone (actes 1 et 2, acte 3 avec Eggman, niveau spécial) est jouable avec Sonic, Tails et Knuckles. Depuis **Options · Joueurs**, choisissez le nombre de joueurs, puis sélectionnez une carte pour chaque joueur. **Jouer** ouvre la sélection des trois actes. En partie, **Échap → Changer de personnage** ouvre les mêmes cartes. Sélectionnez le joueur et sa carte, puis **Reprendre** pour continuer sur place. **Échap → Changer de niveau** démarre une nouvelle partie avec les mêmes joueurs et personnages.
+Jeu de plateforme en Phaser 3, inspiré des Sonic Mega Drive. Green Hill Zone (six actes, Eggman à la fin des actes 3 et 6, niveau spécial) est jouable avec Sonic, Tails et Knuckles. Depuis **Options · Joueurs**, choisissez le nombre de joueurs, puis sélectionnez une carte pour chaque joueur. **Jouer** ouvre la sélection des six actes (touches 1 à 6). En partie, **Échap → Changer de personnage** ouvre les mêmes cartes. Sélectionnez le joueur et sa carte, puis **Reprendre** pour continuer sur place. **Échap → Changer de niveau** démarre une nouvelle partie avec les mêmes joueurs et personnages.
 
 ## Lancer
 
@@ -65,6 +65,21 @@ Sonic a deux touches bien distinctes :
 - **E maintenu = Kamehameha.** Après 0,3 s, Sonic charge une boule d'énergie devant ses mains. Elle grossit pendant 8 s, vite au départ, puis de plus en plus lentement jusqu’à sa taille maximale, entourée d'éclairs de sa couleur : bleue si Sonic est normal, dorée en Super Sonic. Une grosse charge fait un peu trembler l'écran. Pendant la charge, les flèches gauche / droite tournent la boule tout de suite, même si Sonic glisse encore dans l'autre sens. Relâcher E tire la boule, avec son rayon derrière elle. Plus elle est chargée, plus elle est grosse, rapide et va loin. Elle détruit tous les robots sur son passage et explose sur un mur, sur le sol ou au bout de sa course (l'explosion détruit aussi les robots autour). Le message « KAMEHAMEHA MAX » indique la pleine charge. Maintiens F + R + E pour combiner l’aura, le vol et la charge, puis relâche E pour tirer en plein vol. Dès que l'explosion touche le sol, il se brise et un trou se forme, quelle que soit la charge (plus la boule est grosse, plus le trou est large). Les rochers cassables pris dans l'explosion volent en éclats. À pleine charge (ou en Sonic rouge), elle creuse aussi le terrain situé en dessous. Sur Dr. Eggman, elle fait de très gros dégâts : 1 vie pour une petite boule, 2 à mi-charge, 3 à pleine charge. Sons : la charge et le tir du Kamehameha du dossier « DragonBallZ Sound Effects » (copiés dans `assets/sfx/kame_charge.wav` et `kame_fire.wav`).
   - En sautant près de Tails puis en appuyant sur E : vol duo.
 
+## Les six actes
+
+Chaque acte est plus long et plus dur que le précédent. Finir un acte lance le suivant.
+
+| Acte | Niveau | Longueur | Ce qui change |
+| --- | --- | --- | --- |
+| 1 | Facile | 5 300 px | Collines douces, beaucoup d'anneaux, pas de pics |
+| 2 | Moyen | 5 100 px | Ponts sur des pics, plateformes mobiles et fragiles |
+| 3 | Boss | 5 000 px | Tourelles, puis Dr. Eggman |
+| 4 | Difficile | 7 300 px | Piscines (attention à l'air, les bulles font respirer), Choppers qui sautent de l'eau, rangées de robots |
+| 5 | Très difficile | 8 600 px | Moins d'anneaux, chaînes de plateformes qui tombent, deux fois plus de robots, un point de passage en moins en Difficile |
+| 6 | Extrême + Eggman | 10 800 px | Tous les pièges à la suite, puis Dr. Eggman plus rapide (×1,6) et plus résistant (8 vies en Normal) |
+
+Les robots vont aussi plus vite à chaque acte (`ACT_AGGRO` dans `src/gameConfig.js`). Les niveaux sont générés par `tools/build_green_hill.py` (fonctions `build_act4` à `build_act6`) : relancer `npm run assets` après une modification.
+
 **Dr. Eggman (fin de l'acte 3)** est un petit boss : 5 vies en Normal (3 en Facile, 7 en Difficile), affichées en bas de l'écran pendant le combat. Chaque coup lui retire une vie (un court clignotement suit) : sauter sur sa cabine, coup de poing éclair (E), foncer dedans en boule ou en Super Sonic, ou se téléporter à travers lui. Seule la boule de démolition fait mal.
 
 En jeu :
@@ -112,5 +127,5 @@ Animations absentes, remplacées par une animation proche :
 - Knuckles : montée et descente partagent le même cycle d’escalade. Pas d’image d’accroche séparée.
 - Pas de panneau de fin : le totem étoile sert d’arrivée.
 - Boss 2 à 6 et les zones 2 à 6 n’ont pas de feuilles. Un seul décor Green Hill.
-- Musique : l'écran titre joue `assets/music/Homescreen.mp3` et les actes 1 à 3 jouent `assets/music/Level.mp3` (en boucle, liste dans `MUSIC_FILES` de `src/managers/AudioManager.js`). Le boss, le niveau spécial et la fin d'acte restent des compositions originales synthétisées avec la Web Audio API, écrites note par note dans `src/managers/MusicTracks.js`. Si un MP3 ne se charge pas, le morceau synthétisé prend le relais.
+- Musique : l'écran titre joue `assets/music/Homescreen.mp3` et les actes 1 à 6 jouent `assets/music/Level.mp3` (en boucle, liste dans `MUSIC_FILES` de `src/managers/AudioManager.js`). Le boss, le niveau spécial et la fin d'acte restent des compositions originales synthétisées avec la Web Audio API, écrites note par note dans `src/managers/MusicTracks.js`. Si un MP3 ne se charge pas, le morceau synthétisé prend le relais. La musique de l'écran titre se charge dès l'écran « CHARGEMENT ». Les navigateurs interdisent le son avant la première action de l'utilisateur : tant que c'est le cas, l'écran titre affiche « ♪ Touche l'écran ou une touche pour lancer la musique ». Le premier contact, quel qu'il soit, lance la musique (sur iPad, même avec le bouton silencieux activé).
 - Le bouclier classique utilise l’icône violette la plus proche du pack.

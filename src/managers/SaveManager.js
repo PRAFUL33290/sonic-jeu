@@ -163,8 +163,9 @@ export class SaveManager {
 
   recordClear({ levelId, character, score, time, noDamage, timeAttack }) {
     this.data.cleared[levelId] = true;
-    if (levelId === "ghz-1") this.data.unlocked["ghz-2"] = true;
-    if (levelId === "ghz-2") this.data.unlocked["ghz-3"] = true;
+    // Finishing an act opens the next one (ghz-1 -> ghz-2 ... ghz-5 -> ghz-6).
+    const act = /^ghz-(\d)$/.exec(levelId);
+    if (act && Number(act[1]) < 6) this.data.unlocked[`ghz-${Number(act[1]) + 1}`] = true;
     const key = `${character}|${levelId}|${this.data.settings.difficulty}`;
     if (!timeAttack) {
       const prev = this.data.bestScore[key];

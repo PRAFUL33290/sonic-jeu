@@ -1,5 +1,6 @@
 import { VIEW_H } from "../gameConfig.js";
 import { registerAnims, sliceSheets } from "../managers/AnimationManager.js";
+import { getAudio } from "../managers/AudioManager.js";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -7,10 +8,15 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
+    // Start loading the title music now, while the pictures load, so it is ready on the title screen.
+    getAudio().warmUp();
     this.load.json("manifest", "src/data/manifest.json");
     this.load.json("ghz1", "src/data/greenHillAct1.json");
     this.load.json("ghz2", "src/data/greenHillAct2.json");
     this.load.json("ghz3", "src/data/greenHillAct3.json");
+    this.load.json("ghz4", "src/data/greenHillAct4.json");
+    this.load.json("ghz5", "src/data/greenHillAct5.json");
+    this.load.json("ghz6", "src/data/greenHillAct6.json");
     this.load.json("special", "src/data/specialStage.json");
   }
 
@@ -21,6 +27,9 @@ export class BootScene extends Phaser.Scene {
       ["ghz1", "ghz-1"],
       ["ghz2", "ghz-2"],
       ["ghz3", "ghz-3"],
+      ["ghz4", "ghz-4"],
+      ["ghz5", "ghz-5"],
+      ["ghz6", "ghz-6"],
       ["special", "special"],
     ];
     for (const [cacheKey, id] of files) this.registry.set(`level:${id}`, this.cache.json.get(cacheKey));

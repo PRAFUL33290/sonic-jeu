@@ -115,7 +115,7 @@ export const POWERUP = {
 };
 
 export const ZONES = [
-  { id: "ghz", name: "Green Hill", acts: [1, 2, 3], playable: true },
+  { id: "ghz", name: "Green Hill", acts: [1, 2, 3, 4, 5, 6], playable: true },
   { id: "cpz", name: "Chemical Plant", acts: [1, 2], playable: false },
   { id: "mz", name: "Marble", acts: [1, 2], playable: false },
   { id: "cnz", name: "Casino Night", acts: [1, 2], playable: false },
@@ -123,13 +123,22 @@ export const ZONES = [
   { id: "dez", name: "Death Egg", acts: [1, 2], playable: false },
 ];
 
+/** Label of each act, from the easiest (1) to the hardest (6). Acts 3 and 6 end with Dr. Eggman. */
+export const ACT_DETAILS = ["Facile", "Moyen", "Boss Dr. Eggman", "Difficile", "Très difficile", "Extrême + Eggman"];
+
 export const LEVEL_CHOICES = ZONES.filter((zone) => zone.playable).flatMap((zone) =>
   zone.acts.map((act) => ({
     id: `${zone.id}-${act}`,
     title: `${zone.name} · Acte ${act}`,
-    detail: ["Facile", "Moyen", "Boss Dr. Eggman"][act - 1],
+    detail: ACT_DETAILS[act - 1],
   })),
 );
+
+/** Act order of a run: finishing one starts the next. */
+export const ACT_ORDER = LEVEL_CHOICES.map(({ id }) => id);
+
+/** Robots move and shoot faster act after act (multiplies the difficulty's own aggro). */
+export const ACT_AGGRO = { "ghz-1": 0.65, "ghz-2": 0.92, "ghz-3": 1.15, "ghz-4": 1.2, "ghz-5": 1.32, "ghz-6": 1.45 };
 
 /** Story achievement "all worlds" stays locked until six zones exist. */
 export const WORLD_COUNT_FOR_CLEAR = 6;
