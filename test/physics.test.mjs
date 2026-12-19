@@ -487,3 +487,16 @@ test("Red Sonic charges his Kamehameha three times faster", () => {
   const red = charge(true);
   assert.ok(Math.abs(red - normal * 3) < 0.2, `red ${red} vs super ${normal}`);
 });
+
+test("Knuckles stops almost at once when he lets go of the walk key", () => {
+  const world = flatWorld();
+  const body = createBody(statsFor("knuckles"), 40, 200);
+  const input = { right: true, left: false, jump: false, jumpPressed: false, down: false };
+  frames(body, world, input, 1.2);
+  assert.ok(body.gsp > 200, `should be at full walking speed, got ${body.gsp}`);
+  input.right = false;
+  const x0 = body.x;
+  frames(body, world, input, 0.1);
+  assert.equal(body.gsp, 0, "no sliding once the key is released");
+  assert.ok(body.x - x0 < 12, `slid ${body.x - x0}px after release`);
+});

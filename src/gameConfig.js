@@ -72,7 +72,7 @@ export const CHARACTERS = {
     id: "knuckles", name: "Knuckles", sheet: "knuckles",
     blurb: "Plané, escalade, coups et murs brisés.",
     ratings: { speed: 7, accel: 6, jump: 6, power: 10, air: 8 },
-    max: 255, accel: 620, air: 480, friction: 1100, brake: 1850,
+    max: 255, accel: 620, air: 480, friction: 7000, brake: 1850,
     jumpV: 480, rollFriction: 260,
     glide: 195, glideDrop: 46, climb: 88,
   },
