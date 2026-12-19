@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, ACT_AGGRO, ACT_ORDER, DIFFICULTY, SCORE, SECRETS, SUPER, TIME_MAX, VIEW_EXTRA, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
+import { ACHIEVEMENTS, ACT_AGGRO, ACT_ORDER, DIFFICULTY, SCORE, SECRETS, SUPER, TIME_MAX, VIEW_EXTRA, VIEW_EXTRA_W, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
 import { KnucklesController } from "../characters/KnucklesController.js";
 import { SonicController } from "../characters/SonicController.js";
 import { TailsController } from "../characters/TailsController.js";
@@ -279,12 +279,12 @@ export class GameScene extends Phaser.Scene {
     sky.fillGradientStyle(0x1668df, 0x1668df, 0x76ccff, 0x76ccff, 1);
     // A taller screen (iPad) gets more sky on top: everything else keeps its place from the bottom.
     const E = VIEW_EXTRA;
-    sky.fillRect(0, 0, 480, 212 + E);
+    sky.fillRect(0, 0, VIEW_W, 212 + E);
     sky.fillGradientStyle(0x1866d6, 0x1866d6, 0x0d3f9c, 0x0d3f9c, 1);
-    sky.fillRect(0, 212 + E, 480, 58);
+    sky.fillRect(0, 212 + E, VIEW_W, 58);
     sky.fillStyle(0x5cc4ff, 0.35);
     for (let y = 222 + E; y < 268 + E; y += 10) {
-      sky.fillRect(0, y, 480, 2);
+      sky.fillRect(0, y, VIEW_W, 2);
     }
 
     // Clouds high in the open sky; green hills, rocky mountains & waterfalls lowered down to the horizon!
@@ -297,7 +297,7 @@ export class GameScene extends Phaser.Scene {
     this.bgs = layout.map((layer) => {
       const f = bands[layer.i];
       const key = `bg-band-${layer.i}`;
-      const s = this.add.tileSprite(0, layer.y, 480, f.h, key).setOrigin(0, 0).setScrollFactor(0).setDepth(layer.depth);
+      const s = this.add.tileSprite(0, layer.y, VIEW_W, f.h, key).setOrigin(0, 0).setScrollFactor(0).setDepth(layer.depth);
       s.parallax = layer.factor;
       return s;
     });
@@ -1921,24 +1921,24 @@ class Hud {
     this.texts = scene.add.text(8, 4, "", {
       fontFamily: "monospace", fontSize: "10px", color: "#ffe14a", stroke: "#041018", strokeThickness: 2,
     }).setScrollFactor(0).setDepth(21);
-    this.toastBanner = scene.add.text(240, 12, "", {
+    this.toastBanner = scene.add.text(VIEW_W / 2, 12, "", {
       fontFamily: "monospace", fontSize: "11px", color: "#ffe14a", backgroundColor: "#081c30",
       padding: { x: 6, y: 2 },
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(22).setVisible(false);
-    this.center = scene.add.text(240, 120 + VIEW_EXTRA / 2, "", {
+    this.center = scene.add.text(VIEW_W / 2, 120 + VIEW_EXTRA / 2, "", {
       fontFamily: "monospace", fontSize: "12px", color: "#ffffff", align: "center",
       stroke: "#041018", strokeThickness: 3,
     }).setOrigin(0.5).setScrollFactor(0).setDepth(22);
     this.digits = [];
     this.portrait = scene.add.image(10, 44, "hud", "3").setScrollFactor(0).setDepth(21);
     this.updatePortrait(scene);
-    this.godBadge = scene.add.text(472, 6, "★ INVINCIBLE", {
+    this.godBadge = scene.add.text(VIEW_W - 8, 6, "★ INVINCIBLE", {
       fontFamily: "monospace", fontSize: "10px", color: "#7dff8a", stroke: "#041018", strokeThickness: 2,
     }).setOrigin(1, 0).setScrollFactor(0).setDepth(21).setVisible(false);
     this.lives = scene.add.text(36, 52, "", {
       fontFamily: "monospace", fontSize: "11px", color: "#ffffff", stroke: "#041018", strokeThickness: 2,
     }).setScrollFactor(0).setDepth(21);
-    this.bossLabel = scene.add.text(240, 234 + VIEW_EXTRA, "", {
+    this.bossLabel = scene.add.text(VIEW_W / 2, 234 + VIEW_EXTRA, "", {
       fontFamily: "monospace", fontSize: "10px", color: "#ffe14a", stroke: "#041018", strokeThickness: 2,
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(21).setVisible(false);
     this.makeButtons(scene);
@@ -1956,7 +1956,7 @@ class Hud {
 
   makeButtons(scene) {
     const add = (x, y, label, fn) => {
-      const t = scene.add.text(x, y + VIEW_EXTRA / 2, label, {
+      const t = scene.add.text(x + VIEW_EXTRA_W / 2, y + VIEW_EXTRA / 2, label, {
         fontFamily: "monospace", fontSize: "12px", color: "#ffe14a", backgroundColor: "#10283c",
         padding: { x: 8, y: 4 },
       }).setOrigin(0.5).setScrollFactor(0).setDepth(24).setInteractive({ useHandCursor: true });
@@ -2049,7 +2049,7 @@ class Hud {
       const w = 14;
       const gap = 4;
       const total = n * w + (n - 1) * gap;
-      const x0 = 240 - total / 2;
+      const x0 = VIEW_W / 2 - total / 2;
       const y = 248 + VIEW_EXTRA;
       this.bossLabel.setText(`DR. EGGMAN  ${Math.max(0, b.hp)}/${n}`);
       this.g.fillStyle(0x041018, 0.75);

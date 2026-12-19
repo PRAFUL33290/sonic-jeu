@@ -2,7 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- Added to the home screen, the game opens without any browser bar (full screen). -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Sonic Retro Adventure</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -11,7 +15,7 @@
   <div id="controls-bar" aria-label="Commandes des joueurs" hidden></div>
   <div id="touch" hidden>
     <div class="pad">
-      <button type="button" data-act="up" aria-label="Haut">▲</button>
+      <button type="button" data-act="up" data-also="jump" aria-label="Haut et saut (comme Z)">▲</button>
       <button type="button" data-act="left" aria-label="Gauche">◀</button>
       <button type="button" data-act="down" aria-label="Bas">▼</button>
       <button type="button" data-act="right" aria-label="Droite">▶</button>
