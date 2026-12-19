@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, DIFFICULTY, LEVEL_CHOICES, VIEW_EXTRA, VIEW_EXTRA_W, VIEW_H, VIEW_W, ZONES, newRun } from "../gameConfig.js";
+import { ACHIEVEMENTS, ACT_DETAILS, DEFAULT_KEYS, DEFAULT_KEYS_P2, DEFAULT_KEYS_P3, DIFFICULTY, LEVEL_CHOICES, VIEW_EXTRA, VIEW_EXTRA_W, VIEW_H, VIEW_W, ZONES, newRun } from "../gameConfig.js";
 
 /**
  * Menus are laid out on 480 x 270 (16:9). On a taller (iPad) or wider (phone) screen they stay
@@ -42,6 +42,11 @@ export class MenuScene extends Phaser.Scene {
     this.drawSubmenuBg();
     this.root = this.add.container(0, 0);
     this.draw();
+    // Browsers only allow sound after a first touch or key press: say so on the title screen until it plays.
+    this.soundHint = this.add.text(240, 262 + VIEW_EXTRA / 2, "♪ Touche l'écran ou une touche pour lancer la musique", {
+      fontFamily: "Arial, sans-serif", fontStyle: "bold", fontSize: "10px", color: "#ffe14a",
+      backgroundColor: "#05162dcc", padding: { x: 6, y: 2 },
+    }).setOrigin(0.5, 1).setDepth(50).setVisible(false);
     hookKeyboard();
     this.onWindowKey = (ev) => this.onKey(ev);
     window.addEventListener("keydown", this.onWindowKey);
@@ -170,14 +175,14 @@ export class MenuScene extends Phaser.Scene {
       this.button(240, 238, "RETOUR", () => this.goto("options"));
     } else if (this.page === "stage") {
       this.label(240, 32, "CHOISIR UN NIVEAU", 16, "#ffe14a");
-      this.label(240, 203, "Clique sur un acte ou appuie sur 1, 2 ou 3.", 10);
+      this.label(240, 208, "Clique sur un acte ou appuie sur 1 à 6.", 10);
       if (this.session) {
         const current = LEVEL_CHOICES.find(({ id }) => id === this.session.levelId);
         this.label(240, 52, `En cours · ${current?.title || "Niveau spécial"}`, 10, "#9ee6ff");
-        this.label(240, 219, "Le niveau choisi redémarre au début.", 10);
+        this.label(240, 220, "Le niveau choisi redémarre au début.", 10);
       }
       LEVEL_CHOICES.forEach(({ id, title, detail }, index) => {
-        this.button(240, 78 + index * 44, `${title} · ${detail}`, () => {
+        this.button(240, 70 + index * 24, `${title} · ${detail}`, () => {
           this.audio.click();
           this.startLevel(id, false);
         });
@@ -185,7 +190,7 @@ export class MenuScene extends Phaser.Scene {
       this.button(240, 238, "RETOUR", () => this.goto(this.stageBack));
     } else if (this.page === "time") {
       this.label(240, 28, "CONTRE-LA-MONTRE", 16, "#ffe14a");
-      let y = 70;
+      let y = 56;
       for (const zone of ZONES) {
         for (const act of zone.acts) {
           const id = `${zone.id}-${act}`;
@@ -194,14 +199,14 @@ export class MenuScene extends Phaser.Scene {
           const key = `${s.settings.character}|${id}|${s.settings.difficulty}`;
           const best = s.timeAttack[key];
           const extra = best != null ? `  ${formatTime(best)}` : "";
-          const tag = act === 1 ? "Facile" : act === 2 ? "Moyen" : "Boss Dr. Eggman";
+          const tag = ACT_DETAILS[act - 1];
           const title = `${zone.name}  Niv.${act} (${tag})${extra}`;
           if (open) this.button(240, y, title, () => this.startLevel(id, true));
           else this.label(240, y, `${title}  (fermé)`, 11, "#8aa4bc");
-          y += 32;
+          y += 22;
         }
       }
-      this.label(240, 196, "Pas encore jouables : Chemical Plant, Marble,\nCasino Night, Ice Cap, Death Egg.", 9, "#9bb0c4");
+      this.label(240, 200, "Pas encore jouables : Chemical Plant, Marble,\nCasino Night, Ice Cap, Death Egg.", 9, "#9bb0c4");
       this.button(240, 238, "RETOUR", () => this.goto("options"));
     } else if (this.page === "achieve") {
       this.label(240, 20, "SUCCÈS", 16, "#ffe14a");
@@ -252,7 +257,10 @@ export class MenuScene extends Phaser.Scene {
     }
   }
 
-  update() {
+  update(time) {
+    const waiting = this.page === "main" && !this.session && this.save.data.settings.music !== false && !this.audio.unlocked;
+    this.soundHint.setVisible(waiting);
+    if (waiting) this.soundHint.setAlpha(0.6 + 0.4 * Math.sin(time / 260));
     if (this.session && this.page === "pause" &&
         this.session.players.some((_, index) => readGamepad(index).pausePressed)) this.resumeGame();
   }
@@ -307,7 +315,7 @@ export class MenuScene extends Phaser.Scene {
       return;
     }
     if (ev.repeat) return;
-    if (this.page === "stage" && /^(Digit|Numpad)[1-3]$/.test(ev.code)) {
+    if (this.page === "stage" && /^(Digit|Numpad)[1-6]$/.test(ev.code)) {
       this.startLevel(LEVEL_CHOICES[Number(ev.code.slice(-1)) - 1].id, false);
       return;
     }

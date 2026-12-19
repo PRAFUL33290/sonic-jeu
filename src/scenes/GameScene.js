@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, DIFFICULTY, SCORE, SECRETS, SUPER, TIME_MAX, VIEW_EXTRA, VIEW_EXTRA_W, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
+import { ACHIEVEMENTS, ACT_AGGRO, ACT_ORDER, DIFFICULTY, SCORE, SECRETS, SUPER, TIME_MAX, VIEW_EXTRA, VIEW_EXTRA_W, VIEW_H, VIEW_W, WORLD_COUNT_FOR_CLEAR, ZONES, statsFor, timeBonus } from "../gameConfig.js";
 import { KnucklesController } from "../characters/KnucklesController.js";
 import { SonicController } from "../characters/SonicController.js";
 import { TailsController } from "../characters/TailsController.js";
@@ -15,7 +15,7 @@ import { RingManager } from "../managers/RingManager.js";
 import { SaveManager } from "../managers/SaveManager.js";
 import { ScoreManager } from "../managers/ScoreManager.js";
 
-const LEVEL_FILES = { "ghz-1": "ghz1", "ghz-2": "ghz2", "ghz-3": "ghz3", special: "special" };
+const LEVEL_FILES = { "ghz-1": "ghz1", "ghz-2": "ghz2", "ghz-3": "ghz3", "ghz-4": "ghz4", "ghz-5": "ghz5", "ghz-6": "ghz6", special: "special" };
 
 /** Light, continuous tremor while a character transforms (0..1 on the earthquake scale). */
 const TRANSFORM_TREMOR = 0.12;
@@ -64,8 +64,8 @@ export class GameScene extends Phaser.Scene {
     this.rings = new RingManager(this, (this.level.rings || []).filter((r) => !got.rings[r.id]));
     this.powerups = new PowerUpManager(this, (this.level.monitors || []).filter((m) => !got.monitors[m.id]));
     const enemies = (this.level.enemies || []).filter((e) => this.diff.id !== "easy" || e.tier !== "hard");
-    // Progressive difficulty scaling: Act 1 is gentle & easy, Act 2 ramps up, Act 3 is full speed + Dr. Eggman!
-    const actAggro = this.levelId === "ghz-1" ? 0.65 : this.levelId === "ghz-2" ? 0.92 : 1.15;
+    // Progressive difficulty scaling: Act 1 is gentle, each act after it makes the robots a bit faster.
+    const actAggro = ACT_AGGRO[this.levelId] || 1.15;
     this.enemies = new EnemyManager(this, enemies, this.diff.aggro * actAggro);
     this.boss = this.level.boss ? new BossManager(this, this.level.boss, this.diff.bossHp) : null;
 
@@ -122,7 +122,7 @@ export class GameScene extends Phaser.Scene {
 
   musicForLevel() {
     if (this.level.timeLimit) return "special";
-    return { "ghz-1": "act1", "ghz-2": "act2", "ghz-3": "act3" }[this.levelId] || "act1";
+    return { "ghz-1": "act1", "ghz-2": "act2", "ghz-3": "act3", "ghz-4": "act1", "ghz-5": "act2", "ghz-6": "act3" }[this.levelId] || "act1";
   }
 
   refreshControlsOverlay() {
@@ -1889,7 +1889,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   nextAct() {
-    const order = ["ghz-1", "ghz-2", "ghz-3"];
+    const order = ACT_ORDER;
     const idx = order.indexOf(this.levelId);
     if (idx >= 0 && idx < order.length - 1 && !this.run.timeAttack) {
       const nextId = order[idx + 1];
@@ -2072,7 +2072,7 @@ class Hud {
     for (const button of this.clearButtons) button.setVisible(!!showClear);
     if (showClear) {
       const rows = scene.tally.parts.map((part) => `${part.label}  ${part.value}`).join("\n");
-      const title = scene.levelId === "ghz-3" ? "VICTOIRE ! DR. EGGMAN VAINCU !" : `NIVEAU ${scene.level.act || 1} TERMINÉ !`;
+      const title = scene.level.boss ? "VICTOIRE ! DR. EGGMAN VAINCU !" : `NIVEAU ${scene.level.act || 1} TERMINÉ !`;
       this.center.setText(`${title}\n${rows}\nTOTAL ${scene.tally.total}`);
     } else if (!(p?.body.inWater && p.oxygen < 20)) this.center.setText("");
   }
