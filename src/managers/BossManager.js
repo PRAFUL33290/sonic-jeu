@@ -100,7 +100,8 @@ export class BossManager {
       this.dying += dt;
       return { done: this.dying > 1.3 };
     }
-    this.t += dt;
+    // A later boss (act 6) sets `speed` above 1: it swings and sweeps the arena faster.
+    this.t += dt * (this.def.speed || 1);
     if (this.hitT > 0) this.hitT -= dt;
     const span = this.def.right - this.def.left;
     this.x = this.def.left + (Math.sin(this.t * 0.5) * 0.5 + 0.5) * span;

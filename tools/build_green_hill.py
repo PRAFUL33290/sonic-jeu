@@ -199,6 +199,68 @@ class Level:
         self.line(x - 64, top - 24, 3, f"{pid}-r", 20)
 
 
+    # ---------- pieces for the harder acts (4 to 6) ----------
+
+    def spike_row(self, x, surface, n, pid, gap=26):
+        """Spikes on the running path: jump over them."""
+        for k in range(n):
+            self.data["spikes"].append({"id": f"{pid}-{k}", "x": int(x + k * gap), "y": int(surface)})
+
+    def platform_pit(self, x, ground, span, pid, kinds, spikes=True, rings=True, chopper=False):
+        """Closed spike pit crossed on platforms. `kinds` lists one platform kind per hop."""
+        gap0, gap1 = x, x + span
+        self.pit(gap0, gap1, ground, pid, spikes)
+        step = span / (len(kinds) + 1)
+        for k, kind in enumerate(kinds):
+            px = gap0 + step * (k + 1) - 37
+            p = {"id": f"{pid}-p{k}", "x": int(px), "y": int(ground - 12 - (k % 2) * 22), "w": 74, "h": 16, "kind": kind}
+            if kind == "move":
+                p.update({"axis": "y" if k % 2 else "x", "amp": 26, "period": 2.4 + 0.3 * (k % 3)})
+            self.data["platforms"].append(p)
+            if rings:
+                self.line(px + 14, p["y"] - 24, 3, f"{pid}-r{k}", 20)
+        if chopper:
+            for k in range(len(kinds)):
+                cx = gap0 + step * (k + 1.5)
+                if cx < gap1 - 30:
+                    self.enemy(f"{pid}-chop{k}", "chopper", cx, ground + 60, cx - 10, cx + 10)
+        return gap1
+
+    def water_pit(self, x, ground, span, pid, depth=150):
+        """A flooded pit: swim across (watch the air!), bubbles to breathe, a red spring out."""
+        gap0, gap1 = x, x + span
+        self.pit(gap0, gap1, ground, pid, spikes=False, depth=depth)
+        self.data["waters"].append({"x": int(gap0), "y": int(ground + 16), "w": int(span), "h": int(depth - 16)})
+        for k, dx in enumerate(range(90, span - 60, 180)):
+            self.data["bubbles"].append({"id": f"{pid}-bub{k}", "x": int(gap0 + dx), "y": int(ground + depth - 6)})
+        for k, dx in enumerate(range(70, span - 40, 140)):
+            self.enemy(f"{pid}-chop{k}", "chopper", gap0 + dx, ground + 70, gap0 + dx - 10, gap0 + dx + 10)
+        self.line(gap0 + 40, ground + depth - 40, max(3, span // 50), f"{pid}-r", 40)
+        # Stepping stones for those who keep dry.
+        for k, dx in enumerate(range(60, span - 60, 150)):
+            self.data["platforms"].append({"id": f"{pid}-p{k}", "x": int(gap0 + dx), "y": int(ground - 8), "w": 64, "h": 16, "kind": "fragile" if k % 2 else "move", "axis": "y", "amp": 18, "period": 2.6})
+        return gap1
+
+    def hill(self, x, s, up, top_len, down):
+        """Up, a flat top, down. Returns where the top starts and its surface, then the end."""
+        x, s = self.slopes(UP, x, s, up)
+        top, top_surface = x, s
+        x, s = self.flat(x, x + top_len, s)
+        x, s = self.slopes(DOWN, x, s, down)
+        return top, top_surface, x, s
+
+    def gauntlet(self, x, s, length, pid, kinds, tier="normal"):
+        """A flat stretch patrolled by several robots in a row."""
+        x0 = x
+        x, s = self.flat(x, x + length, s)
+        n = len(kinds)
+        seg = length / n
+        for k, kind in enumerate(kinds):
+            ex = x0 + seg * (k + 0.5)
+            ey = s - 70 if kind == "buzz" else s
+            self.enemy(f"{pid}-{k}", kind, ex, ey, ex - seg * 0.4, ex + seg * 0.4, tier)
+        return x, s
+
 def build_act1():
     """Act 1 — Facile : collines douces, beaucoup d'anneaux, quelques Motobugs, aucun piège punitif."""
     L = Level("Green Hill", 1, 3600, 560, 380)
@@ -469,6 +531,197 @@ def build_act3():
     return L.data
 
 
+def build_act4():
+    """Act 4 — Difficile : plus long, fosses à pics, piscine (attention à l'air), plateformes qui tombent."""
+    L = Level("Green Hill", 4, 7000, 600, 380)
+    S = 380
+    x, s = L.flat(0, 220, S)
+    L.decor(PALM, 90, S)
+    L.arc(110, S, 4, "a4r0", 48)
+    top, ts, x, s = L.hill(x, s, 4, 260, 4)
+    L.enemy("a4e-moto1", "motobug", top + 150, ts, top + 60, top + 240)
+    L.data["monitors"].append({"id": "a4m-rings", "x": top + 40, "y": ts, "type": "rings10"})
+    x, s = L.flat(x, x + 200, s)
+    L.spike_row(x - 120, s, 2, "a4spk0")
+    x = L.platform_pit(x, s, 300, "a4pit1", ["still", "move"])
+    x, s = L.gauntlet(x, s, 360, "a4g1", ["crab", "buzz", "motobug"])
+    L.data["checkpoints"].append({"id": "a4c1", "x": x - 40, "y": s, "tier": "all"})
+    x, s = L.flat(x, x + 120, s)
+    # Swimming pool with Choppers jumping out.
+    x = L.water_pit(x, s, 480, "a4pool")
+    x, s = L.flat(x, x + 220, s)
+    L.enemy("a4e-tur1", "turret", x - 80, s, x - 120, x - 40)
+    L.spike_row(x - 180, s, 2, "a4spk1")
+    top, ts, x, s = L.hill(x, s, 5, 420, 5)
+    L.sky_steps(top + 30, ts, "a4sky", heights=(80, 120, 160))
+    L.data["monitors"].append({"id": "a4m-shield", "x": top + 330, "y": ts - 160, "type": "shield"})
+    L.enemy("a4e-crab2", "crab", top + 220, ts, top + 100, top + 400)
+    x, s = L.flat(x, x + 240, s)
+    L.line(x - 220, s - 20, 6, "a4r-boost", 24)
+    x = L.loop(x, s, "a4-loop")
+    x, s = L.flat(x, x + 260, s)
+    L.data["checkpoints"].append({"id": "a4c2", "x": x - 200, "y": s, "tier": "all"})
+    L.enemy("a4e-buzz2", "buzz", x - 60, s - 70, x - 160, x + 40)
+    x = L.bridge(x, s, 300, "a4b1")
+    L.enemy("a4e-buzz3", "buzz", x - 150, s - 72, x - 290, x - 20)
+    x, s = L.gauntlet(x, s, 420, "a4g2", ["motobug", "turret", "crab", "buzz"])
+    L.climb_wall(x - 80, s, "a4wall")
+    x, s = L.flat(x, x + 160, s)
+    x = L.platform_pit(x, s, 420, "a4pit2", ["move", "fragile", "move"])
+    x, s = L.flat(x, x + 200, s)
+    L.data["checkpoints"].append({"id": "a4c3", "x": x - 120, "y": s, "tier": "normal"})
+    L.data["bumpers"].append({"id": "a4bump1", "x": x - 60, "y": s - 60})
+    top, ts, x, s = L.hill(x, s, 4, 300, 4)
+    L.enemy("a4e-crab3", "crab", top + 150, ts, top + 40, top + 280, "hard")
+    L.arc(top + 40, ts, 5, "a4r3", 50)
+    x, s = L.flat(x, x + 160, s)
+    L.spike_row(x - 100, s, 3, "a4spk2")
+    x = L.water_pit(x, s, 360, "a4pool2")
+    x, s = L.gauntlet(x, s, 400, "a4g3", ["buzz", "motobug", "turret"])
+    x, s = L.flat(x, x + 300, s)
+    L.data["monitors"].append({"id": "a4m-rings2", "x": x - 220, "y": s, "type": "rings10"})
+    L.data["goal"] = {"x": x - 60, "y": s}
+    L.decor(ROCK, x - 20, s)
+    L.data["width"] = int(x + 80)
+    return L.data
+
+
+def build_act5():
+    """Act 5 — Très difficile : encore plus long, moins d'anneaux, plateformes fragiles en chaîne, robots en rang."""
+    L = Level("Green Hill", 5, 8600, 620, 380)
+    S = 380
+    x, s = L.flat(0, 200, S)
+    L.decor(PALM, 80, S)
+    L.line(100, S - 30, 4, "a5r0", 22)
+    x, s = L.gauntlet(x, s, 300, "a5g0", ["motobug", "crab"])
+    x = L.platform_pit(x, s, 360, "a5pit1", ["fragile", "move", "fragile"], chopper=True)
+    top, ts, x, s = L.hill(x, s, 5, 300, 5)
+    L.enemy("a5e-tur1", "turret", top + 150, ts, top + 100, top + 200)
+    L.spike_row(top + 40, ts, 2, "a5spk0")
+    x, s = L.flat(x, x + 140, s)
+    L.data["checkpoints"].append({"id": "a5c1", "x": x - 80, "y": s, "tier": "all"})
+    x = L.bridge(x, s, 340, "a5b1")
+    L.enemy("a5e-chop1", "chopper", x - 240, s + 50, x - 250, x - 230)
+    L.enemy("a5e-chop2", "chopper", x - 100, s + 50, x - 110, x - 90)
+    L.enemy("a5e-buzz1", "buzz", x - 170, s - 72, x - 320, x - 20)
+    x, s = L.gauntlet(x, s, 480, "a5g1", ["crab", "buzz", "turret", "motobug"])
+    x, s = L.flat(x, x + 140, s)
+    L.spike_row(x - 110, s, 3, "a5spk1")
+    x = L.water_pit(x, s, 600, "a5pool", depth=160)
+    x, s = L.flat(x, x + 200, s)
+    L.data["checkpoints"].append({"id": "a5c2", "x": x - 120, "y": s, "tier": "normal"})
+    top, ts, x, s = L.hill(x, s, 5, 460, 5)
+    L.sky_steps(top + 30, ts, "a5sky", heights=(90, 130, 170))
+    L.data["monitors"].append({"id": "a5m-shield", "x": top + 330, "y": ts - 170, "type": "shield"})
+    L.enemy("a5e-crab2", "crab", top + 160, ts, top + 60, top + 260)
+    L.enemy("a5e-crab3", "crab", top + 360, ts, top + 280, top + 440, "hard")
+    x, s = L.flat(x, x + 240, s)
+    L.line(x - 220, s - 20, 5, "a5r-boost", 26)
+    x = L.loop(x, s, "a5-loop")
+    x, s = L.gauntlet(x, s, 360, "a5g2", ["buzz", "buzz", "motobug"])
+    x = L.platform_pit(x, s, 480, "a5pit2", ["fragile", "fragile", "move", "fragile"], rings=False, chopper=True)
+    x, s = L.flat(x, x + 200, s)
+    L.data["checkpoints"].append({"id": "a5c3", "x": x - 120, "y": s, "tier": "all"})
+    L.data["bumpers"].append({"id": "a5bump1", "x": x - 40, "y": s - 56})
+    L.data["bumpers"].append({"id": "a5bump2", "x": x + 40, "y": s - 86})
+    x, s = L.flat(x, x + 120, s)
+    L.climb_wall(x - 40, s, "a5wall", rows=6)
+    x, s = L.gauntlet(x, s, 520, "a5g3", ["turret", "crab", "motobug", "turret", "buzz"], "hard")
+    x = L.bridge(x, s, 380, "a5b2")
+    L.enemy("a5e-buzz4", "buzz", x - 200, s - 70, x - 360, x - 20)
+    x, s = L.flat(x, x + 120, s)
+    L.spike_row(x - 90, s, 2, "a5spk2")
+    top, ts, x, s = L.hill(x, s, 4, 280, 4)
+    L.enemy("a5e-moto5", "motobug", top + 140, ts, top + 40, top + 260)
+    L.data["monitors"].append({"id": "a5m-rings", "x": top + 40, "y": ts, "type": "rings10"})
+    x = L.platform_pit(x, s, 400, "a5pit3", ["move", "fragile", "move"], chopper=True)
+    x, s = L.gauntlet(x, s, 420, "a5g4", ["crab", "buzz", "turret"])
+    x, s = L.flat(x, x + 280, s)
+    L.data["goal"] = {"x": x - 60, "y": s}
+    L.decor(ROCK, x - 20, s)
+    L.data["width"] = int(x + 80)
+    return L.data
+
+
+def build_act6():
+    """Act 6 — Extrême : le plus long, tous les pièges à la suite, puis Dr. Eggman, plus rapide et plus résistant."""
+    L = Level("Green Hill", 6, 10400, 620, 380)
+    S = 380
+    x, s = L.flat(0, 200, S)
+    L.decor(PALM, 80, S)
+    L.line(100, S - 30, 3, "a6r0", 22)
+    x, s = L.gauntlet(x, s, 340, "a6g0", ["crab", "buzz", "motobug"])
+    x = L.platform_pit(x, s, 420, "a6pit1", ["fragile", "fragile", "fragile"], chopper=True)
+    x, s = L.flat(x, x + 140, s)
+    L.spike_row(x - 110, s, 3, "a6spk0")
+    top, ts, x, s = L.hill(x, s, 5, 340, 5)
+    L.enemy("a6e-tur1", "turret", top + 100, ts, top + 60, top + 140)
+    L.enemy("a6e-tur2", "turret", top + 260, ts, top + 220, top + 300, "hard")
+    x, s = L.flat(x, x + 160, s)
+    L.data["checkpoints"].append({"id": "a6c1", "x": x - 100, "y": s, "tier": "all"})
+    x = L.water_pit(x, s, 660, "a6pool", depth=170)
+    x, s = L.gauntlet(x, s, 520, "a6g1", ["buzz", "crab", "turret", "buzz", "motobug"])
+    x = L.bridge(x, s, 400, "a6b1")
+    for k, dx in enumerate((300, 200, 100)):
+        L.enemy(f"a6e-chop{k}", "chopper", x - dx, s + 50, x - dx - 10, x - dx + 10)
+    L.enemy("a6e-buzz1", "buzz", x - 200, s - 70, x - 380, x - 20)
+    x, s = L.flat(x, x + 160, s)
+    L.spike_row(x - 120, s, 2, "a6spk1")
+    top, ts, x, s = L.hill(x, s, 5, 480, 5)
+    L.sky_steps(top + 30, ts, "a6sky", heights=(90, 130, 170))
+    L.data["monitors"].append({"id": "a6m-shield", "x": top + 330, "y": ts - 170, "type": "shield"})
+    L.enemy("a6e-crab2", "crab", top + 120, ts, top + 40, top + 220)
+    L.enemy("a6e-crab3", "crab", top + 360, ts, top + 260, top + 460)
+    x, s = L.flat(x, x + 200, s)
+    L.data["checkpoints"].append({"id": "a6c2", "x": x - 120, "y": s, "tier": "normal"})
+    x = L.platform_pit(x, s, 560, "a6pit2", ["move", "fragile", "move", "fragile"], rings=False, chopper=True)
+    x, s = L.gauntlet(x, s, 560, "a6g2", ["turret", "buzz", "crab", "buzz", "turret"], "hard")
+    x, s = L.flat(x, x + 240, s)
+    L.line(x - 220, s - 20, 4, "a6r-boost", 30)
+    x = L.loop(x, s, "a6-loop")
+    x, s = L.flat(x, x + 200, s)
+    L.data["checkpoints"].append({"id": "a6c3", "x": x - 120, "y": s, "tier": "all"})
+    L.data["bumpers"].append({"id": "a6bump1", "x": x - 40, "y": s - 60})
+    x = L.water_pit(x, s, 520, "a6pool2", depth=160)
+    x, s = L.flat(x, x + 120, s)
+    L.spike_row(x - 90, s, 3, "a6spk2")
+    x, s = L.gauntlet(x, s, 480, "a6g3", ["motobug", "crab", "buzz", "turret"])
+    x = L.platform_pit(x, s, 480, "a6pit3", ["fragile", "move", "fragile", "move"], chopper=True)
+    top, ts, x, s = L.hill(x, s, 4, 320, 4)
+    L.climb_wall(top + 200, ts, "a6wall", rows=6)
+    L.enemy("a6e-moto5", "motobug", top + 80, ts, top + 20, top + 160, "hard")
+    x = L.bridge(x, s, 360, "a6b2")
+    L.enemy("a6e-buzz5", "buzz", x - 180, s - 70, x - 340, x - 20)
+    x, s = L.gauntlet(x, s, 460, "a6g4", ["crab", "turret", "buzz", "motobug"])
+    # Last checkpoint and ring supply before the boss.
+    x, s = L.flat(x, x + 300, s)
+    L.data["checkpoints"].append({"id": "a6c4", "x": x - 40, "y": s, "tier": "all"})
+    L.data["monitors"].append({"id": "a6m-rings", "x": x - 120, "y": s, "type": "rings10"})
+    L.data["monitors"].append({"id": "a6m-shield2", "x": x - 200, "y": s, "type": "shield"})
+    # Dr. Eggman again: faster swings, more hits to take.
+    arena0 = int(x + 100)
+    arena1 = arena0 + 760
+    x, s = L.flat(x, arena1 + 80, s)
+    wy = s
+    for _ in range(8):
+        L.blit(METAL, arena1, wy)
+        wy -= 22
+    L.arc(arena0 + 120, s, 4, "a6r-boss", 48)
+    L.data["boss"] = {
+        "id": "egg-mobile-2",
+        "x": arena0 + 360,
+        "y": s - 90,
+        "left": arena0 + 50,
+        "right": arena1 - 50,
+        "floor": s,
+        "hp": 8,
+        "speed": 1.6,
+    }
+    L.data["goal"] = {"x": arena1 - 30, "y": s, "afterBoss": True}
+    L.data["width"] = arena1 + 160
+    L.data["cameraLock"] = {"x": arena0 - 20, "y": s - 250, "w": arena1 - arena0 + 80, "h": 380, "trigger": arena0 + 30}
+    return L.data
+
 def build_special():
     L = Level("Special Stage", 0, 2400, 420, 300)
     S = 300
@@ -525,13 +778,18 @@ def main():
         "greenHillAct1.json": build_act1(),
         "greenHillAct2.json": build_act2(),
         "greenHillAct3.json": build_act3(),
+        "greenHillAct4.json": build_act4(),
+        "greenHillAct5.json": build_act5(),
+        "greenHillAct6.json": build_act6(),
         "specialStage.json": build_special(),
     }
     os.makedirs("/tmp/levelprev", exist_ok=True)
     for name, level in levels.items():
         with open(os.path.join(out, name), "w") as f:
             json.dump(level, f, separators=(",", ":"))
-        print(name, "tiles", len(level["tiles"]), "w", level["width"], "rings", len(level["rings"]))
+        tops = [t["y"] for t in level["tiles"] if not t.get("scale")]
+        print(name, "tiles", len(level["tiles"]), "w", level["width"], "rings", len(level["rings"]),
+              "enemies", len(level["enemies"]), "spikes", len(level["spikes"]), "tile y", min(tops), max(tops))
         preview(level, f"/tmp/levelprev/{name}.png")
 
 

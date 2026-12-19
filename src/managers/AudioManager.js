@@ -103,15 +103,22 @@ export class AudioManager {
   bindUnlock() {
     if (this.unlockBound || typeof window === "undefined") return;
     this.unlockBound = true;
-    // Browsers keep audio muted until the first click or key press.
+    // iPhone / iPad: play through the speaker even when the silent switch is on (Safari 17+).
+    try {
+      if (typeof navigator !== "undefined" && navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch { /* older Safari: no audio session API */ }
+    // Browsers keep audio muted until the first touch, click or key press ("autoplay" rule).
+    // The title music is already queued: the very first gesture of any kind starts it.
+    // On iPad a finger press only counts when it is lifted (touchend / pointerup), so all of them are listened to.
     const unlock = () => {
       const ctx = this.ensure();
       if (!ctx || !this.musicEnabled || !this.trackName) return;
       if (this.fileUrl()) { if (!this.fileSource) this.playFile(); }
       else if (this.track && !this.timer) this.startLoop();
     };
-    window.addEventListener("pointerdown", unlock, { passive: true });
-    window.addEventListener("keydown", unlock, { passive: true });
+    for (const type of ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "click", "keydown"]) {
+      window.addEventListener(type, unlock, { passive: true, capture: true });
+    }
     // A hidden tab (the game open twice, or left in the background) goes silent, so two copies never overlap.
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", () => {
@@ -120,6 +127,20 @@ export class AudioManager {
         else this.ctx.resume().catch(() => {});
       });
     }
+  }
+
+  /** True once the browser lets the game make sound (after the first touch, click or key press). */
+  get unlocked() {
+    return !!this.ctx && this.ctx.state === "running";
+  }
+
+  /**
+   * Called as soon as the title screen shows: creates the audio engine and starts loading the music,
+   * so it plays at once if the browser allows it, or at the very first touch / key otherwise.
+   */
+  warmUp() {
+    if (typeof window === "undefined") return;
+    this.ensure();
   }
 
   ensure() {
