@@ -1,8 +1,10 @@
 import { CollisionManager } from "./CollisionManager.js";
+import { carveCollider } from "../physics/crater.js";
 
 const SPRING = { red: 780, yellow: 560, side: 460 };
 
 export class LevelManager {
+  static craterSerial = 0;
   constructor(scene, level, manifest, difficulty) {
     this.scene = scene;
     this.level = level;
@@ -19,6 +21,12 @@ export class LevelManager {
     this.buildExtras();
     this.buildWater();
     this.world.addBox(-30, 0, 30, level.height, "metal");
+    /** Canvas textures made for carved tiles: freed when the level closes. */
+    this.craterTextures = [];
+    scene.events?.once("shutdown", () => {
+      for (const key of this.craterTextures) if (scene.textures.exists(key)) scene.textures.remove(key);
+      this.craterTextures = [];
+    });
   }
 
   ensureAnims() {
@@ -97,6 +105,8 @@ export class LevelManager {
       fill.tilePositionX = s.x;
       fill.tilePositionY = fillTop;
       tile.soil = fill;
+      // The painted soil counts as earth for craters: they keep a floor instead of a bottomless pit.
+      tile.floorDepth = Math.round(fillTop + fillH - s.y) - 1;
     }
   }
 
@@ -121,30 +131,76 @@ export class LevelManager {
     return nearest;
   }
 
-  /** Remove earth and its collision together wherever the blast reaches solid pixels. */
+  /**
+   * Dig a round crater: only the earth inside the blast circle goes away, both its collision
+   * (column by column) and its pixels (erased from the tile and the soil under it).
+   * Returns one point per tile that lost earth (for dust and debris).
+   */
   craterAt(x, y, radius) {
     const broken = [];
-    const radiusSquared = radius * radius;
-    for (const { collider, image, soil } of this.terrain) {
-      const { x: left, y: top, w, h } = collider;
-      if (!collider.alive || left >= x + radius || left + w <= x - radius ||
-          top >= y + radius || top + h <= y - radius) continue;
-      for (let col = 0; col < w; col++) {
-        if (collider.top[col] < 0) continue;
-        const surface = top + collider.top[col];
-        const bottom = top + collider.bot[col];
-        const dx = left + col - x;
-        const dy = Math.max(surface - y, y - bottom, 0);
-        if (dx * dx + dy * dy > radiusSquared) continue;
-        collider.alive = false;
-        // Hide immediately and let the scene release render resources on shutdown.
-        image.setVisible(false);
-        soil?.setVisible(false);
-        broken.push({ x: left + col, y: surface });
-        break;
-      }
+    for (const tile of this.terrain) {
+      const { collider } = tile;
+      if (!collider.alive) continue;
+      const carved = carveCollider(collider, x, y, radius, tile.floorDepth ?? null);
+      if (!carved.length) continue;
+      this.eraseCircle(tile, "image", x, y, radius);
+      if (tile.soil) this.eraseCircle(tile, "soil", x, y, radius);
+      broken.push(carved[carved.length >> 1]);
     }
     return broken;
+  }
+
+  /**
+   * Erase a circle of pixels from a tile picture or its soil fill. The first time, the picture
+   * gets its own canvas (the tile sheet is shared by every tile), then the circle is cut out
+   * and a thin dark rim is painted along its edge.
+   */
+  eraseCircle(tile, part, x, y, radius) {
+    const obj = tile[part];
+    if (!obj) return;
+    const key = `${part}Canvas`;
+    if (!tile[key]) {
+      const w = Math.max(1, Math.round(obj.width));
+      const h = Math.max(1, Math.round(obj.height));
+      const texKey = `crater-${part}-${++LevelManager.craterSerial}`;
+      const tex = this.scene.textures.createCanvas(texKey, w, h);
+      this.craterTextures.push(texKey);
+      const ctx = tex.getContext();
+      if (part === "image") {
+        const f = obj.frame;
+        ctx.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, w, h);
+      } else {
+        const soilSrc = this.scene.textures.get("ghz-soil").getSourceImage();
+        const pattern = ctx.createPattern(soilSrc, "repeat");
+        ctx.save();
+        ctx.translate(-(obj.tilePositionX % 16), -(obj.tilePositionY % 16));
+        ctx.fillStyle = pattern;
+        ctx.fillRect(0, 0, w + 16, h + 16);
+        ctx.restore();
+      }
+      const img = this.scene.add.image(obj.x, obj.y, texKey).setOrigin(0, 0).setDepth(obj.depth);
+      obj.destroy();
+      tile[part] = img;
+      tile[key] = tex;
+    }
+    const tex = tile[key];
+    const img = tile[part];
+    const ctx = tex.getContext();
+    const lx = x - img.x;
+    const ly = y - img.y;
+    ctx.save();
+    // A dark rim just outside the hole, drawn only over existing earth.
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = "rgba(60, 30, 12, 0.85)";
+    ctx.beginPath();
+    ctx.arc(lx, ly, radius + 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    tex.refresh();
   }
 
   image(x, y, sheet, frame, originY = 1) {
